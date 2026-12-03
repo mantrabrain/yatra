@@ -4,11 +4,11 @@ Tags: tour-booking, travel-booking, tour-operator, travel, travel-agency
 Requires at least: 6.0
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 3.3.0
+Stable tag: 3.3.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-WordPress travel booking plugin for tour operators. Trips, departures, payments, OTAs, AI. Free + [Pro](https://wpyatra.com/pricing/) from $99/yr.
+WordPress travel booking plugin for tour operators. Trips, departures, payments, OTAs, AI. Free + [Pro](https://wpyatra.com/pricing/) yearly or lifetime.
 
 == Description ==
 
@@ -57,11 +57,11 @@ WordPress travel booking plugin for tour operators. Trips, departures, payments,
 * PHP 7.4 or newer, structured codebase, hooks and filters, template overrides
 * REST-oriented flows for booking and account experiences
 
-= 💎 Yatra Pro — 20 modules across 3 tiers =
+= 💎 Yatra Pro — 27 modules across 3 tiers =
 
-**[Compare plans and buy Yatra Pro](https://wpyatra.com/pricing/)** — three plans (Starter · Growth · Scale), each available yearly or lifetime.
+**[Compare plans and buy Yatra Pro](https://wpyatra.com/pricing/)** — three plans (Starter · Growth · Scale), each available yearly or lifetime. Current prices and offers are always on the [pricing page](https://wpyatra.com/pricing/).
 
-**Starter — $99/yr (sale, regular $149)** · 1 site license · everything below included
+**Starter** · 1 site license · everything below included
 
 * [Dynamic Pricing](https://wpyatra.com/features/dynamic-pricing/) — seasonality, demand, early bird, last-minute, inventory rules
 * [Flexible Payments](https://wpyatra.com/features/flexible-payments/) — deposits and partial payments
@@ -79,19 +79,19 @@ WordPress travel booking plugin for tour operators. Trips, departures, payments,
 * [Trip Consent](https://wpyatra.com/features/trip-consent/) — digital waivers and signatures
 * **Premium payment gateways**: Stripe · Razorpay · Mollie · Paystack · Square · Authorize.Net · Bank Transfer
 
-**Growth — $149/yr (sale, regular $199)** · 1 site license · everything in Starter, plus
+**Growth** · 1 site license · everything in Starter, plus
 
 * [AI Assistant](https://wpyatra.com/features/ai-assistant/) — generate itineraries, draft descriptions, suggest replies (bring your own OpenAI or Anthropic key)
 * [WhatsApp Notifications](https://wpyatra.com/features/whatsapp/) — booking confirmations, payment receipts and departure reminders over WhatsApp (Meta Cloud API)
 
-**Scale — from $349/yr (sale)** · 1-site $349/yr (regular $449) or 15-site $599/yr (regular $749) · everything in Growth, plus
+**Scale** · 1-site or 15-site license · everything in Growth, plus
 
 * [Channel Manager](https://wpyatra.com/features/channel-manager/) — sell on GetYourGuide from your WordPress dashboard: GetYourGuide reads your live availability and sends reservations and bookings straight into Yatra, and is told when places change. Built on GetYourGuide's Supplier API; complete GetYourGuide's connection tests when you connect. Viator: in development.
 * [White Label](https://wpyatra.com/features/white-label/) — rebrand the admin, emails, PDFs and frontend. Full agency theming.
 * [Team & Access](https://wpyatra.com/features/team-access/) — granular roles + capability-based access for multi-staff agencies. 8 built-in roles, custom role builder, magic-link invitations, time-windowed access for contractors, scope filtering (per-destination / per-trip), append-only audit log. Defense-in-depth: every action gated on the server, UI mirrors via cap-aware controls.
 * [Webhooks](https://wpyatra.com/features/webhooks/) — outbound HTTP delivery on booking / payment / enquiry events. HMAC-signed payloads, retry queue with exponential backoff, dead-letter queue. Wire Yatra into Zapier, Make, n8n, or your own internal systems.
 
-**Lifetime plans** also available: Starter $499 · Growth $699 · Scale $1,299 (1 site) / $1,999 (15 sites) — pay once, own it forever.
+**Lifetime plans** are available for every tier — pay once, own it forever.
 
 [See full plan comparison and pricing →](https://wpyatra.com/pricing/)
 
@@ -268,7 +268,7 @@ Yes, in Yatra Pro (Multi-Trip Cart module, Growth plan): customers add several t
 
 = What does Yatra Pro cost? =
 
-Pricing starts at **$99/yr** (Starter, sale) and goes up to **$599/yr** (Scale 15-site, sale). Lifetime plans available from **$499** one-time. Every Pro tier includes a **14-day refund** window. See the **[full pricing breakdown](https://wpyatra.com/pricing/)**.
+Three plans — Starter, Growth and Scale — each yearly or lifetime (pay once). Every Pro plan includes a **14-day refund** window and there are no per-booking fees. Current prices and offers: **[wpyatra.com/pricing](https://wpyatra.com/pricing/)**.
 
 == Screenshots ==
 
@@ -283,6 +283,19 @@ Pricing starts at **$99/yr** (Starter, sale) and goes up to **$599/yr** (Scale 1
 9. Run offers without spreadsheets — coupon codes with usage limits, expiry dates and live status
 
 == Changelog ==
+
+= 3.3.1 — 29 November 2026 =
+* Fix - A payment from an online gateway could be recorded twice when the customer's return and the gateway's notification arrived at the same moment (likely with the hosted gateways in Yatra Pro 3.3). Payments for a booking are now recorded one at a time.
+* Fix - Price by group size when the trip or a departure is on sale (or a departure is priced higher): the group prices now move by the same proportion as that price against the trip's regular price. Before, the group price replaced the sale price, so a group could pay more per person than one traveller during a sale.
+* Fix - Price by group size was dropped when Yatra Pro Dynamic Pricing is set to calculate from the regular price.
+* Fix - On older trips priced per traveller category, the price-by-group-size table no longer appears when checkout doesn't use it.
+* Fix - Cheque and Bank Transfer: the confirmation page asked for the payment again after it was recorded. With Cheque the checkout button now says "Complete Booking" and the confirmation page says "Amount Due", and a multi-line postal address keeps its line breaks in the booking email.
+* Fix - The booking fee is now the last line of the booking summary, after accommodation, insurance and the private-trip fee.
+* Fix - Long line names in the booking summary (e.g. "Accommodation: Deluxe hotel") no longer run into the price on phones.
+* Fix - Email brand colour: "#fff" and "0d9488" (without #) are accepted. With a very light brand colour, link text in emails is dark grey so it stays readable on white.
+* Fix - Itinerary: adding activities to an existing day number no longer clears that day's highest altitude, and an altitude outside -500 to 9,000 m shows an error instead of being ignored.
+* Fix - SliceWP: deleting a booking rejects its pending affiliate commission.
+* New - Sites migrated from Yatra 2.x: a dismissible admin notice lists trips whose Book Now button now sends customers to a booking link kept from 2.x, so you can check them.
 
 = 3.3.0 — 28 November 2026 =
 * New - Pickup points: list the places a customer can be picked up from on a trip (name, time, directions; trip editor → Availability & Booking → Pickup Points), optionally required. The customer chooses one at checkout; the choice is kept on the booking as it was when booked and shows on the confirmation page, in My Account, on the admin booking screen and as a "Pickup point" column in the departure manifest CSV. New email merge tags {{pickup_point}}, {{pickup_time}} and {{pickup_point_details}}.
@@ -649,6 +662,9 @@ _With thanks to [Vista-Tours](https://vista-tours.de) for extensive beta testing
 **Older versions:** the full history is in [changelog.txt](https://plugins.svn.wordpress.org/yatra/trunk/changelog.txt).
 
 == Upgrade Notice ==
+
+= 3.3.1 =
+Fixes from a full review of 3.3.0: a payment could be recorded twice, group prices on sale departures, cheque and bank transfer confirmation pages, and more. Safe to update; update Yatra Pro to 3.3.1 too.
 
 = 3.3.0 =
 Release **3.3.0** — pickup points, accommodation options, travel insurance, booking fee, price by group size, cheque and multiple bank accounts, enquiry form questions, custom booking links, age checks, email branding, a checkout progress bar, weather and recently viewed trips (off by default), API keys and a trips embed, SliceWP affiliates. New features are off until you set them up. Safe to update from 3.1.x and 3.2.x; no database changes for existing data.

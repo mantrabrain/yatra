@@ -97,6 +97,12 @@ class EmailBranding
                 ['color:' . $text . ';', 'color:' . $text . ';text-decoration:none;'],
                 $html
             );
+            // Text (links) in the brand colour sits on the white email body: a
+            // very light brand colour (yellow, pale blue) would be unreadable
+            // there, so such text uses dark grey instead. Backgrounds keep it.
+            if ($text === '#111827') {
+                $html = preg_replace('/(?<![\w-])color:\s*' . preg_quote(self::LAYOUT_COLOR, '/') . '/i', 'color:#1f2937', $html);
+            }
             $html = str_ireplace(self::LAYOUT_COLOR, $color, $html);
         }
 

@@ -407,7 +407,7 @@ if (typeof window.yatraNumOr !== 'function') {
             const $buttonText = $('#pay-button-text');
             const $payAmount = $('#pay-amount');
             const gateway = $('input[name="payment_gateway"]:checked').val() || 'pay_later';
-            const offlineGateways = ['pay_later', 'bank_transfer'];
+            const offlineGateways = ['pay_later', 'bank_transfer', 'cheque'];
             // Deferred methods (e.g. Pro's "Pay by invoice") take no payment now either.
             const isOffline = offlineGateways.includes(gateway)
                 || String($('input[name="payment_gateway"]:checked').attr('data-deferred') || '') === '1';

@@ -365,6 +365,7 @@ return array(
     'Yatra\\Hooks\\CacheHooks' => $baseDir . '/app/Hooks/CacheHooks.php',
     'Yatra\\Hooks\\CronHooks' => $baseDir . '/app/Hooks/CronHooks.php',
     'Yatra\\Hooks\\CustomerStatsHooks' => $baseDir . '/app/Hooks/CustomerStatsHooks.php',
+    'Yatra\\Hooks\\ExternalBookingLinkNoticeHooks' => $baseDir . '/app/Hooks/ExternalBookingLinkNoticeHooks.php',
     'Yatra\\Hooks\\MigrationAdminNoticeHooks' => $baseDir . '/app/Hooks/MigrationAdminNoticeHooks.php',
     'Yatra\\Hooks\\NotificationHooks' => $baseDir . '/app/Hooks/NotificationHooks.php',
     'Yatra\\Hooks\\RestApiHooks' => $baseDir . '/app/Hooks/RestApiHooks.php',

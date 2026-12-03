@@ -35,6 +35,8 @@ class SliceWPBridge
         add_action('yatra_booking_status_changed', [self::class, 'onStatusChanged'], 20, 3);
         add_action('yatra_payment_completed', [self::class, 'onPayment'], 20, 1);
         add_action('yatra_booking_payment_refunded', [self::class, 'onRefunded'], 20, 1);
+        // A deleted booking can't be paid any more: reject its pending commission.
+        add_action('yatra_booking_deleted', [self::class, 'onRefunded'], 20, 1);
         add_filter('slicewp_list_table_commissions_column_reference', [self::class, 'referenceLink'], 10, 2);
     }
 

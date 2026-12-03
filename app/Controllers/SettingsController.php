@@ -952,6 +952,13 @@ class SettingsController extends BaseController
         }
         if ($key === 'email_brand_color') {
             $v = is_string($value) ? strtolower(trim($value)) : '';
+            // Accept "0d9488" and the short "#fff" form too, stored as #rrggbb.
+            if ($v !== '' && $v[0] !== '#') {
+                $v = '#' . $v;
+            }
+            if (preg_match('/^#([0-9a-f])([0-9a-f])([0-9a-f])$/', $v, $m)) {
+                $v = '#' . $m[1] . $m[1] . $m[2] . $m[2] . $m[3] . $m[3];
+            }
             return preg_match('/^#[0-9a-f]{6}$/', $v) ? $v : '';
         }
 

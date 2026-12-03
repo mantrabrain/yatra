@@ -771,7 +771,7 @@ do_action('yatra_booking_confirmation_header', $booking);
                                 $due_now_label = __('Deposit Due Now', 'yatra');
                             } elseif ($payment_method_type === 'partial') {
                                 $due_now_label = __('Partial Payment Due Now', 'yatra');
-                            } elseif (in_array((string) ($booking->payment_gateway ?? ''), ['pay_later', 'bank_transfer'], true) || yatra_is_deferred_payment_gateway((string) ($booking->payment_gateway ?? ''))) {
+                            } elseif (in_array((string) ($booking->payment_gateway ?? ''), ['pay_later', 'bank_transfer', 'cheque'], true) || yatra_is_deferred_payment_gateway((string) ($booking->payment_gateway ?? ''))) {
                                 // Nothing is collected at checkout with these.
                                 $due_now_label = __('Amount Due', 'yatra');
                             } else {

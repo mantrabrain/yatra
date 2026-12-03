@@ -958,6 +958,33 @@ class PaymentGatewayController extends BaseController
         if ($bookingId <= 0) {
             return;
         }
+        // The customer's return and the gateway's notification can arrive at
+        // the same moment. Without a lock both pass the "already recorded?"
+        // check before either inserts, and the payment is recorded twice.
+        // One payment at a time per booking (MySQL named lock, released below).
+        global $wpdb;
+        $lock = 'yatra_pay_' . $bookingId . '_' . substr(md5((string) DB_NAME . $wpdb->prefix), 0, 8);
+        $locked = (int) $wpdb->get_var($wpdb->prepare('SELECT GET_LOCK(%s, 15)', $lock)) === 1;
+        try {
+            $this->record_successful_payment($bookingId, $gateway, $transactionId, $amount, $currency, $customerId, $paymentMethodId, $alsoKnownAs);
+        } finally {
+            if ($locked) {
+                $wpdb->query($wpdb->prepare('SELECT RELEASE_LOCK(%s)', $lock));
+            }
+        }
+    }
+
+    /** @see handle_successful_payment() — runs under the booking's payment lock. */
+    private function record_successful_payment(
+        int $bookingId,
+        string $gateway,
+        string $transactionId,
+        ?float $amount = null,
+        ?string $currency = null,
+        ?string $customerId = null,
+        ?string $paymentMethodId = null,
+        array $alsoKnownAs = []
+    ): void {
 
         // Get booking details
         $booking = $this->bookingRepository->find($bookingId);

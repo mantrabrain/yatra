@@ -28,6 +28,9 @@ class GroupPriceTierService
     /** @var array<int, list<array{min:int,max:?int,price:float}>> */
     private static array $cache = [];
 
+    /** @var array<int,float> The trip's own per-person price, which the tiers are set against. */
+    private static array $tripPrice = [];
+
     /** @var array{trip_id:int,travelers:int}|null */
     private static ?array $pricing = null;
 
@@ -102,9 +105,20 @@ class GroupPriceTierService
         if ($trip === null || !isset($trip->pricing_type)) {
             $trip = class_exists('\\Yatra\\Repositories\\TripRepository') ? (new \Yatra\Repositories\TripRepository())->find($tripId) : null;
         }
-        if (!$trip || (string) ($trip->pricing_type ?? 'regular') !== 'regular') {
+        // The same pricing-type rule as the price calculation (legacy trips with
+        // no pricing_type but traveller price types are priced per category).
+        $type = $trip && class_exists('\\Yatra\\Services\\TripPricingService')
+            ? \Yatra\Services\TripPricingService::resolvePricingType($trip)
+            : (string) ($trip->pricing_type ?? 'regular');
+        if (!$trip || $type !== 'regular') {
             return self::$cache[$tripId] = [];
         }
+        // The rows are entered next to the trip's regular price, so that is the
+        // price they are set against: a sale (on the trip or a departure) and a
+        // higher-priced departure move them by the same proportion.
+        self::$tripPrice[$tripId] = (float) ($trip->original_price ?? 0) > 0
+            ? (float) $trip->original_price
+            : ((float) ($trip->sale_price ?? 0) > 0 ? (float) $trip->sale_price : (float) ($trip->discounted_price ?? 0));
         $fields = $trip->custom_fields ?? null;
         if (is_string($fields)) {
             $decoded = json_decode($fields, true);
@@ -172,6 +186,16 @@ class GroupPriceTierService
             return $price;
         }
 
+        // A price different from the trip's regular price (a sale, or a peak date)
+        // moves the group prices by the same proportion. A group then never
+        // pays more per person than one traveller on a sale date, and a tier
+        // structure (e.g. a solo surcharge) is kept. Same price = unchanged.
+        $tierPrice = (float) $tier['price'];
+        $tripPrice = (float) (self::$tripPrice[$tripId] ?? 0);
+        if ($tripPrice > 0 && (float) $price > 0 && abs((float) $price - $tripPrice) > 0.004) {
+            $tierPrice = round($tierPrice * ((float) $price / $tripPrice), 2);
+        }
+
         /**
          * Per-person price from a group-size tier.
          *
@@ -181,11 +205,12 @@ class GroupPriceTierService
          * @param int   $tripId    Trip.
          * @param int   $travellers Group size.
          */
-        return (float) apply_filters('yatra_group_tier_price', $tier['price'], (float) $price, $tripId, self::$pricing['travelers']);
+        return (float) apply_filters('yatra_group_tier_price', $tierPrice, (float) $price, $tripId, self::$pricing['travelers']);
     }
 
     public static function flush(): void
     {
         self::$cache = [];
+        self::$tripPrice = [];
     }
 }

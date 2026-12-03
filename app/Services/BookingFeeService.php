@@ -30,8 +30,8 @@ class BookingFeeService
         }
         self::$booted = true;
         add_filter('yatra_calculate_subtotal', [self::class, 'addToSubtotal'], 15, 2);
-        add_filter('yatra_after_calculation_result', [self::class, 'addRow'], 9, 2);
-        add_filter('yatra_booking_get_services', [self::class, 'bookingServices'], 30, 2);
+        add_filter('yatra_after_calculation_result', [self::class, 'addRow'], 11, 2); // after accommodation, insurance and the private-trip fee, so the fee is the last line
+        add_filter('yatra_booking_get_services', [self::class, 'bookingServices'], 32, 2);
     }
 
     /** @return array{type:string,amount:float,label:string} */

@@ -53691,6 +53691,15 @@ const useItineraryFormSave = ({
     mutationFn: async (data) => {
       var _a, _b, _c, _d;
       if (isAddDayMode) {
+        const dayAltitude = (data.day_altitude ?? "").toString().trim();
+        if (dayAltitude !== "") {
+          const metres = Number(dayAltitude);
+          if (!Number.isFinite(metres) || metres < -500 || metres > 9e3) {
+            throw new Error(
+              __("Highest altitude must be a number of metres between -500 and 9000.", "yatra")
+            );
+          }
+        }
         const tripId = parseInt(data.trip_id);
         const day = parseInt(data.day);
         const dayTitle = ((_a = data.day_title) == null ? void 0 : _a.trim()) || null;
@@ -53845,7 +53854,7 @@ const useItineraryFormSave = ({
             day,
             day_title: dayTitle,
             day_description: ((_c = data.day_description) == null ? void 0 : _c.trim()) || null,
-            day_altitude: (data.day_altitude ?? "").toString().trim(),
+            ...dayAltitude !== "" ? { day_altitude: dayAltitude } : {},
             item_type_id: null,
             item_id: null,
             title: dayTitle || `Day ${day}`,
@@ -53876,7 +53885,7 @@ const useItineraryFormSave = ({
             trip_id: tripId,
             day,
             day_title: dayTitle,
-            day_altitude: (data.day_altitude ?? "").toString().trim(),
+            ...dayAltitude !== "" ? { day_altitude: dayAltitude } : {},
             item_type_id: parseInt(activityData.item_type_id),
             item_id: parseInt(activityData.item_id),
             title: activityData.title.trim(),

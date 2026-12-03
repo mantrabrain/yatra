@@ -4221,7 +4221,7 @@ echo esc_html(sprintf(__('Payment type: Partial — due now %1$s, remaining %2$s
                 <h3 style="font-size:16px;"><?php echo esc_html((string) ($bank_instructions['title'] ?? __('Bank Transfer Details', 'yatra'))); ?></h3>
                 <div style="background:#f3f4f6;padding:16px 20px;border-radius:8px;margin:0 0 16px;">
                     <?php foreach ((array) $bank_instructions['rows'] as $bank_row) : ?>
-                        <p style="margin:0 0 6px;"><strong><?php echo esc_html(rtrim((string) ($bank_row['label'] ?? ''), ':')); ?>:</strong> <?php echo esc_html((string) ($bank_row['value'] ?? '')); ?></p>
+                        <p style="margin:0 0 6px;"><strong><?php echo esc_html(rtrim((string) ($bank_row['label'] ?? ''), ':')); ?>:</strong> <?php echo nl2br(esc_html((string) ($bank_row['value'] ?? ''))); ?></p>
                     <?php endforeach; ?>
                     <?php if (!empty($bank_instructions['note'])) : ?>
                         <p style="margin:10px 0 0;"><?php echo esc_html((string) $bank_instructions['note']); ?></p>

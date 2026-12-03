@@ -65,6 +65,10 @@ class Bootstrap
                 \Yatra\Hooks\MigrationAdminNoticeHooks::init();
             }
 
+            if (class_exists('\Yatra\Hooks\ExternalBookingLinkNoticeHooks')) {
+                \Yatra\Hooks\ExternalBookingLinkNoticeHooks::init();
+            }
+
             // Initialize Setup Wizard Service
             if (class_exists('\Yatra\Services\SetupWizardService')) {
                 \Yatra\Services\SetupWizardService::init();

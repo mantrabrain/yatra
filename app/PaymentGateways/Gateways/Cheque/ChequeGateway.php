@@ -126,6 +126,11 @@ class ChequeGateway extends AbstractPaymentGateway
         if (!is_object($booking) || (string) ($booking->payment_gateway ?? '') !== 'cheque' || !$this->isProperlyConfigured()) {
             return;
         }
+        // Once the cheque is recorded nothing is due: don't ask for it again.
+        if ((string) ($booking->payment_status ?? '') === 'paid'
+            || ((float) ($booking->amount_paid ?? 0) > 0 && (float) ($booking->amount_paid ?? 0) + 0.005 >= (float) ($booking->total_amount ?? 0))) {
+            return;
+        }
         $amountDue = (float) ($booking->amount_due ?? 0) > 0 ? (float) $booking->amount_due : (float) ($booking->total_amount ?? 0);
         ?>
         <div class="yatra-confirmation-card yatra-cheque-card">

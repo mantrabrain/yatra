@@ -2164,6 +2164,18 @@
 .yatra-price-service {
     margin: 0;
     padding: 10px 0;
+    /* Long line names ("Accommodation: Deluxe hotel") wrap instead of
+       running into the price on narrow screens. */
+    gap: 12px;
+}
+.yatra-price-service > span:first-child {
+    min-width: 0;
+    flex: 1 1 auto;
+    overflow-wrap: anywhere;
+}
+.yatra-price-service > span:last-child {
+    flex: 0 0 auto;
+    white-space: nowrap;
 }
 
 .yatra-price-service span:first-child {

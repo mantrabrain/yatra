@@ -319,6 +319,11 @@ class BankTransferGateway extends AbstractPaymentGateway
             'instructions' => $this->config['instructions'] ?? __('Please transfer the amount to the bank account above and include your booking reference in the payment description.', 'yatra'),
         ];
 
+        // Paid in full (the transfer was recorded): don't ask for it again.
+        if ((string) ($booking->payment_status ?? '') === 'paid'
+            || ((float) ($booking->amount_paid ?? 0) > 0 && (float) ($booking->amount_paid ?? 0) + 0.005 >= (float) ($booking->total_amount ?? 0))) {
+            return;
+        }
         $amount_due = $booking->amount_due > 0 ? $booking->amount_due : $booking->total_amount;
 
         // Include the template

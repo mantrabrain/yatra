@@ -422,6 +422,7 @@ class ComposerStaticInit2644eb7ce44b7b2615237db55150e0c3
         'Yatra\\Hooks\\CacheHooks' => __DIR__ . '/../..' . '/app/Hooks/CacheHooks.php',
         'Yatra\\Hooks\\CronHooks' => __DIR__ . '/../..' . '/app/Hooks/CronHooks.php',
         'Yatra\\Hooks\\CustomerStatsHooks' => __DIR__ . '/../..' . '/app/Hooks/CustomerStatsHooks.php',
+        'Yatra\\Hooks\\ExternalBookingLinkNoticeHooks' => __DIR__ . '/../..' . '/app/Hooks/ExternalBookingLinkNoticeHooks.php',
         'Yatra\\Hooks\\MigrationAdminNoticeHooks' => __DIR__ . '/../..' . '/app/Hooks/MigrationAdminNoticeHooks.php',
         'Yatra\\Hooks\\NotificationHooks' => __DIR__ . '/../..' . '/app/Hooks/NotificationHooks.php',
         'Yatra\\Hooks\\RestApiHooks' => __DIR__ . '/../..' . '/app/Hooks/RestApiHooks.php',

@@ -126,7 +126,17 @@ class CalculationService
          * @param int   $trip_id
          * @param array $params Calculation parameters.
          */
+        $unit_price_before_base_filter = $unit_price;
         $unit_price = (float) apply_filters('yatra_calculation_base_unit_price', $unit_price, $trip_id, $params);
+        // A base-price change (a group-size price) is this group's list price:
+        // dynamic pricing set to run "from the regular price" must start from
+        // it, not from the trip's list price (which would undo the group price).
+        $dp_original_price   = $original_price;
+        $dp_discounted_price = $discounted_price;
+        if (abs($unit_price - $unit_price_before_base_filter) > 0.00001) {
+            $dp_original_price   = $unit_price;
+            $dp_discounted_price = $unit_price;
+        }
 
         // Snapshot the pre-DP per-unit price so the pricing-summary template
         // can render the dynamic-pricing impact as its own line item rather
@@ -140,8 +150,8 @@ class CalculationService
             'departure_date'   => $travel_date,
             'spots_remaining'  => $spots_for_dp,
             'availability_id'  => $availability_id_for_dp,
-            'original_price'   => $original_price,
-            'discounted_price' => $discounted_price,
+            'original_price'   => $dp_original_price,
+            'discounted_price' => $dp_discounted_price,
         ]);
         
         // ── Calculate base amount ───────────────────────────────────────
