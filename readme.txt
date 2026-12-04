@@ -284,7 +284,7 @@ Three plans — Starter, Growth and Scale — each yearly or lifetime (pay once)
 
 == Changelog ==
 
-= 3.3.1 — 29 November 2026 =
+= 3.3.1 — 4 December 2026 =
 * Fix - A payment from an online gateway could be recorded twice when the customer's return and the gateway's notification arrived at the same moment (likely with the hosted gateways in Yatra Pro 3.3). Payments for a booking are now recorded one at a time.
 * Fix - Price by group size when the trip or a departure is on sale (or a departure is priced higher): the group prices now move by the same proportion as that price against the trip's regular price. Before, the group price replaced the sale price, so a group could pay more per person than one traveller during a sale.
 * Fix - Price by group size was dropped when Yatra Pro Dynamic Pricing is set to calculate from the regular price.
