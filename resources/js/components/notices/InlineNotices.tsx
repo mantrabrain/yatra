@@ -91,9 +91,6 @@ export const InlineNotices: React.FC = () => {
               </div>
 
               <div className="flex items-center gap-3 shrink-0">
-                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500 text-white">
-                  {__("LIMITED TIME", "yatra")}
-                </span>
                 <button
                   type="button"
                   onClick={() => dismiss(n.id)}
@@ -103,14 +100,6 @@ export const InlineNotices: React.FC = () => {
                   ×
                 </button>
               </div>
-            </div>
-
-            <div className="mt-3 rounded-lg bg-amber-100/50 dark:bg-amber-900/15 border-l-4 border-amber-400 px-3 py-2 text-amber-800 dark:text-amber-200 text-sm font-medium flex items-center gap-2">
-              <Zap className="w-4 h-4" />
-              {__(
-                "Special Offer: Upgrade today and save 30%+ with premium features and priority support.",
-                "yatra",
-              )}
             </div>
 
             <div className="mt-4 flex items-center gap-3">

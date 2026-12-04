@@ -3900,26 +3900,16 @@ const InlineNotices = () => {
                 /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-sm text-gray-600 dark:text-gray-300 mt-1", children: n.message })
               ] })
             ] }),
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-3 shrink-0", children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500 text-white", children: __("LIMITED TIME", "yatra") }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx(
-                "button",
-                {
-                  type: "button",
-                  onClick: () => dismiss(n.id),
-                  className: "text-gray-400 hover:text-gray-700 dark:hover:text-gray-200",
-                  "aria-label": __("Dismiss notice", "yatra"),
-                  children: "×"
-                }
-              )
-            ] })
-          ] }),
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mt-3 rounded-lg bg-amber-100/50 dark:bg-amber-900/15 border-l-4 border-amber-400 px-3 py-2 text-amber-800 dark:text-amber-200 text-sm font-medium flex items-center gap-2", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsx(Zap, { className: "w-4 h-4" }),
-            __(
-              "Special Offer: Upgrade today and save 30%+ with premium features and priority support.",
-              "yatra"
-            )
+            /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex items-center gap-3 shrink-0", children: /* @__PURE__ */ jsxRuntimeExports.jsx(
+              "button",
+              {
+                type: "button",
+                onClick: () => dismiss(n.id),
+                className: "text-gray-400 hover:text-gray-700 dark:hover:text-gray-200",
+                "aria-label": __("Dismiss notice", "yatra"),
+                children: "×"
+              }
+            ) })
           ] }),
           /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mt-4 flex items-center gap-3", children: [
             (primary == null ? void 0 : primary.url) && (primary == null ? void 0 : primary.label) && /* @__PURE__ */ jsxRuntimeExports.jsxs(

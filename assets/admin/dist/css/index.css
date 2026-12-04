@@ -2269,9 +2269,6 @@ video {
   --tw-bg-opacity: 1;
   background-color: rgb(254 243 199 / var(--tw-bg-opacity, 1));
 }
-.bg-amber-100\/50 {
-  background-color: rgb(254 243 199 / 0.5);
-}
 .bg-amber-100\/70 {
   background-color: rgb(254 243 199 / 0.7);
 }
@@ -4971,10 +4968,6 @@ video {
 
 .dark\:bg-amber-900\/10:is(.dark *) {
   background-color: rgb(120 53 15 / 0.1);
-}
-
-.dark\:bg-amber-900\/15:is(.dark *) {
-  background-color: rgb(120 53 15 / 0.15);
 }
 
 .dark\:bg-amber-900\/20:is(.dark *) {
