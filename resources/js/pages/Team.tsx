@@ -55,6 +55,7 @@ import {
   type TeamUser,
   type TeamUserWritePayload,
 } from "../api/team-api";
+import { useListPreference } from "../hooks/useListPreference";
 
 /* -------------------------------------------------------------------------- */
 /*  Yatra → Team & Access — Agency-tier admin surface                          */
@@ -3140,9 +3141,9 @@ const AuditLogTab: React.FC = () => {
   const queryClient = useQueryClient();
   const { showToast } = useToast();
   const [page, setPage] = useState(1);
-  const [actionFilter, setActionFilter] = useState("");
-  const [entityFilter, setEntityFilter] = useState("");
-  const [resultFilter, setResultFilter] = useState("");
+  const [actionFilter, setActionFilter] = useListPreference<string>("team-activity", "actionFilter", "");
+  const [entityFilter, setEntityFilter] = useListPreference<string>("team-activity", "entityFilter", "");
+  const [resultFilter, setResultFilter] = useListPreference<string>("team-activity", "resultFilter", "");
   // Selection + confirm-modal state for bulk delete + clear-all.
   // selectedIds is reset on filter / page change so an operator
   // can't accidentally carry a stale selection across views.

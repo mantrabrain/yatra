@@ -246,6 +246,24 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
   // "New since last seen" counts for the sidebar badges (Bookings / Payments /
   // Abandoned Recovery). Read-only — if the request fails, no badge is shown.
   const { data: newCounts } = useNotificationCounts();
+  // Customer requests still waiting for a reply: shown on Bookings even while
+  // it is open, until each request is marked resolved.
+  const getOpenRequests = (subpage: string): number => {
+    if (subpage !== "bookings") return 0;
+    const value = newCounts?.requests;
+    return typeof value === "number" && value > 0 ? value : 0;
+  };
+  const requestsBadge = (subpage: string, extraClass = "") =>
+    getOpenRequests(subpage) > 0 ? (
+      <span
+        className={`${extraClass} inline-flex items-center justify-center min-w-[18px] h-[18px] px-1.5 rounded-full bg-amber-500 text-white text-[10px] font-semibold leading-none`}
+        title={__("Customer requests waiting for a reply", "yatra")}
+        aria-label={`${getOpenRequests(subpage)} ${__("customer requests waiting", "yatra")}`}
+        data-testid="sidebar-requests-badge"
+      >
+        {getOpenRequests(subpage) > 99 ? "99+" : getOpenRequests(subpage)}
+      </span>
+    ) : null;
   const getNewCount = (subpage: string): number => {
     const section = SUBPAGE_TO_SECTION[subpage];
     if (!section) return 0;
@@ -990,6 +1008,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
                           <span>{item.label}</span>
                         </div>
                         <div className="flex items-center gap-2">
+                          {requestsBadge(item.subpage)}
                           {/* New-since-last-seen badge. Also rendered here, not
                               only on flat items: a section that gains children
                               (Payments) would otherwise lose its badge. */}
@@ -1084,11 +1103,12 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
                         />
                         <span>{item.label}</span>
                       </div>
+                      {requestsBadge(item.subpage, "ml-auto")}
                       {/* New-since-last-seen badge (Bookings / Payments /
                           Abandoned Recovery). Hidden while viewing that page. */}
                       {!active && getNewCount(item.subpage) > 0 && (
                         <span
-                          className="ml-auto inline-flex items-center justify-center min-w-[18px] h-[18px] px-1.5 rounded-full bg-red-500 text-white text-[10px] font-semibold leading-none"
+                          className={`${getOpenRequests(item.subpage) > 0 ? "ml-1" : "ml-auto"} inline-flex items-center justify-center min-w-[18px] h-[18px] px-1.5 rounded-full bg-red-500 text-white text-[10px] font-semibold leading-none`}
                           aria-label={`${getNewCount(item.subpage)} ${__("new", "yatra")}`}
                         >
                           {getNewCount(item.subpage) > 99

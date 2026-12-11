@@ -645,6 +645,17 @@ $traveler_section_enabled = !isset($traveler_config['enabled']) || (bool) $trave
             /* translators: %d: traveler sequence number. */
             $traveler_label = ($i === 1) ? __('Traveler 1 (Lead Traveler)', 'yatra') : sprintf(__('Traveler %d', 'yatra'), $i);
             }
+            /**
+             * Heading of one traveller's form at checkout ("Traveler 1 (Lead
+             * Traveler)", "Adult 2", …). The texts can also be renamed in
+             * Settings → Labels or translated.
+             *
+             * @since 3.3.2
+             * @param string     $traveler_label
+             * @param int        $i             1-based traveller number
+             * @param array|null $category      traveller category (traveller-based pricing), or null
+             */
+            $traveler_label = (string) apply_filters('yatra_booking_traveler_label', $traveler_label, $i, $traveler_category_map[$i] ?? null);
 
             // Fields targeted at the lead traveler (applies_to === 'lead') render
             // only for Traveler 1; everything else ('all' / unset) renders for
@@ -667,6 +678,15 @@ $traveler_section_enabled = !isset($traveler_config['enabled']) || (bool) $trave
                     <span class="yatra-traveler-note"><?php esc_html_e('Additional traveler', 'yatra'); ?></span>
                 <?php endif; ?>
             </div>
+            <?php
+            // "I am travelling too" (Settings → Booking): booking.js copies the
+            // booker's details into Traveler 1 while it is ticked.
+            if ($i === 1 && !empty($contact_config) && class_exists('\Yatra\Services\SettingsService') && \Yatra\Services\SettingsService::isEnabled('booker_is_traveler_option')) : ?>
+                <label class="yatra-checkbox-label yatra-booker-is-traveler" style="margin-bottom: 12px;">
+                    <input type="checkbox" id="yatra-booker-is-traveler" value="1" data-yatra-booker-is-traveler="1">
+                    <span><?php esc_html_e('I am travelling too: use my details for this traveller', 'yatra'); ?></span>
+                </label>
+            <?php endif; ?>
             
             <?php foreach ($traveler_grouped_fields as $section_key => $section_fields) : ?>
                 <?php if ($section_key !== 'main') : ?>

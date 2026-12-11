@@ -25,6 +25,9 @@ class NotificationHooks
         add_action('yatra_booking_created', [self::class, 'onBookingCreated'], 10, 2);
         add_action('yatra_payment_completed', [self::class, 'onPaymentCompleted'], 10, 4);
         add_action('yatra_booking_status_changed', [self::class, 'onBookingStatusChanged'], 10, 3);
+
+        // A deleted booking's customer requests no longer wait for anyone.
+        add_action('yatra_booking_deleted', [\Yatra\Services\CustomerRequestService::class, 'forgetBooking'], 10, 1);
     }
     
     /**

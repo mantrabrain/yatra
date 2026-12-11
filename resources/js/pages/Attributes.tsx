@@ -28,6 +28,7 @@ import {
   IconSelector,
   type IconSelectorProvider,
 } from "../components/ui/icon-selector";
+import { useListPreference } from "../hooks/useListPreference";
 
 interface Attribute {
   id: number;
@@ -71,9 +72,9 @@ const fieldTypeOptions = [
 
 const Attributes: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
-  const [sortBy, setSortBy] = useState("id");
-  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
+  const [statusFilter, setStatusFilter] = useListPreference<string>("attributes", "statusFilter", "all");
+  const [sortBy, setSortBy] = useListPreference<string>("attributes", "sortBy", "id");
+  const [sortOrder, setSortOrder] = useListPreference<"asc" | "desc">("attributes", "sortOrder", "desc", ["asc", "desc"]);
   const [page, setPage] = useState(1);
   const [selectedIds, setSelectedIds] = useState<(string | number)[]>([]);
   const [bulkAction, setBulkAction] = useState("");

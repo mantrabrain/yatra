@@ -832,9 +832,12 @@ class PaymentGatewayController extends BaseController
      * in its currency, for a real amount, and not recorded before under any
      * of its ids — and records it the same way. Safe to call repeatedly.
      *
+     * @param bool $requireBookingMatch Also require the gateway to name this
+     *                                   booking as the one the payment was made
+     *                                   for (used when the id came from a URL).
      * @return bool True when the payment is (now or already) recorded.
      */
-    public function confirmVerifiedGatewayPayment(string $gatewayId, string $transactionId, int $bookingId): bool
+    public function confirmVerifiedGatewayPayment(string $gatewayId, string $transactionId, int $bookingId, bool $requireBookingMatch = false): bool
     {
         $gatewayId = sanitize_key($gatewayId);
         $transactionId = sanitize_text_field($transactionId);
@@ -866,6 +869,11 @@ class PaymentGatewayController extends BaseController
         }
 
         if (empty($result['success']) || $this->paymentRefusal($result, $booking, $gatewayId, $transactionId) !== null) {
+            return false;
+        }
+
+        if ($requireBookingMatch && (int) ($result['booking_id'] ?? 0) !== $bookingId) {
+            $this->log_payment_rejected($bookingId, $gatewayId, $transactionId, 'payment does not name this booking');
             return false;
         }
 

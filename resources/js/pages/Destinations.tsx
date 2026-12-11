@@ -40,6 +40,7 @@ import { ConditionalRender } from "../components/ui/conditional-render";
 import { ConfirmationDialog } from "../components/ui/confirmation-dialog";
 import { IconSelector } from "../components/ui/icon-selector";
 import type { IconPickerValue } from "../components/ui/icon-picker";
+import { useListPreference } from "../hooks/useListPreference";
 
 interface Destination {
   id: string | number;
@@ -66,10 +67,10 @@ interface Destination {
 const Destinations: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [showColumnsDropdown, setShowColumnsDropdown] = useState(false);
-  const [sortBy, setSortBy] = useState("id");
-  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
+  const [sortBy, setSortBy] = useListPreference<string>("destinations", "sortBy", "id");
+  const [sortOrder, setSortOrder] = useListPreference<"asc" | "desc">("destinations", "sortOrder", "desc", ["asc", "desc"]);
   const [page, setPage] = useState(1);
-  const [statusFilter, setStatusFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useListPreference<string>("destinations", "statusFilter", "all");
   const [selectedIds, setSelectedIds] = useState<(string | number)[]>([]);
   const [bulkAction, setBulkAction] = useState("");
   const [visibleColumns, setVisibleColumns] = useState(() => {

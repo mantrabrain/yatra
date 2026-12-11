@@ -27,6 +27,7 @@ import { Card, CardContent } from "../components/ui/card";
 import { PageHeader } from "../components/common/PageHeader";
 import { isModuleActive } from "../lib/plugin-utils";
 import { useWordPressMedia } from "../hooks/useWordPressMedia";
+import { useListPreference } from "../hooks/useListPreference";
 
 type ResourceType = "guide" | "vehicle" | "room" | "equipment" | "other";
 
@@ -111,7 +112,7 @@ const GuidesResources: React.FC = () => {
   }, []);
 
   const [tab, setTab] = useState<"resources" | "schedule">("resources");
-  const [typeFilter, setTypeFilter] = useState<string>("");
+  const [typeFilter, setTypeFilter] = useListPreference<string>("guides-resources", "typeFilter", "");
   const [editing, setEditing] = useState<Resource | null>(null);
   const [formOpen, setFormOpen] = useState(false);
   const [form, setForm] = useState<any>({ ...EMPTY });

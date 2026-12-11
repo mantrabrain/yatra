@@ -416,6 +416,7 @@ class ComposerStaticInit2644eb7ce44b7b2615237db55150e0c3
         'Yatra\\Helpers\\ClassificationLandingPageMetadata' => __DIR__ . '/../..' . '/app/Helpers/ClassificationLandingPageMetadata.php',
         'Yatra\\Helpers\\CurrencyHelper' => __DIR__ . '/../..' . '/app/Helpers/CurrencyHelper.php',
         'Yatra\\Helpers\\FormatHelper' => __DIR__ . '/../..' . '/app/Helpers/FormatHelper.php',
+        'Yatra\\Helpers\\PasswordHelper' => __DIR__ . '/../..' . '/app/Helpers/PasswordHelper.php',
         'Yatra\\Helpers\\SlugHelper' => __DIR__ . '/../..' . '/app/Helpers/SlugHelper.php',
         'Yatra\\Helpers\\TripListingFilterBuilder' => __DIR__ . '/../..' . '/app/Helpers/TripListingFilterBuilder.php',
         'Yatra\\Hooks\\AvailabilityInventoryHooks' => __DIR__ . '/../..' . '/app/Hooks/AvailabilityInventoryHooks.php',

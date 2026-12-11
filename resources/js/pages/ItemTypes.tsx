@@ -36,6 +36,7 @@ import { Pagination } from "../components/shared/Pagination";
 import { BulkActionToolbar } from "../components/shared/BulkActionToolbar";
 import { getErrorContext } from "../lib/errors";
 import type { IconPickerValue } from "../components/ui/icon-picker";
+import { useListPreference } from "../hooks/useListPreference";
 
 interface ItemType {
   id: number;
@@ -56,9 +57,9 @@ interface ItemType {
 
 const ItemTypes: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
-  const [sortBy, setSortBy] = useState("id");
-  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
+  const [statusFilter, setStatusFilter] = useListPreference<string>("item-types", "statusFilter", "all");
+  const [sortBy, setSortBy] = useListPreference<string>("item-types", "sortBy", "id");
+  const [sortOrder, setSortOrder] = useListPreference<"asc" | "desc">("item-types", "sortOrder", "desc", ["asc", "desc"]);
   const [page, setPage] = useState(1);
   const [selectedIds, setSelectedIds] = useState<(string | number)[]>([]);
   const [bulkAction, setBulkAction] = useState("");

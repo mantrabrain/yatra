@@ -44,6 +44,7 @@ import {
   RotateCcw,
   FileSignature,
 } from "lucide-react";
+import { useListPreference } from "../hooks/useListPreference";
 
 // Types
 interface ConsentForm {
@@ -148,9 +149,9 @@ const ConsentFormsList: React.FC = () => {
 
   // State
   const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
-  const [sortBy, setSortBy] = useState("name");
-  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
+  const [statusFilter, setStatusFilter] = useListPreference<string>("trip-consent-forms", "statusFilter", "all");
+  const [sortBy, setSortBy] = useListPreference<string>("trip-consent-forms", "sortBy", "name");
+  const [sortOrder, setSortOrder] = useListPreference<"asc" | "desc">("trip-consent-forms", "sortOrder", "asc", ["asc", "desc"]);
   const [page, setPage] = useState(1);
   const [selectedIds, setSelectedIds] = useState<(string | number)[]>([]);
   const [bulkAction, setBulkAction] = useState("");
@@ -681,9 +682,9 @@ const SignedConsentsList: React.FC = () => {
   const [isDetailLoading, setIsDetailLoading] = useState(false);
   const [detailError, setDetailError] = useState<string | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
-  const [sortBy, setSortBy] = useState("signed_at");
-  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
-  const [statusFilter, setStatusFilter] = useState("all");
+  const [sortBy, setSortBy] = useListPreference<string>("trip-consent-signed", "sortBy", "signed_at");
+  const [sortOrder, setSortOrder] = useListPreference<"asc" | "desc">("trip-consent-signed", "sortOrder", "desc", ["asc", "desc"]);
+  const [statusFilter, setStatusFilter] = useListPreference<string>("trip-consent-signed", "statusFilter", "all");
   const { showToast } = useToast();
 
   // Debug modal state changes

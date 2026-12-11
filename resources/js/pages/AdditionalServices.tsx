@@ -41,6 +41,7 @@ import {
   Plus,
 } from "lucide-react";
 import PremiumUpgradeCard from "./premium-pages/AdditionalServices";
+import { useListPreference } from "../hooks/useListPreference";
 
 // Types
 interface TripInfo {
@@ -90,9 +91,9 @@ const AdditionalServices: React.FC = () => {
   const moduleAvailable = isModuleAvailable();
 
   const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
-  const [sortBy, setSortBy] = useState("name");
-  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
+  const [statusFilter, setStatusFilter] = useListPreference<string>("additional-services", "statusFilter", "all");
+  const [sortBy, setSortBy] = useListPreference<string>("additional-services", "sortBy", "name");
+  const [sortOrder, setSortOrder] = useListPreference<"asc" | "desc">("additional-services", "sortOrder", "asc", ["asc", "desc"]);
   const [page, setPage] = useState(1);
   const [selectedIds, setSelectedIds] = useState<(string | number)[]>([]);
   const [bulkAction, setBulkAction] = useState("");

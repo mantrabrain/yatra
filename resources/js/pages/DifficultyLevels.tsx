@@ -25,6 +25,7 @@ import { ConfirmationDialog } from "../components/ui/confirmation-dialog";
 import { Edit, Trash2 } from "lucide-react";
 import { IconSelector } from "../components/ui/icon-selector";
 import type { IconPickerValue } from "../components/ui/icon-picker";
+import { useListPreference } from "../hooks/useListPreference";
 
 interface DifficultyLevel {
   id: number;
@@ -45,9 +46,9 @@ interface DifficultyLevel {
 
 const DifficultyLevels: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
-  const [sortBy, setSortBy] = useState("sorting");
-  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
+  const [statusFilter, setStatusFilter] = useListPreference<string>("difficulty-levels", "statusFilter", "all");
+  const [sortBy, setSortBy] = useListPreference<string>("difficulty-levels", "sortBy", "sorting");
+  const [sortOrder, setSortOrder] = useListPreference<"asc" | "desc">("difficulty-levels", "sortOrder", "asc", ["asc", "desc"]);
   const [page, setPage] = useState(1);
   const [selectedIds, setSelectedIds] = useState<(string | number)[]>([]);
   const [bulkAction, setBulkAction] = useState("");

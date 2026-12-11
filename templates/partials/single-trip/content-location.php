@@ -6,7 +6,7 @@ if (!defined('ABSPATH')) {
 // Location Section
 // Expected variables: $trip, $tab, $itinerary_entries
 ?>
-<section class="yatra-trip-section" id="location" itemscope itemtype="https://schema.org/Place">
+<section class="yatra-trip-section" id="location">
     <h2 class="yatra-trip-section-title">
         <?php yatra_render_tab_icon($tab->icon ?? null, 'map-pin', 'yatra-trip-section-title-icon', $tab->label ?? __('Location', 'yatra')); ?>
         <?php echo esc_html(isset($tab->label) ? $tab->label : __('Location', 'yatra')); ?>
@@ -26,14 +26,8 @@ if (!defined('ABSPATH')) {
                          data-lat="<?php echo esc_attr($map_lat); ?>"
                          data-lng="<?php echo esc_attr($map_lng); ?>"
                          data-starting-location="<?php echo esc_attr($trip->getStartingLocation() ?? ''); ?>"
-                         itemprop="hasMap" itemscope itemtype="https://schema.org/Map"
                          style="position: relative;">
-                        <meta itemprop="mapType" content="OpenStreetMap">
                                                                         <div id="yatra-openstreet-map" style="width: 100%; height: 400px; border-radius: 12px; background: white; overflow: hidden;"></div>
-                    </div>
-                    <div itemprop="geo" itemscope itemtype="https://schema.org/GeoCoordinates">
-                        <meta itemprop="latitude" content="<?php echo esc_attr($map_lat); ?>">
-                        <meta itemprop="longitude" content="<?php echo esc_attr($map_lng); ?>">
                     </div>
                     
                     <!-- Load Leaflet CSS and JS -->

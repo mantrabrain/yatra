@@ -1705,6 +1705,9 @@ video {
 .items-center {
   align-items: center;
 }
+.items-baseline {
+  align-items: baseline;
+}
 .items-stretch {
   align-items: stretch;
 }
@@ -1749,6 +1752,10 @@ video {
 }
 .gap-8 {
   gap: 2rem;
+}
+.gap-x-2 {
+  -moz-column-gap: 0.5rem;
+       column-gap: 0.5rem;
 }
 .gap-x-3 {
   -moz-column-gap: 0.75rem;
@@ -4714,6 +4721,10 @@ video {
 
 .dark\:border-amber-800\/40:is(.dark *) {
   border-color: rgb(146 64 14 / 0.4);
+}
+
+.dark\:border-amber-800\/60:is(.dark *) {
+  border-color: rgb(146 64 14 / 0.6);
 }
 
 .dark\:border-amber-900\/40:is(.dark *) {

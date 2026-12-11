@@ -292,7 +292,10 @@ const ViewBooking: React.FC = () => {
     return formatDateUtil(dateString);
   };
 
-  const formatPrice = (price: number, currencyCode: string = "USD") =>
+  const formatPrice = (
+    price: number,
+    currencyCode: string = (window as any)?.yatraAdmin?.currency || "USD",
+  ) =>
     formatYatraMoney(Number(price) || 0, currencyCode, {
       zeroAsUnknown: false,
     });
@@ -712,7 +715,9 @@ const ViewBooking: React.FC = () => {
                         : []
                     ).reduce(
                       (sum: number, a: any) =>
-                        sum + (a?.type === "discount" ? -1 : 1) * (Number(a?.amount) || 0),
+                        sum +
+                        (a?.type === "discount" ? -1 : 1) *
+                          (Number(a?.amount) || 0),
                       0,
                     );
                     const dbSubtotal =
@@ -980,7 +985,10 @@ const ViewBooking: React.FC = () => {
                                 label={
                                   (adj.type === "discount"
                                     ? __("Price adjustment: discount", "yatra")
-                                    : __("Price adjustment: surcharge", "yatra")) +
+                                    : __(
+                                        "Price adjustment: surcharge",
+                                        "yatra",
+                                      )) +
                                   (adj.reason ? ` (${adj.reason})` : "")
                                 }
                                 value={`${adj.type === "discount" ? "-" : "+"}${formatPrice(
@@ -1026,7 +1034,10 @@ const ViewBooking: React.FC = () => {
                           <>
                             <Row
                               label={__("Received", "yatra")}
-                              value={formatPrice(Number((booking as any).total_received) || 0, booking.currency)}
+                              value={formatPrice(
+                                Number((booking as any).total_received) || 0,
+                                booking.currency,
+                              )}
                             />
                             <Row
                               label={__("Refunded", "yatra")}
@@ -1112,7 +1123,10 @@ const ViewBooking: React.FC = () => {
                                         : ""}
                                     </span>
                                     <span>
-                                      {formatPrice(item.amount, booking.currency)}
+                                      {formatPrice(
+                                        item.amount,
+                                        booking.currency,
+                                      )}
                                     </span>
                                   </div>
                                 ))}
@@ -1172,10 +1186,11 @@ const ViewBooking: React.FC = () => {
                         >
                           <div className="min-w-0">
                             <div className="font-medium text-gray-900 dark:text-white">
-                              {payment.payment_type === "refund" || Number(payment.amount) < 0 ? (
+                              {payment.payment_type === "refund" ||
+                              Number(payment.amount) < 0 ? (
                                 <span className="whitespace-nowrap text-red-600 dark:text-red-400">
-                                  {__("Refund", "yatra")}{" "}
-                                  -{formatPrice(
+                                  {__("Refund", "yatra")} -
+                                  {formatPrice(
                                     Math.abs(Number(payment.amount || 0)),
                                     payment.currency || booking.currency,
                                   )}
@@ -1201,9 +1216,22 @@ const ViewBooking: React.FC = () => {
                               {payment.transaction_id
                                 ? ` · ${payment.transaction_id}`
                                 : ""}
-                              {payment.payment_number
-                                ? ` · ${payment.payment_number}`
-                                : ""}
+                              {Number(payment.id) > 0 ? (
+                                <>
+                                  {" · "}
+                                  <a
+                                    href={`?page=yatra&subpage=payments&action=view&id=${Number(payment.id)}`}
+                                    className="text-blue-600 dark:text-blue-400 hover:underline"
+                                  >
+                                    {payment.payment_number ||
+                                      __("View payment", "yatra")}
+                                  </a>
+                                </>
+                              ) : payment.payment_number ? (
+                                ` · ${payment.payment_number}`
+                              ) : (
+                                ""
+                              )}
                             </div>
                           </div>
                           <div className="flex flex-col items-end gap-1">
@@ -1220,11 +1248,21 @@ const ViewBooking: React.FC = () => {
                                   paymentId={Number(payment.id)}
                                   maxAmount={Math.min(
                                     Number(payment.amount) || 0,
-                                    Number(booking.net_received ?? booking.amount_paid) || 0,
+                                    Number(
+                                      booking.net_received ??
+                                        booking.amount_paid,
+                                    ) || 0,
                                   )}
-                                  currency={payment.currency || booking.currency}
-                                  gatewayRefundAvailable={Boolean(payment.gateway_refund_available)}
-                                  gatewayLabel={payment.payment_method_label || payment.gateway}
+                                  currency={
+                                    payment.currency || booking.currency
+                                  }
+                                  gatewayRefundAvailable={Boolean(
+                                    payment.gateway_refund_available,
+                                  )}
+                                  gatewayLabel={
+                                    payment.payment_method_label ||
+                                    payment.gateway
+                                  }
                                 />
                               )}
                           </div>
@@ -1574,7 +1612,8 @@ const ViewBooking: React.FC = () => {
             )}
 
             {/* Accommodation option + travel insurance answer (3.3) */}
-            {((booking as any).accommodation?.name || (booking as any).travel_insurance) && (
+            {((booking as any).accommodation?.name ||
+              (booking as any).travel_insurance) && (
               <Card data-testid="booking-checkout-choices">
                 <CardHeader className="pb-2">
                   <CardTitle className="text-base">
@@ -1584,14 +1623,17 @@ const ViewBooking: React.FC = () => {
                 <CardContent className="space-y-1 text-sm">
                   {(booking as any).accommodation?.name && (
                     <p className="text-gray-900 dark:text-white">
-                      <span className="text-gray-500 dark:text-gray-400">{__("Accommodation", "yatra")}: </span>
+                      <span className="text-gray-500 dark:text-gray-400">
+                        {__("Accommodation", "yatra")}:{" "}
+                      </span>
                       {(booking as any).accommodation.name}
                     </p>
                   )}
                   {(booking as any).travel_insurance && (
                     <p className="text-gray-900 dark:text-white">
                       <span className="text-gray-500 dark:text-gray-400">
-                        {((booking as any).travel_insurance.title || __("Travel insurance", "yatra")) + ": "}
+                        {((booking as any).travel_insurance.title ||
+                          __("Travel insurance", "yatra")) + ": "}
                       </span>
                       {(booking as any).travel_insurance.accepted
                         ? __("Added", "yatra")
@@ -1794,7 +1836,10 @@ const ViewBooking: React.FC = () => {
                         (booking as any).price_adjustments.length > 0;
                       return (
                         <>
-                          {formatPrice(baseTripCost / travelers, booking.currency)}
+                          {formatPrice(
+                            baseTripCost / travelers,
+                            booking.currency,
+                          )}
                           {/* The total below includes discounts/surcharges added
                               later; say this figure is from before them. */}
                           {adjusted && (

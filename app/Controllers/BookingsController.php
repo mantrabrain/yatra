@@ -178,6 +178,13 @@ class BookingsController extends BaseController
             'permission_callback' => [$this, 'checkCanEdit'],
         ]);
 
+        // Customer requests still waiting for the operator (dashboard + Bookings).
+        register_rest_route($this->namespace, '/bookings/customer-requests', [
+            'methods' => 'GET',
+            'callback' => [$this, 'getOpenCustomerRequests'],
+            'permission_callback' => [$this, 'checkCanView'],
+        ]);
+
         // Mark a customer's change/cancellation request as handled.
         register_rest_route($this->namespace, '/bookings/(?P<id>\d+)/requests/(?P<request_id>[a-f0-9-]{36})/resolve', [
             'methods' => 'POST',
@@ -315,6 +322,18 @@ class BookingsController extends BaseController
         );
 
         return new WP_REST_Response($result, $result['success'] ? 201 : 400);
+    }
+
+    /** GET /bookings/customer-requests */
+    public function getOpenCustomerRequests(WP_REST_Request $request): WP_REST_Response
+    {
+        $items = \Yatra\Services\CustomerRequestService::openRequests(50);
+
+        return new WP_REST_Response([
+            'success' => true,
+            'data' => $items,
+            'total' => \Yatra\Services\CustomerRequestService::openCount(),
+        ]);
     }
 
     /** POST /bookings/{id}/requests/{request_id}/resolve */

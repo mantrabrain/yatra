@@ -9,6 +9,7 @@
 
 import React from "react";
 import { taxService } from "../../services/TaxService";
+import { formatYatraMoney } from "../../lib/currency-display";
 
 interface TaxReportProps {
   bookings: any[];
@@ -22,12 +23,11 @@ const TaxReport: React.FC<TaxReportProps> = ({ bookings, className = "" }) => {
   }, [bookings]);
 
   // Format currency
-  const formatCurrency = (amount: number, currency: string = "USD") => {
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency: currency,
-    }).format(amount);
-  };
+  // Site currency (Settings → General), with Yatra's separators and symbol position.
+  const formatCurrency = (
+    amount: number,
+    currency: string = (window as any)?.yatraAdmin?.currency || "USD",
+  ) => formatYatraMoney(Number(amount) || 0, currency, { zeroAsUnknown: false });
 
   if (taxSummary.total_bookings_with_tax === 0) {
     return (

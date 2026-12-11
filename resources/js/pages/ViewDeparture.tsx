@@ -10,6 +10,7 @@ import { useQuery } from "@tanstack/react-query";
 import { __ } from "../lib/i18n";
 import { formatDate as formatDateUtil } from "../lib/dateFormat";
 import { apiClient } from "../lib/api-client";
+import { formatYatraMoney } from "../lib/currency-display";
 import {
   Card,
   CardContent,
@@ -257,12 +258,13 @@ const ViewDeparture: React.FC = () => {
     },
   });
 
-  const formatCurrency = (amount: number) => {
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency: "USD",
-    }).format(amount);
-  };
+  // Site currency (Settings → General), with Yatra's separators and symbol position.
+  const formatCurrency = (amount: number) =>
+    formatYatraMoney(
+      Number(amount) || 0,
+      (window as any)?.yatraAdmin?.currency || "USD",
+      { zeroAsUnknown: false },
+    );
 
   const formatDate = (dateString: string) => {
     return formatDateUtil(dateString);

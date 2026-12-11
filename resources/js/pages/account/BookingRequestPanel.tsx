@@ -71,7 +71,12 @@ const BookingRequestPanel: React.FC<Props> = ({
   const list = Array.isArray(requests) ? requests : [];
   // The operator switched requests off and none were sent before: say nothing.
   if (!enabled && list.length === 0) return null;
-  const hasOpen = (t: string) => list.some((r) => r.status === "open" && r.type === t);
+  // Several change requests may wait at once; a cancellation only once.
+  // Mirrors CustomerRequestService::submit() (MAX_OPEN = 10).
+  const openCount = list.filter((r) => r.status === "open").length;
+  const atLimit = openCount >= 10;
+  const blocked = (t: string) =>
+    atLimit || (t === "cancel" && list.some((r) => r.status === "open" && r.type === "cancel"));
 
   return (
     <div
@@ -127,7 +132,7 @@ const BookingRequestPanel: React.FC<Props> = ({
 
       {!canRequest ? (
         <p className="text-sm text-gray-600 dark:text-gray-300">{unavailableReason}</p>
-      ) : hasOpen("change") && hasOpen("cancel") ? (
+      ) : atLimit ? (
         <p className="text-sm text-gray-600 dark:text-gray-300">
           {__("We have your requests and will reply by email.", "yatra")}
         </p>
@@ -145,27 +150,23 @@ const BookingRequestPanel: React.FC<Props> = ({
             tabIndex={0}
             onClick={() => {
               setFeedback(null);
-              if (hasOpen(type)) setType(type === "change" ? "cancel" : "change");
+              if (blocked(type)) setType("change");
               setOpen(true);
             }}
             onKeyDown={(e) => {
               if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault();
                 setFeedback(null);
-                if (hasOpen(type)) setType(type === "change" ? "cancel" : "change");
+                if (blocked(type)) setType("change");
                 setOpen(true);
               }
             }}
             className="yatra-booking-action inline-flex items-center px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors text-sm font-medium cursor-pointer"
             data-testid="booking-request-open"
           >
-            {/* One request of each kind at a time: once a change request is
-                waiting, only a cancellation can still be asked (and back). */}
-            {hasOpen("change")
-              ? __("Request a cancellation", "yatra")
-              : hasOpen("cancel")
-                ? __("Request a change", "yatra")
-                : __("Request a change or cancellation", "yatra")}
+            {list.length > 0
+              ? __("Send another request", "yatra")
+              : __("Request a change or cancellation", "yatra")}
           </div>
         </>
       ) : (
@@ -185,7 +186,7 @@ const BookingRequestPanel: React.FC<Props> = ({
                   name="yatra-request-type"
                   value={t}
                   checked={type === t}
-                  disabled={hasOpen(t)}
+                  disabled={blocked(t)}
                   onChange={() => setType(t)}
                   data-testid={`booking-request-type-${t}`}
                 />
@@ -222,7 +223,7 @@ const BookingRequestPanel: React.FC<Props> = ({
           <div className="flex gap-2">
             <button
               type="submit"
-              disabled={send.isPending || message.trim() === "" || hasOpen(type)}
+              disabled={send.isPending || message.trim() === "" || blocked(type)}
               className="yatra-booking-action inline-flex items-center px-4 py-2 rounded-lg bg-yatra-primary text-white hover:bg-yatra-primary-dark transition-colors text-sm font-medium disabled:opacity-50"
               data-testid="booking-request-submit"
             >

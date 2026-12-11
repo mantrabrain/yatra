@@ -2,9 +2,9 @@
 Contributors: MantraBrain
 Tags: tour-booking, travel-booking, tour-operator, travel, travel-agency
 Requires at least: 6.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.3.1
+Stable tag: 3.3.2
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -283,6 +283,24 @@ Three plans — Starter, Growth and Scale — each yearly or lifetime (pay once)
 9. Run offers without spreadsheets — coupon codes with usage limits, expiry dates and live status
 
 == Changelog ==
+
+= 3.3.2 — 11 December 2026 =
+* Fix - Stripe: after a successful card payment, a site that answered with an error page instead of the expected reply showed "Unexpected token '<' … is not valid JSON" and left the customer on the checkout, though the money had been taken. The customer now goes to the booking confirmation page, which checks the payment with Stripe and records it (once). This also records payments made after a 3-D Secure redirect when Stripe's webhook isn't set up. The payment must be the one made for that booking, in its currency.
+* Fix - Yatra's own SMTP sending now gives up on a mail server that does not answer after 10 seconds instead of 5 minutes. Emails go out while the customer waits (three right after a card payment), so a hung mail server could hold the payment step long enough for a proxy such as Cloudflare to return an error page. Change the limit with the `yatra_smtp_timeout` filter.
+* Fix - Checkout now lists payment methods in the order set in Settings → Payments.
+* Fix - Customers who created an account at checkout could not log in when their password contained `%` followed by two letters/digits, `<`, or repeated spaces: checkout stored a changed password. Passwords are now saved exactly as typed.
+* Fix - Passwords containing ' " or \ never worked on both login screens: the Yatra login form ([yatra_login] and the account page) rejected those saved by WordPress, and wp-login.php (and security plugins' login forms) rejected those saved by Yatra (checkout, registration, My Account → change password). Each failed try counted towards login limits ("too many login attempts"). Yatra now saves and checks passwords the way WordPress does; an account saved by an earlier version is updated the first time its owner logs in on the Yatra login form.
+* Fix - Accounts created at checkout or by registration had no WordPress role since 3.0: the "Yatra Customer" role was never registered. It is again, and existing accounts get it back automatically.
+* Fix - Departure date form: when Save was refused by a check elsewhere on the form (for example a discounted price equal to the original), nothing visible happened, so a changed Alert Threshold or Booking Cutoff looked saved but was not. Save now shows the reason and scrolls to the field. An alert threshold that was never set now shows the default 5 instead of 0.
+* Fix - Editing a recurring availability rule hid its pricing and Inventory Management (capacity, alert threshold) behind "Select a trip above".
+* Fix - Amounts shown in US dollars whatever the site currency: Total Spent (customer details and the Customers list), departure prices on the Availability screen, the departure details page, the tax report, and a payment's amount (now in the currency it was paid in).
+* Fix - Trip structured data (SEO): one TouristTrip per page instead of three, no invalid "FAQ" type or unsupported properties (duration, map type, image format), and AggregateOffer now has highPrice and offerCount (Google Search Console "Missing field highPrice"). Price ranges come from the traveller categories. New filters `yatra_seo_schema` and `yatra_trip_faq_schema` to change or remove Yatra's JSON-LD.
+* New - Admin records link to each other: Trips → View bookings / View payments (lists open filtered to that trip, with "Show all"), the booking number on payments, each payment on a booking, and the booking on a payment.
+* New - Admin lists remember their sort and filters between visits (per browser), including Departures, Trip Consent, Availability, Webhook deliveries and the Scheduled/Outstanding tab. Reset clears them.
+* New - Scheduled Payments (Yatra Pro): sortable columns, linked booking references, and Paid rows show and link the payment that settled them.
+* New - Customer change/cancel requests: a customer can now send more than one request per booking (up to 10 open; only one open cancellation, and a double-clicked request is not stored twice). Open requests appear on the Dashboard and Bookings screens with a count on the Bookings menu, and disappear when marked as resolved.
+* New - Checkout option "I am travelling too" (Settings → Booking, off by default): one tick copies the booker's details into Traveller 1. New filter `yatra_booking_traveler_label` to change the "Traveler N" headings.
+* New - Google Calendar event text (Yatra Pro 3.3.2): `{{variable|url}}` gives a URL-encoded value for links, e.g. a Google Maps search for the pickup point.
 
 = 3.3.1 — 4 December 2026 =
 * Fix - A payment from an online gateway could be recorded twice when the customer's return and the gateway's notification arrived at the same moment (likely with the hosted gateways in Yatra Pro 3.3). Payments for a booking are now recorded one at a time.
@@ -662,6 +680,9 @@ _With thanks to [Vista-Tours](https://vista-tours.de) for extensive beta testing
 **Older versions:** the full history is in [changelog.txt](https://plugins.svn.wordpress.org/yatra/trunk/changelog.txt).
 
 == Upgrade Notice ==
+
+= 3.3.2 =
+Fixes customer login with passwords containing ' " or \, currency shown as $ on several screens, Stripe payments that failed to confirm behind a proxy, and gateway order at checkout. Adds an "I am also travelling" option and multiple customer requests. Safe to update; update Yatra Pro to 3.3.2 too.
 
 = 3.3.1 =
 Fixes from a full review of 3.3.0: a payment could be recorded twice, group prices on sale departures, cheque and bank transfer confirmation pages, and more. Safe to update; update Yatra Pro to 3.3.1 too.

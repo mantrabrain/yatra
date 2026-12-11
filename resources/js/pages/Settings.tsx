@@ -910,6 +910,7 @@ interface SettingsData {
   require_login: boolean;
   allow_guest_checkout: boolean;
   require_guest_email_verification: boolean;
+  booker_is_traveler_option?: boolean;
   booking_expiry_hours: number;
   booking_fee_type: string; // 3.3: none | fixed | percent
   booking_fee_amount: number;
@@ -1873,6 +1874,7 @@ const Settings: React.FC = () => {
       require_login: false,
       allow_guest_checkout: true,
       require_guest_email_verification: false,
+      booker_is_traveler_option: false,
       booking_expiry_hours: 24,
       booking_fee_type: "none",
       booking_fee_amount: 0,
@@ -5910,6 +5912,31 @@ const Settings: React.FC = () => {
                   <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
                     {__(
                       "Hold guest bookings until the customer clicks a magic link sent to their email. Stops typo'd addresses and form-spam bots. Only applies when guest checkout is allowed and login isn't required — logged-in customers are already verified.",
+                      "yatra",
+                    )}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 p-3 bg-gray-50 dark:bg-gray-800 rounded-md">
+                <input
+                  type="checkbox"
+                  id="booker_is_traveler_option"
+                  checked={formData.booker_is_traveler_option === true}
+                  name="booker_is_traveler_option"
+                  onChange={handleFieldChange}
+                  className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                />
+                <div className="flex-1">
+                  <Label
+                    htmlFor="booker_is_traveler_option"
+                    className="font-medium cursor-pointer"
+                  >
+                    {__("\"I am travelling too\" option at checkout", "yatra")}
+                  </Label>
+                  <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                    {__(
+                      "Adds a checkbox to the first traveller. When ticked, the booker's name (and any other detail both sections ask for, such as email, phone or date of birth) is filled in for that traveller, so it isn't typed twice. Customers booking for someone else leave it unticked.",
                       "yatra",
                     )}
                   </p>

@@ -46,6 +46,7 @@ import { apiClient } from "../lib/api-client";
 import { useToast } from "../components/ui/toast";
 import { ConfirmationDialog } from "../components/ui/confirmation-dialog";
 import { getErrorContext } from "../lib/errors";
+import { useListPreference } from "../hooks/useListPreference";
 // Format date helper
 const formatDate = (dateString: string): string => {
   if (!dateString) return "--";
@@ -159,15 +160,26 @@ const Departures: React.FC = () => {
   // Lifecycle only. Capacity ("full") is an independent dimension — see
   // availabilityFilter — so Upcoming shows every future departure regardless
   // of whether it is available, partially booked or full.
-  const [statusFilter, setStatusFilter] = useState<
+  const [statusFilter, setStatusFilter] = useListPreference<
     "all" | "upcoming" | "past" | "cancelled" | "trash"
-  >("all");
-  const [availabilityFilter, setAvailabilityFilter] = useState<
+  >("departures", "statusFilter", "all", [
+    "all",
+    "upcoming",
+    "past",
+    "cancelled",
+    "trash",
+  ]);
+  const [availabilityFilter, setAvailabilityFilter] = useListPreference<
     "all" | "available" | "partial" | "full"
-  >("all");
-  const [sourceFilter, setSourceFilter] = useState<
+  >("departures", "availabilityFilter", "all", [
+    "all",
+    "available",
+    "partial",
+    "full",
+  ]);
+  const [sourceFilter, setSourceFilter] = useListPreference<
     "all" | "manual" | "booking_created"
-  >("all");
+  >("departures", "sourceFilter", "all", ["all", "manual", "booking_created"]);
   const [searchTerm, setSearchTerm] = useState("");
   const [dateFrom, setDateFrom] = useState<string>("");
   const [dateTo, setDateTo] = useState<string>("");

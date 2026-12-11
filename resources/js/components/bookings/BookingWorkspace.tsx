@@ -691,6 +691,7 @@ export const CustomerRequestsCard: React.FC<{
   requests: CustomerRequest[];
 }> = ({ bookingId, requests }) => {
   const { showToast } = useToast();
+  const queryClient = useQueryClient();
   const refresh = useRefresh(bookingId);
   const open = (requests || []).filter((r) => r.status === "open");
 
@@ -706,6 +707,9 @@ export const CustomerRequestsCard: React.FC<{
     onSuccess: (res: any) => {
       showToast(res?.message || __("Request marked as resolved.", "yatra"), "success");
       refresh();
+      // The sidebar badge and the "waiting for a reply" lists count it too.
+      queryClient.invalidateQueries({ queryKey: ["yatra", "customer-requests"] });
+      queryClient.invalidateQueries({ queryKey: ["yatra", "admin", "new-counts"] });
     },
     onError: (e: any) =>
       showToast(errorMessage(e, __("The request could not be updated.", "yatra")), "error"),

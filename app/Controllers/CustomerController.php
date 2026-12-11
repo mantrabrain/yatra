@@ -422,11 +422,18 @@ class CustomerController extends BaseController
         }
 
         $user = get_user_by('id', $userId);
-        if (!$user || !wp_check_password($current, $user->user_pass, $userId)) {
+        // Passwords are checked and stored in WordPress's slashed form, like
+        // wp-login.php; an account saved by Yatra before 3.3.2 may still hold the
+        // unslashed hash (see PasswordHelper).
+        $currentMatches = $user && (
+            wp_check_password(\Yatra\Helpers\PasswordHelper::forWordPress($current), $user->user_pass, $userId)
+            || wp_check_password($current, $user->user_pass, $userId)
+        );
+        if (!$currentMatches) {
             return $this->error_response(__('Your current password is incorrect.', 'yatra'), 400);
         }
 
-        wp_set_password($newPassword, $userId);
+        wp_set_password(\Yatra\Helpers\PasswordHelper::forWordPress($newPassword), $userId);
 
         // wp_set_password() invalidates the session token / logs the user out.
         // Re-establish the current session so the account page stays authenticated.

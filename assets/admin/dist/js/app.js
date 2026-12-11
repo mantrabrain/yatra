@@ -1,9 +1,9 @@
-const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["../../../dist/js/TripForm-C-a3J5A9.js","../../../dist/js/react-vendor-B8PqgpgO.js","../css/react-vendor.css","../../../dist/js/index-_dIN_405.js","../css/index.css","../../../dist/js/BuildItineraryModal-CyDwNxlk.js","../../../dist/js/ProFeature-BFaiH-dq.js","../../../dist/js/Settings-BWgByeyf.js","../../../dist/js/Team-B6pKe6iB.js","../../../dist/js/Reports-d4B5rrDw.js","../../../dist/js/DiscountForm-DpP7G12z.js","../../../dist/js/ApplicableTripSelector-BkIbjolj.js","../../../dist/js/Itinerary-BvJkY4oM.js","../../../dist/js/RecurringRuleForm-BnxXoSMZ.js","./Whatsapp.js","../../../dist/js/module-skeleton-BUfnfMLm.js","../../../dist/js/ChannelManager-B6mfK3Vn.js","../../../dist/js/Webhooks-ipRnYIaP.js","../../../dist/js/TravelAgencies-D2llVuvh.js","../../../dist/js/GuidesResources-CaWOGsCi.js","../../../dist/js/ScheduledPayments-DH_Bdv_C.js","../../../dist/js/TripConsentForm-CzReTXGd.js","../../../dist/js/BookingForm-CmqBWZis.js","../../../dist/js/ViewBooking-WCU20PD1.js","../../../dist/js/AvailabilityForm-BNi8_Do5.js","../../../dist/js/DynamicPricing-BObeBao8.js","../../../dist/js/RuleTypeSelectionModal-CfKT6tL0.js","../../../dist/js/toggle-dqBoVrZd.js","../../../dist/js/DynamicPricingRuleForm-DC20vKS8.js","../../../dist/js/AiAssistant-B2LdNa4s.js","../../../dist/js/AbandonedRecovery-B1EcHvJO.js","../../../dist/js/WhiteLabel-DKz0zXt3.js"])))=>i.map(i=>d[i]);
+const __vite__mapDeps=(i,m=__vite__mapDeps,d=(m.f||(m.f=["../../../dist/js/TripForm-DolZB_qR.js","../../../dist/js/react-vendor-Clx_6sm7.js","../css/react-vendor.css","../../../dist/js/index-BGCE2boC.js","../css/index.css","../../../dist/js/BuildItineraryModal-4eiLqpHQ.js","../../../dist/js/ProFeature-DblWrRA-.js","../../../dist/js/Settings-D6HmnpK2.js","../../../dist/js/Team-NyuReAs6.js","../../../dist/js/Reports-QYPL12-U.js","../../../dist/js/DiscountForm-DFpOH6pw.js","../../../dist/js/ApplicableTripSelector-D7WoyQjn.js","../../../dist/js/Itinerary-DC7T0OSp.js","../../../dist/js/RecurringRuleForm-C3Wj55b3.js","./Whatsapp.js","../../../dist/js/module-skeleton-DJOBMLrN.js","../../../dist/js/ChannelManager-BYrzVt3e.js","../../../dist/js/Webhooks-CMCx9OHe.js","../../../dist/js/TravelAgencies-BKJFNBwD.js","../../../dist/js/GuidesResources-DweJa0E6.js","../../../dist/js/ScheduledPayments-CHUJCETt.js","../../../dist/js/TripConsentForm-Drlr3y1w.js","../../../dist/js/BookingForm-DlcM8H3o.js","../../../dist/js/ViewBooking-CT3O4hHz.js","../../../dist/js/AvailabilityForm-Wx2iNu8V.js","../../../dist/js/DynamicPricing-DoN23gR-.js","../../../dist/js/RuleTypeSelectionModal-CcjRcwtZ.js","../../../dist/js/toggle-DqEkGbBQ.js","../../../dist/js/DynamicPricingRuleForm-CFFvLBaq.js","../../../dist/js/AiAssistant-Cq0GzOmz.js","../../../dist/js/AbandonedRecovery-BCR7cjwV.js","../../../dist/js/WhiteLabel-pSVxcRYO.js"])))=>i.map(i=>d[i]);
 var __defProp = Object.defineProperty;
 var __defNormalProp = (obj, key2, value) => key2 in obj ? __defProp(obj, key2, { enumerable: true, configurable: true, writable: true, value }) : obj[key2] = value;
 var __publicField = (obj, key2, value) => __defNormalProp(obj, typeof key2 !== "symbol" ? key2 + "" : key2, value);
-import { r as reactExports, j as jsxRuntimeExports, W as Wrench, B as Briefcase, N as Network, M as MessageCircle, S as Sparkles, R as RotateCcw, P as Puzzle, a as MessageSquare, b as Plane, c as BadgePercent, d as Route, F as FileSignature, K as Key, e as Mail, C as Crown, A as Activity, L as List, T as TrendingUp, f as Tag, g as FolderTree, U as Users, h as CircleUser, i as Package, k as CreditCard, l as FileText, m as Settings$1, n as BarChart3, o as Star, p as CalendarDays, q as CalendarClock, s as Calendar$1, t as MapPin, u as LayoutDashboard, v as useQueryClient, w as useMutation, x as useQuery, Z as Zap, y as Webhook, z as ChevronDown, D as ChevronRight, E as ArrowLeft, G as Gift, H as Cloud, I as Sun, J as Moon, O as User, Q as RefreshCw, V as Inbox, X as AlertTriangle, Y as ExternalLink, _ as isObjectLike_1, $ as _baseGetTag, a0 as isArray_1, a1 as _MapCache, a2 as getDefaultExportFromCjs, a3 as _Symbol, a4 as isObject$5, a5 as isFunction, a6 as reactIsExports, a7 as React, a8 as _Stack, a9 as _baseIsEqual, aa as isObject_1, ab as keys_1, ac as isLength_1, ad as _isIndex, ae as isArguments_1, af as _Set, ag as _setToArray, ah as _SetCache, ai as _cacheHas, aj as _arrayPush, ak as isArrayLike_1, al as _baseUnary, am as _getNative, an as eq_1, ao as _root, ap as isEqual, aq as Animate, ar as _overArg, as as _arraySome, at as Clock, au as DollarSign, av as ArrowRight, aw as Shield, ax as CheckCircle, ay as Plus, az as X, aA as reactDomExports, aB as AlertCircle, aC as Loader2, aD as Check, aE as Wand2, aF as ChevronLeft, aG as CheckCircle2, aH as HelpCircle, aI as Info, aJ as Copy, aK as MoreVertical, aL as Columns, aM as PenSquare, aN as ArrowUp, aO as ArrowDown, aP as Archive, aQ as Trash2, aR as Search, aS as ArrowUpDown, aT as Eye, aU as Upload, aV as Image, aW as ReactQuill, aX as Pen, aY as Save, aZ as Download, a_ as CircleDollarSign, a$ as Undo2, b0 as Phone, b1 as PauseCircle, b2 as ShieldX, b3 as ShieldOff, b4 as Globe, b5 as Award, b6 as Shuffle, b7 as Play, b8 as XCircle, b9 as Pencil, ba as Database, bb as Folder, bc as Mountain, bd as UserCheck, be as Server, bf as Video, bg as Lock, bh as GripVertical, bi as ChevronUp, bj as ClipboardCopy, bk as StickyNote, bl as Ban, bm as Bell, bn as Heart, bo as Scissors, bp as Send, bq as Filter, br as ArrowUpRight, bs as ClipboardCheck, bt as PenTool, bu as Camera, bv as BarChart$1, bw as Megaphone, bx as Compass, by as GitBranch, bz as Pause, bA as Settings2, bB as Code, bC as Bug, bD as EyeOff, bE as QueryClient, bF as client, bG as QueryClientProvider } from "../../../dist/js/react-vendor-B8PqgpgO.js";
-import { a as apiClient, A as API_ENDPOINTS, b as apiService, _ as __, u as useToast, s as sprintf, n as normalizeCurrencyPosition, t as toDateValue, f as formatYatraMoney, r as readYatraCurrencyPositionFromWindow, c as brandName, d as formatDateForInput, I as Input, e as formatDate$1, g as getWeekStartsOn, h as getWeekdayLabels, i as todayYmd, S as SearchableSelect, j as getCurrencySymbol, k as formatDateTime, l as _n, m as getCountryName, o as ajaxService, T as ToastProvider, E as ErrorBoundary } from "../../../dist/js/index-_dIN_405.js";
+import { r as reactExports, j as jsxRuntimeExports, W as Wrench, B as Briefcase, N as Network, M as MessageCircle, S as Sparkles, R as RotateCcw, P as Puzzle, a as MessageSquare, b as Plane, c as BadgePercent, d as Route, F as FileSignature, K as Key, e as Mail, C as Crown, A as Activity, L as List, T as TrendingUp, f as Tag, g as FolderTree, U as Users, h as CircleUser, i as Package, k as CreditCard, l as FileText, m as Settings$1, n as BarChart3, o as Star, p as CalendarDays, q as CalendarClock, s as Calendar$1, t as MapPin, u as LayoutDashboard, v as useQueryClient, w as useMutation, x as useQuery, Z as Zap, y as Webhook, z as ChevronDown, D as ChevronRight, E as ArrowLeft, G as Gift, H as Cloud, I as Sun, J as Moon, O as User, Q as RefreshCw, V as Inbox, X as AlertTriangle, Y as ExternalLink, _ as isObjectLike_1, $ as _baseGetTag, a0 as isArray_1, a1 as _MapCache, a2 as getDefaultExportFromCjs, a3 as _Symbol, a4 as isObject$5, a5 as isFunction, a6 as reactIsExports, a7 as React, a8 as _Stack, a9 as _baseIsEqual, aa as isObject_1, ab as keys_1, ac as isLength_1, ad as _isIndex, ae as isArguments_1, af as _Set, ag as _setToArray, ah as _SetCache, ai as _cacheHas, aj as _arrayPush, ak as isArrayLike_1, al as _baseUnary, am as _getNative, an as eq_1, ao as _root, ap as isEqual, aq as Animate, ar as _overArg, as as _arraySome, at as Clock, au as DollarSign, av as ArrowRight, aw as Shield, ax as CheckCircle, ay as Plus, az as X, aA as reactDomExports, aB as AlertCircle, aC as Loader2, aD as Check, aE as Wand2, aF as ChevronLeft, aG as CheckCircle2, aH as HelpCircle, aI as Info, aJ as Copy, aK as MoreVertical, aL as Columns, aM as PenSquare, aN as ArrowUp, aO as ArrowDown, aP as Archive, aQ as Trash2, aR as Search, aS as ArrowUpDown, aT as Eye, aU as Upload, aV as Image, aW as ReactQuill, aX as Pen, aY as Save, aZ as Download, a_ as CircleDollarSign, a$ as Undo2, b0 as Phone, b1 as PauseCircle, b2 as ShieldX, b3 as ShieldOff, b4 as Globe, b5 as Wallet, b6 as Award, b7 as Shuffle, b8 as Play, b9 as XCircle, ba as Pencil, bb as Database, bc as Folder, bd as Mountain, be as UserCheck, bf as Server, bg as Video, bh as Lock, bi as GripVertical, bj as ChevronUp, bk as ClipboardCopy, bl as StickyNote, bm as Ban, bn as Bell, bo as Heart, bp as Scissors, bq as Send, br as Filter, bs as ArrowUpRight, bt as ClipboardCheck, bu as PenTool, bv as Camera, bw as BarChart$1, bx as Megaphone, by as Compass, bz as GitBranch, bA as Pause, bB as Settings2, bC as Code, bD as Bug, bE as EyeOff, bF as QueryClient, bG as client, bH as QueryClientProvider } from "../../../dist/js/react-vendor-Clx_6sm7.js";
+import { a as apiClient, A as API_ENDPOINTS, b as apiService, _ as __, u as useToast, s as sprintf, n as normalizeCurrencyPosition, t as toDateValue, f as formatYatraMoney, c as _n, r as readYatraCurrencyPositionFromWindow, d as brandName, e as formatDateForInput, I as Input, g as formatDate$1, h as getWeekStartsOn, i as getWeekdayLabels, j as todayYmd, S as SearchableSelect, k as getCurrencySymbol, l as formatDateTime, m as getCountryName, o as ajaxService, T as ToastProvider, E as ErrorBoundary } from "../../../dist/js/index-BGCE2boC.js";
 const scriptRel = "modulepreload";
 const assetsURL = function(dep, importerUrl) {
   return new URL(dep, importerUrl).href;
@@ -4110,6 +4110,21 @@ const Layout = ({ children }) => {
     return params.get("subpage") || "dashboard";
   }, [urlKey]);
   const { data: newCounts } = useNotificationCounts();
+  const getOpenRequests = (subpage) => {
+    if (subpage !== "bookings") return 0;
+    const value = newCounts == null ? void 0 : newCounts.requests;
+    return typeof value === "number" && value > 0 ? value : 0;
+  };
+  const requestsBadge = (subpage, extraClass = "") => getOpenRequests(subpage) > 0 ? /* @__PURE__ */ jsxRuntimeExports.jsx(
+    "span",
+    {
+      className: `${extraClass} inline-flex items-center justify-center min-w-[18px] h-[18px] px-1.5 rounded-full bg-amber-500 text-white text-[10px] font-semibold leading-none`,
+      title: __("Customer requests waiting for a reply", "yatra"),
+      "aria-label": `${getOpenRequests(subpage)} ${__("customer requests waiting", "yatra")}`,
+      "data-testid": "sidebar-requests-badge",
+      children: getOpenRequests(subpage) > 99 ? "99+" : getOpenRequests(subpage)
+    }
+  ) : null;
   const getNewCount = (subpage) => {
     const section = SUBPAGE_TO_SECTION[subpage];
     if (!section) return 0;
@@ -4703,6 +4718,7 @@ const Layout = ({ children }) => {
                             /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: item.label })
                           ] }),
                           /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2", children: [
+                            requestsBadge(item.subpage),
                             !active && getNewCount(item.subpage) > 0 && /* @__PURE__ */ jsxRuntimeExports.jsx(
                               "span",
                               {
@@ -4763,10 +4779,11 @@ const Layout = ({ children }) => {
                           ),
                           /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: item.label })
                         ] }),
+                        requestsBadge(item.subpage, "ml-auto"),
                         !active && getNewCount(item.subpage) > 0 && /* @__PURE__ */ jsxRuntimeExports.jsx(
                           "span",
                           {
-                            className: "ml-auto inline-flex items-center justify-center min-w-[18px] h-[18px] px-1.5 rounded-full bg-red-500 text-white text-[10px] font-semibold leading-none",
+                            className: `${getOpenRequests(item.subpage) > 0 ? "ml-1" : "ml-auto"} inline-flex items-center justify-center min-w-[18px] h-[18px] px-1.5 rounded-full bg-red-500 text-white text-[10px] font-semibold leading-none`,
                             "aria-label": `${getNewCount(item.subpage)} ${__("new", "yatra")}`,
                             children: getNewCount(item.subpage) > 99 ? "99+" : getNewCount(item.subpage)
                           }
@@ -26170,6 +26187,90 @@ const RecentBookings = ({
     )) }) : /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-gray-500 dark:text-gray-400", children: __("No recent bookings", "yatra") }) })
   ] });
 };
+const CUSTOMER_REQUESTS_QUERY_KEY = ["yatra", "customer-requests"];
+const SHOWN = 5;
+const CustomerRequestsNotice = () => {
+  var _a;
+  const [all, setAll] = reactExports.useState(false);
+  const { data } = useQuery({
+    queryKey: CUSTOMER_REQUESTS_QUERY_KEY,
+    queryFn: async () => {
+      const res = await apiClient.get("/bookings/customer-requests");
+      return {
+        items: Array.isArray(res == null ? void 0 : res.data) ? res.data : [],
+        total: Number(res == null ? void 0 : res.total) || 0
+      };
+    },
+    staleTime: 3e4,
+    refetchInterval: 6e4,
+    retry: false
+  });
+  const items = (data == null ? void 0 : data.items) || [];
+  if (items.length === 0) return null;
+  const total = Math.max((data == null ? void 0 : data.total) || 0, items.length);
+  const shown = all ? items : items.slice(0, SHOWN);
+  const base = `${((_a = window.yatraAdmin) == null ? void 0 : _a.siteUrl) || ""}/wp-admin/admin.php?page=yatra&subpage=bookings&action=view&id=`;
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs(
+    "div",
+    {
+      className: "rounded-lg border border-amber-200 bg-amber-50 p-4 dark:border-amber-800/60 dark:bg-amber-900/20",
+      "data-testid": "customer-requests-notice",
+      children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "mb-2 flex items-center gap-2 text-sm font-semibold text-amber-900 dark:text-amber-200", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(Inbox, { className: "h-4 w-4" }),
+          sprintf(
+            _n(
+              "%d customer request is waiting for a reply",
+              "%d customer requests are waiting for a reply",
+              total
+            ),
+            total
+          )
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsx("ul", { className: "m-0 list-none space-y-1.5 p-0", children: shown.map((r2) => /* @__PURE__ */ jsxRuntimeExports.jsxs(
+          "li",
+          {
+            className: "m-0 flex flex-wrap items-baseline gap-x-2 text-sm text-gray-700 dark:text-gray-300",
+            children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx(
+                "span",
+                {
+                  className: `rounded-full px-2 py-0.5 text-xs font-medium ${r2.type === "cancel" ? "bg-red-100 text-red-800 dark:bg-red-900/30 dark:text-red-300" : "bg-blue-100 text-blue-800 dark:bg-blue-900/30 dark:text-blue-300"}`,
+                  children: r2.type_label
+                }
+              ),
+              /* @__PURE__ */ jsxRuntimeExports.jsx(
+                "a",
+                {
+                  href: `${base}${r2.booking_id}`,
+                  className: "font-medium text-blue-700 hover:underline dark:text-blue-300",
+                  "data-testid": `customer-request-link-${r2.booking_id}`,
+                  children: r2.reference || `#${r2.booking_id}`
+                }
+              ),
+              r2.customer && /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: r2.customer }),
+              /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "min-w-0 flex-1 truncate text-gray-500 dark:text-gray-400", title: r2.message, children: [
+                "“",
+                r2.message,
+                "”"
+              ] })
+            ]
+          },
+          r2.request_id
+        )) }),
+        items.length > SHOWN && /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "button",
+          {
+            type: "button",
+            onClick: () => setAll(!all),
+            className: "mt-2 text-xs font-medium text-amber-900 underline dark:text-amber-200",
+            children: all ? __("Show fewer", "yatra") : __("Show all", "yatra")
+          }
+        )
+      ]
+    }
+  );
+};
 function getPrimaryRoleLabel() {
   var _a;
   const roles = (_a = window.yatraAdmin) == null ? void 0 : _a.roles;
@@ -26809,6 +26910,7 @@ const Dashboard = () => {
         )
       ] })
     ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(CustomerRequestsNotice, {}),
     /* @__PURE__ */ jsxRuntimeExports.jsx(TodaysBriefCard, {}),
     !welcomeDismissed && /* @__PURE__ */ jsxRuntimeExports.jsx(Card, { className: "border-blue-200 bg-gradient-to-r from-blue-50 to-indigo-50 dark:border-blue-800 dark:from-blue-900/20 dark:to-indigo-900/20", children: /* @__PURE__ */ jsxRuntimeExports.jsx(CardContent, { className: "p-4", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-start justify-between gap-3", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-start gap-3", children: [
@@ -29481,12 +29583,74 @@ const BulkActionToolbar = ({
     )
   ] });
 };
+const STORAGE_KEY = "yatra-list-preferences";
+function readStore() {
+  if (typeof window === "undefined" || !window.localStorage) {
+    return {};
+  }
+  try {
+    const parsed = JSON.parse(window.localStorage.getItem(STORAGE_KEY) || "{}");
+    return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+  } catch (e) {
+    return {};
+  }
+}
+function writeValue(list, key2, value) {
+  if (typeof window === "undefined" || !window.localStorage) {
+    return;
+  }
+  try {
+    const store = readStore();
+    const entry = store[list] && typeof store[list] === "object" ? store[list] : {};
+    entry[key2] = value;
+    store[list] = entry;
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(store));
+  } catch (e) {
+  }
+}
+function readListPreference(list, key2, initial, allowed) {
+  var _a;
+  const stored = (_a = readStore()[list]) == null ? void 0 : _a[key2];
+  if (stored === void 0 || typeof stored !== typeof initial) {
+    return initial;
+  }
+  if (allowed && !allowed.includes(stored)) {
+    return initial;
+  }
+  return stored;
+}
+function useListPreference(list, key2, initial, allowed) {
+  const [value, setValue] = reactExports.useState(
+    () => readListPreference(list, key2, initial, allowed)
+  );
+  const update = reactExports.useCallback(
+    (next) => {
+      setValue(next);
+      writeValue(list, key2, next);
+    },
+    [list, key2]
+  );
+  return [value, update];
+}
 const Trips = () => {
   var _a, _b, _c, _d, _e;
   const [searchTerm, setSearchTerm] = reactExports.useState("");
-  const [statusFilter, setStatusFilter] = reactExports.useState("all");
-  const [sortBy2, setSortBy] = reactExports.useState("id");
-  const [sortOrder, setSortOrder] = reactExports.useState("desc");
+  const [statusFilter, setStatusFilter] = useListPreference(
+    "trips",
+    "statusFilter",
+    "all"
+  );
+  const [sortBy2, setSortBy] = useListPreference(
+    "trips",
+    "sortBy",
+    "id"
+  );
+  const [sortOrder, setSortOrder] = useListPreference(
+    "trips",
+    "sortOrder",
+    "desc",
+    ["asc", "desc"]
+  );
   const [page, setPage] = reactExports.useState(1);
   const [isCreateModalOpen, setIsCreateModalOpen] = reactExports.useState(false);
   const [isAiWizardOpen, setIsAiWizardOpen] = reactExports.useState(false);
@@ -30403,7 +30567,14 @@ const Trips = () => {
         label: __("Bookings", "yatra"),
         sortable: false,
         visible: visibleColumns.bookings,
-        render: (trip) => /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-gray-600 dark:text-gray-400", children: trip.bookings_count || 0 })
+        render: (trip) => Number(trip.bookings_count) > 0 && can("yatra_view_bookings") ? /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "a",
+          {
+            href: `?page=yatra&subpage=bookings&trip_id=${trip.id}`,
+            className: "text-blue-600 dark:text-blue-400 hover:underline",
+            children: trip.bookings_count
+          }
+        ) : /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-gray-600 dark:text-gray-400", children: trip.bookings_count || 0 })
       });
     }
     cols.push({
@@ -30474,6 +30645,20 @@ const Trips = () => {
       icon: /* @__PURE__ */ jsxRuntimeExports.jsx(RefreshCw, { className: "w-4 h-4" }),
       onClick: (trip) => navigateToRecurringRules(trip)
     });
+    if (can("yatra_view_bookings")) {
+      actions.push({
+        key: "view-bookings",
+        label: __("View bookings", "yatra"),
+        icon: /* @__PURE__ */ jsxRuntimeExports.jsx(Users, { className: "w-4 h-4" }),
+        onClick: (trip) => navigateMenu("bookings", { trip_id: trip.id })
+      });
+      actions.push({
+        key: "view-payments",
+        label: __("View payments", "yatra"),
+        icon: /* @__PURE__ */ jsxRuntimeExports.jsx(CreditCard, { className: "w-4 h-4" }),
+        onClick: (trip) => navigateMenu("payments", { trip_id: trip.id })
+      });
+    }
     if (can("yatra_edit_trips")) {
       actions.push({
         key: "edit",
@@ -31026,9 +31211,9 @@ const getDefaultBulkStatusOptions = (statusFilter) => {
 };
 const Activities = () => {
   const [searchTerm, setSearchTerm] = reactExports.useState("");
-  const [statusFilter, setStatusFilter] = reactExports.useState("all");
-  const [sortBy2, setSortBy] = reactExports.useState("id");
-  const [sortOrder, setSortOrder] = reactExports.useState("desc");
+  const [statusFilter, setStatusFilter] = useListPreference("activities", "statusFilter", "all");
+  const [sortBy2, setSortBy] = useListPreference("activities", "sortBy", "id");
+  const [sortOrder, setSortOrder] = useListPreference("activities", "sortOrder", "desc", ["asc", "desc"]);
   const [page, setPage] = reactExports.useState(1);
   const [permanentDeleteConfirm, setPermanentDeleteConfirm] = reactExports.useState({
     isOpen: false,
@@ -33336,10 +33521,10 @@ const ActivityForm = () => {
 const Destinations = () => {
   const [searchTerm, setSearchTerm] = reactExports.useState("");
   const [showColumnsDropdown, setShowColumnsDropdown] = reactExports.useState(false);
-  const [sortBy2, setSortBy] = reactExports.useState("id");
-  const [sortOrder, setSortOrder] = reactExports.useState("desc");
+  const [sortBy2, setSortBy] = useListPreference("destinations", "sortBy", "id");
+  const [sortOrder, setSortOrder] = useListPreference("destinations", "sortOrder", "desc", ["asc", "desc"]);
   const [page, setPage] = reactExports.useState(1);
-  const [statusFilter, setStatusFilter] = reactExports.useState("all");
+  const [statusFilter, setStatusFilter] = useListPreference("destinations", "statusFilter", "all");
   const [selectedIds, setSelectedIds] = reactExports.useState([]);
   const [bulkAction, setBulkAction] = reactExports.useState("");
   const [visibleColumns, setVisibleColumns] = reactExports.useState(() => {
@@ -34651,10 +34836,10 @@ const DestinationForm = () => {
 const Categories = () => {
   const { can } = usePermissions();
   const [searchTerm, setSearchTerm] = reactExports.useState("");
-  const [statusFilter, setStatusFilter] = reactExports.useState("all");
+  const [statusFilter, setStatusFilter] = useListPreference("categories", "statusFilter", "all");
   const [parentFilter, setParentFilter] = reactExports.useState("all");
-  const [sortBy2, setSortBy] = reactExports.useState("name");
-  const [sortOrder, setSortOrder] = reactExports.useState("asc");
+  const [sortBy2, setSortBy] = useListPreference("categories", "sortBy", "name");
+  const [sortOrder, setSortOrder] = useListPreference("categories", "sortOrder", "asc", ["asc", "desc"]);
   const [page, setPage] = reactExports.useState(1);
   const [expandedCategories, setExpandedCategories] = reactExports.useState(
     /* @__PURE__ */ new Set()
@@ -36267,9 +36452,9 @@ const CategoryForm = () => {
 };
 const DifficultyLevels = () => {
   const [searchTerm, setSearchTerm] = reactExports.useState("");
-  const [statusFilter, setStatusFilter] = reactExports.useState("all");
-  const [sortBy2, setSortBy] = reactExports.useState("sorting");
-  const [sortOrder, setSortOrder] = reactExports.useState("asc");
+  const [statusFilter, setStatusFilter] = useListPreference("difficulty-levels", "statusFilter", "all");
+  const [sortBy2, setSortBy] = useListPreference("difficulty-levels", "sortBy", "sorting");
+  const [sortOrder, setSortOrder] = useListPreference("difficulty-levels", "sortOrder", "asc", ["asc", "desc"]);
   const [page, setPage] = reactExports.useState(1);
   const [selectedIds, setSelectedIds] = reactExports.useState([]);
   const [bulkAction, setBulkAction] = reactExports.useState("");
@@ -37476,6 +37661,63 @@ async function downloadAdminBookingInvoice(bookingId) {
     `invoice-booking-${bookingId}.pdf`
   );
 }
+function tripIdFromUrl() {
+  if (typeof window === "undefined") {
+    return 0;
+  }
+  const id = parseInt(
+    new URLSearchParams(window.location.search).get("trip_id") || "",
+    10
+  );
+  return Number.isFinite(id) && id > 0 ? id : 0;
+}
+function clearTripIdFromUrl() {
+  if (typeof window === "undefined") {
+    return;
+  }
+  const params = new URLSearchParams(window.location.search);
+  if (!params.has("trip_id")) {
+    return;
+  }
+  params.delete("trip_id");
+  window.history.replaceState(
+    window.history.state,
+    "",
+    `${window.location.pathname}?${params.toString()}`
+  );
+}
+const TripFilterNotice = ({
+  tripId,
+  tripTitle,
+  onClear
+}) => {
+  if (!tripId) {
+    return null;
+  }
+  const label = tripTitle ? tripTitle : (
+    /* translators: %d: trip ID. */
+    sprintf(__("Trip #%d", "yatra"), tripId)
+  );
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center justify-between gap-3 rounded-lg border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-900/20 px-4 py-2 text-sm text-blue-800 dark:text-blue-300", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx("span", { children: sprintf(
+      /* translators: %s: trip name. */
+      __("Showing only: %s", "yatra"),
+      label
+    ) }),
+    /* @__PURE__ */ jsxRuntimeExports.jsxs(
+      "button",
+      {
+        type: "button",
+        onClick: onClear,
+        className: "inline-flex items-center gap-1 font-medium hover:underline",
+        children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(X, { className: "w-3.5 h-3.5" }),
+          __("Show all", "yatra")
+        ]
+      }
+    )
+  ] });
+};
 const PAYMENT_STATUS_ACTIONS = [
   {
     value: "paid",
@@ -37499,13 +37741,31 @@ const PAYMENT_STATUS_ACTIONS = [
   }
 ];
 const Bookings = () => {
-  var _a, _b, _c;
+  var _a, _b, _c, _d;
   const [searchTerm, setSearchTerm] = reactExports.useState("");
-  const [statusFilter, setStatusFilter] = reactExports.useState("all");
-  const [paymentFilter, setPaymentFilter] = reactExports.useState("all");
-  const [sortBy2, setSortBy] = reactExports.useState("booking_date");
-  const [sortOrder, setSortOrder] = reactExports.useState("desc");
+  const [statusFilter, setStatusFilter] = useListPreference(
+    "bookings",
+    "statusFilter",
+    "all"
+  );
+  const [paymentFilter, setPaymentFilter] = useListPreference(
+    "bookings",
+    "paymentFilter",
+    "all"
+  );
+  const [sortBy2, setSortBy] = useListPreference(
+    "bookings",
+    "sortBy",
+    "booking_date"
+  );
+  const [sortOrder, setSortOrder] = useListPreference(
+    "bookings",
+    "sortOrder",
+    "desc",
+    ["asc", "desc"]
+  );
   const [page, setPage] = reactExports.useState(1);
+  const [tripFilter, setTripFilter] = reactExports.useState(tripIdFromUrl);
   const [selectedIds, setSelectedIds] = reactExports.useState([]);
   const [bulkAction, setBulkAction] = reactExports.useState("");
   const [showColumnsDropdown, setShowColumnsDropdown] = reactExports.useState(false);
@@ -37563,8 +37823,19 @@ const Bookings = () => {
     if (paymentFilter !== "all") {
       params.payment_status = paymentFilter;
     }
+    if (tripFilter > 0) {
+      params.trip_id = tripFilter;
+    }
     return params;
-  }, [searchTerm, statusFilter, paymentFilter, sortBy2, sortOrder, page]);
+  }, [
+    searchTerm,
+    statusFilter,
+    paymentFilter,
+    sortBy2,
+    sortOrder,
+    page,
+    tripFilter
+  ]);
   const canViewBookings = can("yatra_view_bookings") !== false;
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ["bookings", queryParams],
@@ -37593,6 +37864,7 @@ const Bookings = () => {
         search: queryParams.search,
         status: queryParams.status,
         payment_status: queryParams.payment_status,
+        ...queryParams.trip_id ? { trip_id: queryParams.trip_id } : {},
         // Forward sort params so column-header sorting reaches the backend.
         orderby: queryParams.orderby,
         order: queryParams.order
@@ -37749,6 +38021,12 @@ const Bookings = () => {
     setPaymentFilter("all");
     setSortBy("booking_date");
     setSortOrder("desc");
+    clearTripFilter();
+    setPage(1);
+  };
+  const clearTripFilter = () => {
+    setTripFilter(0);
+    clearTripIdFromUrl();
     setPage(1);
   };
   const handleSort = (field) => {
@@ -37765,7 +38043,7 @@ const Bookings = () => {
     }
     return sortOrder === "asc" ? /* @__PURE__ */ jsxRuntimeExports.jsx(ArrowUp, { className: "w-3.5 h-3.5 ml-1 text-gray-600 dark:text-gray-300" }) : /* @__PURE__ */ jsxRuntimeExports.jsx(ArrowDown, { className: "w-3.5 h-3.5 ml-1 text-gray-600 dark:text-gray-300" });
   };
-  const hasFilters = searchTerm || statusFilter !== "all" || paymentFilter !== "all" || sortBy2 !== "booking_date" || sortOrder !== "desc";
+  const hasFilters = searchTerm || statusFilter !== "all" || paymentFilter !== "all" || tripFilter > 0 || sortBy2 !== "booking_date" || sortOrder !== "desc";
   const toggleColumn = (columnKey) => {
     const newVisibleColumns = {
       ...visibleColumns,
@@ -38281,6 +38559,17 @@ const Bookings = () => {
         /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-2xl font-semibold", children: cancelledCount })
       ] }) })
     ] }),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(CustomerRequestsNotice, {}),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(
+      TripFilterNotice,
+      {
+        tripId: tripFilter,
+        tripTitle: (_d = (bookings || []).find(
+          (b) => Number(b.trip_id) === tripFilter
+        )) == null ? void 0 : _d.trip_title,
+        onClear: clearTripFilter
+      }
+    ),
     /* @__PURE__ */ jsxRuntimeExports.jsx(Card, { children: /* @__PURE__ */ jsxRuntimeExports.jsx(CardContent, { className: "p-4", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col lg:flex-row gap-3 items-stretch lg:items-center w-full", children: [
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex-1 min-w-0", children: /* @__PURE__ */ jsxRuntimeExports.jsx(
         SearchFilterToolbar,
@@ -38437,10 +38726,10 @@ const Bookings = () => {
 const Customers = () => {
   var _a, _b;
   const [searchTerm, setSearchTerm] = reactExports.useState("");
-  const [statusFilter, setStatusFilter] = reactExports.useState("all");
-  const [loyaltyFilter, setLoyaltyFilter] = reactExports.useState("all");
-  const [sortBy2, setSortBy] = reactExports.useState("created_at");
-  const [sortOrder, setSortOrder] = reactExports.useState("desc");
+  const [statusFilter, setStatusFilter] = useListPreference("customers", "statusFilter", "all");
+  const [loyaltyFilter, setLoyaltyFilter] = useListPreference("customers", "loyaltyFilter", "all");
+  const [sortBy2, setSortBy] = useListPreference("customers", "sortBy", "created_at");
+  const [sortOrder, setSortOrder] = useListPreference("customers", "sortOrder", "desc", ["asc", "desc"]);
   const [page, setPage] = reactExports.useState(1);
   const [selectedIds, setSelectedIds] = reactExports.useState([]);
   const [bulkAction, setBulkAction] = reactExports.useState("");
@@ -38541,7 +38830,7 @@ const Customers = () => {
   const formatDate2 = (dateString) => {
     return formatDate$1(dateString);
   };
-  const formatPrice = (price, currencyCode = "USD") => formatYatraMoney(Number(price) || 0, currencyCode, {
+  const formatPrice = (price, currencyCode = ((_c) => (_c = window == null ? void 0 : window.yatraAdmin) == null ? void 0 : _c.currency)() || "USD") => formatYatraMoney(Number(price) || 0, currencyCode, {
     zeroAsUnknown: false
   });
   const getStatusBadge = (status) => {
@@ -43953,7 +44242,7 @@ const ViewCustomer = () => {
   const formatShortDate = (dateString) => {
     return formatDate$1(dateString);
   };
-  const formatPrice = (price, currencyCode = "USD") => formatYatraMoney(Number(price) || 0, currencyCode, {
+  const formatPrice = (price, currencyCode = ((_b) => (_b = window == null ? void 0 : window.yatraAdmin) == null ? void 0 : _b.currency)() || "USD") => formatYatraMoney(Number(price) || 0, currencyCode, {
     zeroAsUnknown: false
   });
   const getStatusBadge = (status) => {
@@ -44347,7 +44636,7 @@ const ViewCustomer = () => {
             ] }),
             /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
               /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-1 flex items-center gap-1", children: [
-                /* @__PURE__ */ jsxRuntimeExports.jsx(DollarSign, { className: "w-3 h-3" }),
+                /* @__PURE__ */ jsxRuntimeExports.jsx(Wallet, { className: "w-3 h-3" }),
                 __("Total Spent", "yatra")
               ] }),
               /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-2xl font-semibold text-gray-900 dark:text-white", children: formatPrice(customer.total_spent || 0) })
@@ -44428,10 +44717,10 @@ const ViewCustomer = () => {
 };
 const Reviews = () => {
   const [searchTerm, setSearchTerm] = reactExports.useState("");
-  const [statusFilter, setStatusFilter] = reactExports.useState("all");
-  const [ratingFilter, setRatingFilter] = reactExports.useState("all");
-  const [sortBy2, setSortBy] = reactExports.useState("created_at");
-  const [sortOrder, setSortOrder] = reactExports.useState("desc");
+  const [statusFilter, setStatusFilter] = useListPreference("reviews", "statusFilter", "all");
+  const [ratingFilter, setRatingFilter] = useListPreference("reviews", "ratingFilter", "all");
+  const [sortBy2, setSortBy] = useListPreference("reviews", "sortBy", "created_at");
+  const [sortOrder, setSortOrder] = useListPreference("reviews", "sortOrder", "desc", ["asc", "desc"]);
   const [page, setPage] = reactExports.useState(1);
   const [deleteConfirm, setDeleteConfirm] = reactExports.useState({
     isOpen: false,
@@ -48783,9 +49072,9 @@ const Tools = () => {
 const ItemTypes = () => {
   var _a;
   const [searchTerm, setSearchTerm] = reactExports.useState("");
-  const [statusFilter, setStatusFilter] = reactExports.useState("all");
-  const [sortBy2, setSortBy] = reactExports.useState("id");
-  const [sortOrder, setSortOrder] = reactExports.useState("desc");
+  const [statusFilter, setStatusFilter] = useListPreference("item-types", "statusFilter", "all");
+  const [sortBy2, setSortBy] = useListPreference("item-types", "sortBy", "id");
+  const [sortOrder, setSortOrder] = useListPreference("item-types", "sortOrder", "desc", ["asc", "desc"]);
   const [page, setPage] = reactExports.useState(1);
   const [selectedIds, setSelectedIds] = reactExports.useState([]);
   const [bulkAction, setBulkAction] = reactExports.useState("");
@@ -50015,10 +50304,10 @@ const ItemTypeForm = () => {
 const Items = () => {
   var _a;
   const [searchTerm, setSearchTerm] = reactExports.useState("");
-  const [typeFilter, setTypeFilter] = reactExports.useState("all");
-  const [statusFilter, setStatusFilter] = reactExports.useState("all");
-  const [sortBy2, setSortBy] = reactExports.useState("id");
-  const [sortOrder, setSortOrder] = reactExports.useState("desc");
+  const [typeFilter, setTypeFilter] = useListPreference("items", "typeFilter", "all");
+  const [statusFilter, setStatusFilter] = useListPreference("items", "statusFilter", "all");
+  const [sortBy2, setSortBy] = useListPreference("items", "sortBy", "id");
+  const [sortOrder, setSortOrder] = useListPreference("items", "sortOrder", "desc", ["asc", "desc"]);
   const [page, setPage] = reactExports.useState(1);
   const [selectedIds, setSelectedIds] = reactExports.useState([]);
   const [bulkAction, setBulkAction] = reactExports.useState("");
@@ -55689,10 +55978,10 @@ const PremiumUpgradeDialog = ({
 const Discounts = () => {
   var _a, _b, _c;
   const [searchTerm, setSearchTerm] = reactExports.useState("");
-  const [statusFilter, setStatusFilter] = reactExports.useState("all");
-  const [typeFilter, setTypeFilter] = reactExports.useState("all");
-  const [sortBy2, setSortBy] = reactExports.useState("created_at");
-  const [sortOrder, setSortOrder] = reactExports.useState("desc");
+  const [statusFilter, setStatusFilter] = useListPreference("discounts", "statusFilter", "all");
+  const [typeFilter, setTypeFilter] = useListPreference("discounts", "typeFilter", "all");
+  const [sortBy2, setSortBy] = useListPreference("discounts", "sortBy", "created_at");
+  const [sortOrder, setSortOrder] = useListPreference("discounts", "sortOrder", "desc", ["asc", "desc"]);
   const [page, setPage] = reactExports.useState(1);
   const [deleteConfirm, setDeleteConfirm] = reactExports.useState({ isOpen: false, discount: null });
   const [selectedIds, setSelectedIds] = reactExports.useState([]);
@@ -56813,11 +57102,29 @@ const PaymentNotesModal = ({
 const Payments = () => {
   var _a, _b, _c, _d;
   const [searchTerm, setSearchTerm] = reactExports.useState("");
-  const [statusFilter, setStatusFilter] = reactExports.useState("all");
-  const [methodFilter, setMethodFilter] = reactExports.useState("all");
-  const [sortBy2, setSortBy] = reactExports.useState("payment_date");
-  const [sortOrder, setSortOrder] = reactExports.useState("desc");
+  const [statusFilter, setStatusFilter] = useListPreference(
+    "payments",
+    "statusFilter",
+    "all"
+  );
+  const [methodFilter, setMethodFilter] = useListPreference(
+    "payments",
+    "methodFilter",
+    "all"
+  );
+  const [sortBy2, setSortBy] = useListPreference(
+    "payments",
+    "sortBy",
+    "payment_date"
+  );
+  const [sortOrder, setSortOrder] = useListPreference(
+    "payments",
+    "sortOrder",
+    "desc",
+    ["asc", "desc"]
+  );
   const [page, setPage] = reactExports.useState(1);
+  const [tripFilter, setTripFilter] = reactExports.useState(tripIdFromUrl);
   const [selectedIds, setSelectedIds] = reactExports.useState([]);
   const [bulkAction, setBulkAction] = reactExports.useState("");
   const [showColumnsDropdown, setShowColumnsDropdown] = reactExports.useState(false);
@@ -56876,8 +57183,19 @@ const Payments = () => {
     if (methodFilter !== "all") {
       params.payment_method = methodFilter;
     }
+    if (tripFilter > 0) {
+      params.trip_id = tripFilter;
+    }
     return params;
-  }, [searchTerm, statusFilter, methodFilter, sortBy2, sortOrder, page]);
+  }, [
+    searchTerm,
+    statusFilter,
+    methodFilter,
+    sortBy2,
+    sortOrder,
+    page,
+    tripFilter
+  ]);
   const { data, isLoading, error } = useQuery({
     queryKey: ["payments", queryParams],
     queryFn: async () => {
@@ -56893,6 +57211,9 @@ const Payments = () => {
       }
       if (queryParams.payment_method) {
         paramsObj.gateway = queryParams.payment_method;
+      }
+      if (queryParams.trip_id) {
+        paramsObj.trip_id = queryParams.trip_id;
       }
       if (queryParams.orderby) {
         paramsObj.orderby = queryParams.orderby;
@@ -57019,6 +57340,12 @@ const Payments = () => {
     setMethodFilter("all");
     setSortBy("payment_date");
     setSortOrder("desc");
+    clearTripFilter();
+    setPage(1);
+  };
+  const clearTripFilter = () => {
+    setTripFilter(0);
+    clearTripIdFromUrl();
     setPage(1);
   };
   const handleSort = (field) => {
@@ -57035,7 +57362,7 @@ const Payments = () => {
     }
     return sortOrder === "asc" ? /* @__PURE__ */ jsxRuntimeExports.jsx(ArrowUp, { className: "w-3.5 h-3.5 ml-1 text-gray-600 dark:text-gray-300" }) : /* @__PURE__ */ jsxRuntimeExports.jsx(ArrowDown, { className: "w-3.5 h-3.5 ml-1 text-gray-600 dark:text-gray-300" });
   };
-  const hasFilters = searchTerm || statusFilter !== "all" || methodFilter !== "all" || sortBy2 !== "payment_date" || sortOrder !== "desc";
+  const hasFilters = searchTerm || statusFilter !== "all" || methodFilter !== "all" || tripFilter > 0 || sortBy2 !== "payment_date" || sortOrder !== "desc";
   const toggleColumn = (columnKey) => {
     const newVisibleColumns = {
       ...visibleColumns,
@@ -57237,7 +57564,14 @@ const Payments = () => {
       sortable: false,
       visible: visibleColumns.booking,
       render: (payment) => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-        /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-sm font-medium text-gray-900 dark:text-white", children: payment.booking_number }),
+        payment.booking_id ? /* @__PURE__ */ jsxRuntimeExports.jsx(
+          "a",
+          {
+            href: `?page=yatra&subpage=bookings&action=view&id=${payment.booking_id}`,
+            className: "text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline",
+            children: payment.booking_number
+          }
+        ) : /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-sm font-medium text-gray-900 dark:text-white", children: payment.booking_number }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "text-xs text-gray-500 dark:text-gray-400 mt-0.5", children: payment.trip_title })
       ] })
     },
@@ -57291,7 +57625,10 @@ const Payments = () => {
               className: schedule.is_overdue ? "font-medium text-red-600 dark:text-red-400" : "text-gray-700 dark:text-gray-200",
               children: schedule.is_overdue ? (
                 /* translators: %s: the date a payment was due. */
-                sprintf(__("Overdue since %s", "yatra"), formatDate2(schedule.next_due_date))
+                sprintf(
+                  __("Overdue since %s", "yatra"),
+                  formatDate2(schedule.next_due_date)
+                )
               ) : formatDate2(schedule.next_due_date)
             }
           ),
@@ -57498,6 +57835,14 @@ const Payments = () => {
             ]
           }
         )
+      }
+    ),
+    /* @__PURE__ */ jsxRuntimeExports.jsx(
+      TripFilterNotice,
+      {
+        tripId: tripFilter,
+        tripTitle: (payments || []).length > 0 ? payments[0].trip_title : void 0,
+        onClear: clearTripFilter
       }
     ),
     /* @__PURE__ */ jsxRuntimeExports.jsx(Card, { children: /* @__PURE__ */ jsxRuntimeExports.jsx(CardContent, { className: "p-3", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex flex-col lg:flex-row lg:items-center lg:justify-between gap-2", children: [
@@ -58431,6 +58776,8 @@ const ViewPayment = () => {
         trip_id: paymentNum(data.trip_id),
         trip_title: paymentStr(data.trip_title),
         amount: paymentNum(data.amount),
+        // The payment's own currency; the site currency when not recorded.
+        currency: paymentStr(data.currency),
         payment_method: paymentStr(data.gateway),
         payment_status: paymentStr(data.status, "pending"),
         transaction_id: paymentStr(data.transaction_id),
@@ -58451,7 +58798,7 @@ const ViewPayment = () => {
       day: "numeric"
     });
   };
-  const formatPrice = (price, currencyCode = "USD") => formatYatraMoney(Number(price) || 0, currencyCode, {
+  const formatPrice = (price, currencyCode = ((_a) => (_a = window == null ? void 0 : window.yatraAdmin) == null ? void 0 : _a.currency)() || "USD") => formatYatraMoney(Number(price) || 0, currencyCode, {
     zeroAsUnknown: false
   });
   const getPaymentStatusBadge = (status) => {
@@ -58650,7 +58997,7 @@ const ViewPayment = () => {
               ] }),
               /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
                 /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide", children: __("Payment Amount", "yatra") }),
-                /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "mt-1 text-lg font-semibold text-gray-900 dark:text-white", children: formatPrice(payment.amount) })
+                /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "mt-1 text-lg font-semibold text-gray-900 dark:text-white", children: formatPrice(payment.amount, payment.currency || void 0) })
               ] }),
               /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
                 /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide", children: __("Payment Method", "yatra") }),
@@ -58697,7 +59044,14 @@ const ViewPayment = () => {
           /* @__PURE__ */ jsxRuntimeExports.jsx(CardContent, { className: "space-y-4", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "grid grid-cols-1 md:grid-cols-2 gap-4", children: [
             /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
               /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide", children: __("Booking Number", "yatra") }),
-              /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "mt-1 text-sm font-mono font-semibold text-gray-900 dark:text-white", children: payment.booking_number })
+              /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "mt-1 text-sm font-mono font-semibold text-gray-900 dark:text-white", children: payment.booking_id ? /* @__PURE__ */ jsxRuntimeExports.jsx(
+                "a",
+                {
+                  href: `?page=yatra&subpage=bookings&action=view&id=${payment.booking_id}`,
+                  className: "text-blue-600 dark:text-blue-400 hover:underline",
+                  children: payment.booking_number
+                }
+              ) : payment.booking_number })
             ] }),
             /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
               /* @__PURE__ */ jsxRuntimeExports.jsx("label", { className: "text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide", children: __("Trip", "yatra") }),
@@ -58741,9 +59095,9 @@ const ViewPayment = () => {
 const TravelerCategories = () => {
   var _a;
   const [searchTerm, setSearchTerm] = reactExports.useState("");
-  const [statusFilter, setStatusFilter] = reactExports.useState("all");
-  const [sortBy2, setSortBy] = reactExports.useState("id");
-  const [sortOrder, setSortOrder] = reactExports.useState("desc");
+  const [statusFilter, setStatusFilter] = useListPreference("traveler-categories", "statusFilter", "all");
+  const [sortBy2, setSortBy] = useListPreference("traveler-categories", "sortBy", "id");
+  const [sortOrder, setSortOrder] = useListPreference("traveler-categories", "sortOrder", "desc", ["asc", "desc"]);
   const [page, setPage] = reactExports.useState(1);
   const [deleteConfirm, setDeleteConfirm] = reactExports.useState({
     isOpen: false,
@@ -61272,11 +61626,12 @@ const RecurringRules = ({
   ] });
 };
 function mapApiRowToTrip(trip) {
+  var _a;
   return {
     id: Number(trip.id),
     title: String(trip.title ?? ""),
     slug: String(trip.slug ?? ""),
-    currency: String(trip.currency || "USD"),
+    currency: String(trip.currency || ((_a = window == null ? void 0 : window.yatraAdmin) == null ? void 0 : _a.currency) || "USD"),
     starting_location: trip.starting_location,
     ending_location: trip.ending_location,
     trip_type: trip.trip_type || "multi_day"
@@ -61305,6 +61660,7 @@ function tripsFromAvailabilityQueryCached(raw) {
   return [];
 }
 const Availability = () => {
+  var _a;
   const { navigate } = useNavigate();
   const queryClient2 = useQueryClient();
   const { showToast } = useToast();
@@ -61326,7 +61682,7 @@ const Availability = () => {
       clearInterval(interval);
     };
   }, []);
-  const tripIdFromUrl = reactExports.useMemo(() => {
+  const tripIdFromUrl2 = reactExports.useMemo(() => {
     const params = new URLSearchParams(window.location.search);
     const tripId = params.get("trip_id");
     return tripId ? parseInt(tripId) : null;
@@ -61339,14 +61695,14 @@ const Availability = () => {
         return parsed;
       }
     }
-    return tripIdFromUrl;
+    return tripIdFromUrl2;
   });
   reactExports.useEffect(() => {
-    if (tripIdFromUrl && tripIdFromUrl !== selectedTripId) {
-      setSelectedTripId(tripIdFromUrl);
-      localStorage.setItem("yatra_selected_trip_id", tripIdFromUrl.toString());
+    if (tripIdFromUrl2 && tripIdFromUrl2 !== selectedTripId) {
+      setSelectedTripId(tripIdFromUrl2);
+      localStorage.setItem("yatra_selected_trip_id", tripIdFromUrl2.toString());
     }
-  }, [tripIdFromUrl, selectedTripId]);
+  }, [tripIdFromUrl2, selectedTripId]);
   reactExports.useEffect(() => {
     if (selectedTripId) {
       localStorage.setItem("yatra_selected_trip_id", selectedTripId.toString());
@@ -61354,7 +61710,7 @@ const Availability = () => {
       localStorage.removeItem("yatra_selected_trip_id");
     }
   }, [selectedTripId]);
-  const [viewMode, setViewMode] = reactExports.useState("list");
+  const [viewMode, setViewMode] = useListPreference("availability", "viewMode", "list", ["list", "calendar"]);
   const [tabMode, _setTabMode] = reactExports.useState(() => {
     const params = new URLSearchParams(window.location.search);
     const tabModeParam = params.get("tab_mode");
@@ -61368,7 +61724,7 @@ const Availability = () => {
     window.history.replaceState({}, "", newUrl);
   };
   const [searchTerm, setSearchTerm] = reactExports.useState("");
-  const [statusFilter, setStatusFilter] = reactExports.useState("all");
+  const [statusFilter, setStatusFilter] = useListPreference("availability", "statusFilter", "all");
   const [monthFilter, setMonthFilter] = reactExports.useState("all");
   const [isSyncing, setIsSyncing] = reactExports.useState(false);
   const [lastSyncTime, setLastSyncTime] = reactExports.useState(null);
@@ -61427,7 +61783,7 @@ const Availability = () => {
       });
       return {
         dates: ((response == null ? void 0 : response.dates) || []).map((date2) => {
-          var _a, _b, _c, _d;
+          var _a2, _b, _c, _d;
           return {
             id: date2.id.toString(),
             trip_id: date2.trip_id,
@@ -61440,7 +61796,7 @@ const Availability = () => {
             available_seats: date2.available_seats || date2.seats_available || 0,
             waitlist_count: date2.waitlist_count || date2.seats_waitlist || 0,
             seats_remaining: (date2.available_seats || date2.seats_available || 0) > 10 ? "10+" : (date2.available_seats || date2.seats_available || 0).toString(),
-            original_price: ((_a = date2.original_price) == null ? void 0 : _a.toString()) || "0",
+            original_price: ((_a2 = date2.original_price) == null ? void 0 : _a2.toString()) || "0",
             discounted_price: ((_b = date2.discounted_price) == null ? void 0 : _b.toString()) || ((_c = date2.original_price) == null ? void 0 : _c.toString()) || "0",
             discount_percentage: ((_d = date2.discount_percentage) == null ? void 0 : _d.toString()) || "0",
             // Carry per-category pricing through so the Price column can show the
@@ -61597,8 +61953,8 @@ const Availability = () => {
       const searchLower = searchTerm.toLowerCase();
       filtered = filtered.filter(
         (date2) => {
-          var _a, _b, _c, _d;
-          return date2.departure_date.includes(searchLower) || date2.arrival_date.includes(searchLower) || ((_a = date2.departure_time) == null ? void 0 : _a.toLowerCase().includes(searchLower)) || ((_b = date2.arrival_time) == null ? void 0 : _b.toLowerCase().includes(searchLower)) || ((_c = date2.from_location) == null ? void 0 : _c.toLowerCase().includes(searchLower)) || ((_d = date2.to_location) == null ? void 0 : _d.toLowerCase().includes(searchLower));
+          var _a2, _b, _c, _d;
+          return date2.departure_date.includes(searchLower) || date2.arrival_date.includes(searchLower) || ((_a2 = date2.departure_time) == null ? void 0 : _a2.toLowerCase().includes(searchLower)) || ((_b = date2.arrival_time) == null ? void 0 : _b.toLowerCase().includes(searchLower)) || ((_c = date2.from_location) == null ? void 0 : _c.toLowerCase().includes(searchLower)) || ((_d = date2.to_location) == null ? void 0 : _d.toLowerCase().includes(searchLower));
         }
       );
     }
@@ -61848,6 +62204,7 @@ const Availability = () => {
       label: __("Price", "yatra"),
       visible: visibleColumns.price,
       render: (date2) => {
+        var _a2, _b, _c, _d;
         const pts = Array.isArray(date2.price_types) ? date2.price_types : [];
         const travelerPrices = pts.map(
           (pt) => Number(
@@ -61855,19 +62212,19 @@ const Availability = () => {
           ) || 0
         ).filter((n) => n > 0);
         if (travelerPrices.length > 0) {
-          const sym = getCurrencySymbol2((selectedTrip == null ? void 0 : selectedTrip.currency) || "USD");
+          const sym = getCurrencySymbol2((selectedTrip == null ? void 0 : selectedTrip.currency) || ((_a2 = window == null ? void 0 : window.yatraAdmin) == null ? void 0 : _a2.currency) || "USD");
           const min2 = Math.min(...travelerPrices);
           const max2 = Math.max(...travelerPrices);
           return /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "text-sm font-semibold", children: min2 === max2 ? `${sym}${min2.toLocaleString()}` : `${sym}${min2.toLocaleString()} – ${sym}${max2.toLocaleString()}` });
         }
         return /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex flex-col gap-1", children: date2.discounted_price && parseFloat(date2.discounted_price) < parseFloat(date2.original_price) ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
           /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "text-sm line-through text-gray-400", children: [
-            getCurrencySymbol2((selectedTrip == null ? void 0 : selectedTrip.currency) || "USD"),
+            getCurrencySymbol2((selectedTrip == null ? void 0 : selectedTrip.currency) || ((_b = window == null ? void 0 : window.yatraAdmin) == null ? void 0 : _b.currency) || "USD"),
             parseFloat(date2.original_price).toLocaleString()
           ] }),
           /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center gap-2", children: [
             /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "text-sm font-semibold text-gray-900 dark:text-white", children: [
-              getCurrencySymbol2((selectedTrip == null ? void 0 : selectedTrip.currency) || "USD"),
+              getCurrencySymbol2((selectedTrip == null ? void 0 : selectedTrip.currency) || ((_c = window == null ? void 0 : window.yatraAdmin) == null ? void 0 : _c.currency) || "USD"),
               parseFloat(date2.discounted_price).toLocaleString()
             ] }),
             date2.discount_percentage && parseFloat(date2.discount_percentage) > 0 && /* @__PURE__ */ jsxRuntimeExports.jsxs(Badge, { variant: "error", className: "text-xs", children: [
@@ -61877,7 +62234,7 @@ const Availability = () => {
             ] })
           ] })
         ] }) : /* @__PURE__ */ jsxRuntimeExports.jsxs("span", { className: "text-sm font-semibold", children: [
-          getCurrencySymbol2((selectedTrip == null ? void 0 : selectedTrip.currency) || "USD"),
+          getCurrencySymbol2((selectedTrip == null ? void 0 : selectedTrip.currency) || ((_d = window == null ? void 0 : window.yatraAdmin) == null ? void 0 : _d.currency) || "USD"),
           parseFloat(date2.original_price).toLocaleString()
         ] }) });
       }
@@ -62626,7 +62983,7 @@ const Availability = () => {
             {
               dates: calendarDates,
               tripType: selectedTrip == null ? void 0 : selectedTrip.trip_type,
-              currency: (selectedTrip == null ? void 0 : selectedTrip.currency) || "USD",
+              currency: (selectedTrip == null ? void 0 : selectedTrip.currency) || ((_a = window == null ? void 0 : window.yatraAdmin) == null ? void 0 : _a.currency) || "USD",
               onDateClick: (date2) => {
                 if (date2.is_virtual) {
                   return;
@@ -62939,9 +63296,20 @@ const Departures = () => {
       return null;
     }
   });
-  const [statusFilter, setStatusFilter] = reactExports.useState("all");
-  const [availabilityFilter, setAvailabilityFilter] = reactExports.useState("all");
-  const [sourceFilter, setSourceFilter] = reactExports.useState("all");
+  const [statusFilter, setStatusFilter] = useListPreference("departures", "statusFilter", "all", [
+    "all",
+    "upcoming",
+    "past",
+    "cancelled",
+    "trash"
+  ]);
+  const [availabilityFilter, setAvailabilityFilter] = useListPreference("departures", "availabilityFilter", "all", [
+    "all",
+    "available",
+    "partial",
+    "full"
+  ]);
+  const [sourceFilter, setSourceFilter] = useListPreference("departures", "sourceFilter", "all", ["all", "manual", "booking_created"]);
   const [searchTerm, setSearchTerm] = reactExports.useState("");
   const [dateFrom, setDateFrom] = reactExports.useState("");
   const [dateTo, setDateTo] = reactExports.useState("");
@@ -64500,10 +64868,12 @@ const ViewDeparture = () => {
     }
   });
   const formatCurrency2 = (amount) => {
-    return new Intl.NumberFormat("en-US", {
-      style: "currency",
-      currency: "USD"
-    }).format(amount);
+    var _a2;
+    return formatYatraMoney(
+      Number(amount) || 0,
+      ((_a2 = window == null ? void 0 : window.yatraAdmin) == null ? void 0 : _a2.currency) || "USD",
+      { zeroAsUnknown: false }
+    );
   };
   const formatDate2 = (dateString) => {
     return formatDate$1(dateString);
@@ -65300,9 +65670,9 @@ function extractError(e) {
 const Enquiries = () => {
   var _a, _b, _c, _d;
   const [searchTerm, setSearchTerm] = reactExports.useState("");
-  const [statusFilter, setStatusFilter] = reactExports.useState("all");
-  const [sortBy2, setSortBy] = reactExports.useState("created_at");
-  const [sortOrder, setSortOrder] = reactExports.useState("desc");
+  const [statusFilter, setStatusFilter] = useListPreference("enquiries", "statusFilter", "all");
+  const [sortBy2, setSortBy] = useListPreference("enquiries", "sortBy", "created_at");
+  const [sortOrder, setSortOrder] = useListPreference("enquiries", "sortOrder", "desc", ["asc", "desc"]);
   const [page, setPage] = reactExports.useState(1);
   const [respondDialogOpen, setRespondDialogOpen] = reactExports.useState(false);
   const [selectedEnquiry, setSelectedEnquiry] = reactExports.useState(null);
@@ -67782,7 +68152,7 @@ const Travelers = () => {
     null
   );
   const [searchTerm, setSearchTerm] = reactExports.useState("");
-  const [tripFilter, setTripFilter] = reactExports.useState("");
+  const [tripFilter, setTripFilter] = useListPreference("travelers", "tripFilter", "");
   const [page, setPage] = reactExports.useState(1);
   const perPage = 20;
   const [selectedIds, setSelectedIds] = reactExports.useState([]);
@@ -68881,6 +69251,9 @@ const GoogleCalendar = () => {
           ) }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-gray-500 dark:text-gray-400 mt-1", children: __(
             "{{guest_phone_digits}} is the guest's phone number as digits with the country code (e.g. 491512345678) — for links such as https://wa.me/{{guest_phone_digits}}. It stays empty when a number was saved without its country code, so a link never points at the wrong person. Whether a guest can be reached this way also depends on their own app settings."
+          ) }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-gray-500 dark:text-gray-400 mt-1", children: __(
+            'Add |url to any variable to get it URL-encoded for use inside a link, e.g. https://www.google.com/maps/search/?api=1&query={{contact_pickup_address|url}}. Event details may also use links with their own text (<a href="…">Open in Google Maps</a>), bold, italics and lists. Needs Yatra Pro 3.3.2 or later.'
           ) })
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "flex justify-end", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Button, { onClick: saveTemplates, disabled: savingTemplates, children: savingTemplates ? __("Saving…") : __("Save event text") }) })
@@ -69134,9 +69507,9 @@ const isModuleAvailable$2 = () => {
 const AdditionalServices = () => {
   const moduleAvailable = isModuleAvailable$2();
   const [searchTerm, setSearchTerm] = reactExports.useState("");
-  const [statusFilter, setStatusFilter] = reactExports.useState("all");
-  const [sortBy2, setSortBy] = reactExports.useState("name");
-  const [sortOrder, setSortOrder] = reactExports.useState("asc");
+  const [statusFilter, setStatusFilter] = useListPreference("additional-services", "statusFilter", "all");
+  const [sortBy2, setSortBy] = useListPreference("additional-services", "sortBy", "name");
+  const [sortOrder, setSortOrder] = useListPreference("additional-services", "sortOrder", "asc", ["asc", "desc"]);
   const [page, setPage] = reactExports.useState(1);
   const [selectedIds, setSelectedIds] = reactExports.useState([]);
   const [bulkAction, setBulkAction] = reactExports.useState("");
@@ -70605,9 +70978,9 @@ const ConsentFormsList = () => {
   const queryClient2 = useQueryClient();
   const { showToast } = useToast();
   const [searchTerm, setSearchTerm] = reactExports.useState("");
-  const [statusFilter, setStatusFilter] = reactExports.useState("all");
-  const [sortBy2, setSortBy] = reactExports.useState("name");
-  const [sortOrder, setSortOrder] = reactExports.useState("asc");
+  const [statusFilter, setStatusFilter] = useListPreference("trip-consent-forms", "statusFilter", "all");
+  const [sortBy2, setSortBy] = useListPreference("trip-consent-forms", "sortBy", "name");
+  const [sortOrder, setSortOrder] = useListPreference("trip-consent-forms", "sortOrder", "asc", ["asc", "desc"]);
   const [page, setPage] = reactExports.useState(1);
   const [selectedIds, setSelectedIds] = reactExports.useState([]);
   const [bulkAction, setBulkAction] = reactExports.useState("");
@@ -71046,9 +71419,9 @@ const SignedConsentsList = () => {
   const [isDetailLoading, setIsDetailLoading] = reactExports.useState(false);
   const [detailError, setDetailError] = reactExports.useState(null);
   const [searchTerm, setSearchTerm] = reactExports.useState("");
-  const [sortBy2, setSortBy] = reactExports.useState("signed_at");
-  const [sortOrder, setSortOrder] = reactExports.useState("desc");
-  const [statusFilter, setStatusFilter] = reactExports.useState("all");
+  const [sortBy2, setSortBy] = useListPreference("trip-consent-signed", "sortBy", "signed_at");
+  const [sortOrder, setSortOrder] = useListPreference("trip-consent-signed", "sortOrder", "desc", ["asc", "desc"]);
+  const [statusFilter, setStatusFilter] = useListPreference("trip-consent-signed", "statusFilter", "all");
   const { showToast } = useToast();
   reactExports.useEffect(() => {
   }, [isModalOpen]);
@@ -77701,9 +78074,9 @@ const fieldTypeOptions = [
 ];
 const Attributes = () => {
   const [searchTerm, setSearchTerm] = reactExports.useState("");
-  const [statusFilter, setStatusFilter] = reactExports.useState("all");
-  const [sortBy2, setSortBy] = reactExports.useState("id");
-  const [sortOrder, setSortOrder] = reactExports.useState("desc");
+  const [statusFilter, setStatusFilter] = useListPreference("attributes", "statusFilter", "all");
+  const [sortBy2, setSortBy] = useListPreference("attributes", "sortBy", "id");
+  const [sortOrder, setSortOrder] = useListPreference("attributes", "sortOrder", "desc", ["asc", "desc"]);
   const [page, setPage] = reactExports.useState(1);
   const [selectedIds, setSelectedIds] = reactExports.useState([]);
   const [bulkAction, setBulkAction] = reactExports.useState("");
@@ -80215,30 +80588,30 @@ const License = () => {
     ] }) }) })
   ] });
 };
-const TripForm = reactExports.lazy(() => __vitePreload(() => import("../../../dist/js/TripForm-C-a3J5A9.js"), true ? __vite__mapDeps([0,1,2,3,4,5,6]) : void 0, import.meta.url));
-const Settings = reactExports.lazy(() => __vitePreload(() => import("../../../dist/js/Settings-BWgByeyf.js"), true ? __vite__mapDeps([7,1,2,3,4,6]) : void 0, import.meta.url));
-const Team = reactExports.lazy(() => __vitePreload(() => import("../../../dist/js/Team-B6pKe6iB.js"), true ? __vite__mapDeps([8,1,2,3,4]) : void 0, import.meta.url));
-const Reports = reactExports.lazy(() => __vitePreload(() => import("../../../dist/js/Reports-d4B5rrDw.js"), true ? __vite__mapDeps([9,1,2,3,4]) : void 0, import.meta.url));
-const DiscountForm = reactExports.lazy(() => __vitePreload(() => import("../../../dist/js/DiscountForm-DpP7G12z.js"), true ? __vite__mapDeps([10,1,2,3,4,11]) : void 0, import.meta.url));
-const Itinerary = reactExports.lazy(() => __vitePreload(() => import("../../../dist/js/Itinerary-BvJkY4oM.js"), true ? __vite__mapDeps([12,1,2,3,4,5]) : void 0, import.meta.url));
-const RecurringRuleForm = reactExports.lazy(() => __vitePreload(() => import("../../../dist/js/RecurringRuleForm-BnxXoSMZ.js"), true ? __vite__mapDeps([13,1,2,3,4]) : void 0, import.meta.url));
+const TripForm = reactExports.lazy(() => __vitePreload(() => import("../../../dist/js/TripForm-DolZB_qR.js"), true ? __vite__mapDeps([0,1,2,3,4,5,6]) : void 0, import.meta.url));
+const Settings = reactExports.lazy(() => __vitePreload(() => import("../../../dist/js/Settings-D6HmnpK2.js"), true ? __vite__mapDeps([7,1,2,3,4,6]) : void 0, import.meta.url));
+const Team = reactExports.lazy(() => __vitePreload(() => import("../../../dist/js/Team-NyuReAs6.js"), true ? __vite__mapDeps([8,1,2,3,4]) : void 0, import.meta.url));
+const Reports = reactExports.lazy(() => __vitePreload(() => import("../../../dist/js/Reports-QYPL12-U.js"), true ? __vite__mapDeps([9,1,2,3,4]) : void 0, import.meta.url));
+const DiscountForm = reactExports.lazy(() => __vitePreload(() => import("../../../dist/js/DiscountForm-DFpOH6pw.js"), true ? __vite__mapDeps([10,1,2,3,4,11]) : void 0, import.meta.url));
+const Itinerary = reactExports.lazy(() => __vitePreload(() => import("../../../dist/js/Itinerary-DC7T0OSp.js"), true ? __vite__mapDeps([12,1,2,3,4,5]) : void 0, import.meta.url));
+const RecurringRuleForm = reactExports.lazy(() => __vitePreload(() => import("../../../dist/js/RecurringRuleForm-C3Wj55b3.js"), true ? __vite__mapDeps([13,1,2,3,4]) : void 0, import.meta.url));
 const Whatsapp = reactExports.lazy(() => __vitePreload(() => import("./Whatsapp.js"), true ? __vite__mapDeps([14,1,2,3,4,15]) : void 0, import.meta.url));
-const ChannelManager = reactExports.lazy(() => __vitePreload(() => import("../../../dist/js/ChannelManager-B6mfK3Vn.js"), true ? __vite__mapDeps([16,1,2,3,4,15]) : void 0, import.meta.url));
-const Webhooks = reactExports.lazy(() => __vitePreload(() => import("../../../dist/js/Webhooks-ipRnYIaP.js"), true ? __vite__mapDeps([17,1,2,3,4,15]) : void 0, import.meta.url));
-const TravelAgencies = reactExports.lazy(() => __vitePreload(() => import("../../../dist/js/TravelAgencies-D2llVuvh.js"), true ? __vite__mapDeps([18,1,2,3,4]) : void 0, import.meta.url));
-const GuidesResources = reactExports.lazy(() => __vitePreload(() => import("../../../dist/js/GuidesResources-CaWOGsCi.js"), true ? __vite__mapDeps([19,1,2,3,4]) : void 0, import.meta.url));
-const ScheduledPayments = reactExports.lazy(() => __vitePreload(() => import("../../../dist/js/ScheduledPayments-DH_Bdv_C.js"), true ? __vite__mapDeps([20,1,2,3,4]) : void 0, import.meta.url));
-const TripConsentForm = reactExports.lazy(() => __vitePreload(() => import("../../../dist/js/TripConsentForm-CzReTXGd.js"), true ? __vite__mapDeps([21,1,2,3,4,11]) : void 0, import.meta.url));
-const BookingForm = reactExports.lazy(() => __vitePreload(() => import("../../../dist/js/BookingForm-CmqBWZis.js"), true ? __vite__mapDeps([22,1,2,3,4]) : void 0, import.meta.url));
-const ViewBooking = reactExports.lazy(() => __vitePreload(() => import("../../../dist/js/ViewBooking-WCU20PD1.js"), true ? __vite__mapDeps([23,1,2,3,4]) : void 0, import.meta.url));
-const AvailabilityForm = reactExports.lazy(() => __vitePreload(() => import("../../../dist/js/AvailabilityForm-BNi8_Do5.js"), true ? __vite__mapDeps([24,1,2,3,4]) : void 0, import.meta.url));
-const DynamicPricing = reactExports.lazy(() => __vitePreload(() => import("../../../dist/js/DynamicPricing-BObeBao8.js"), true ? __vite__mapDeps([25,1,2,26,3,4,27]) : void 0, import.meta.url));
+const ChannelManager = reactExports.lazy(() => __vitePreload(() => import("../../../dist/js/ChannelManager-BYrzVt3e.js"), true ? __vite__mapDeps([16,1,2,3,4,15]) : void 0, import.meta.url));
+const Webhooks = reactExports.lazy(() => __vitePreload(() => import("../../../dist/js/Webhooks-CMCx9OHe.js"), true ? __vite__mapDeps([17,1,2,3,4,15]) : void 0, import.meta.url));
+const TravelAgencies = reactExports.lazy(() => __vitePreload(() => import("../../../dist/js/TravelAgencies-BKJFNBwD.js"), true ? __vite__mapDeps([18,1,2,3,4]) : void 0, import.meta.url));
+const GuidesResources = reactExports.lazy(() => __vitePreload(() => import("../../../dist/js/GuidesResources-DweJa0E6.js"), true ? __vite__mapDeps([19,1,2,3,4]) : void 0, import.meta.url));
+const ScheduledPayments = reactExports.lazy(() => __vitePreload(() => import("../../../dist/js/ScheduledPayments-CHUJCETt.js"), true ? __vite__mapDeps([20,1,2,3,4]) : void 0, import.meta.url));
+const TripConsentForm = reactExports.lazy(() => __vitePreload(() => import("../../../dist/js/TripConsentForm-Drlr3y1w.js"), true ? __vite__mapDeps([21,1,2,3,4,11]) : void 0, import.meta.url));
+const BookingForm = reactExports.lazy(() => __vitePreload(() => import("../../../dist/js/BookingForm-DlcM8H3o.js"), true ? __vite__mapDeps([22,1,2,3,4]) : void 0, import.meta.url));
+const ViewBooking = reactExports.lazy(() => __vitePreload(() => import("../../../dist/js/ViewBooking-CT3O4hHz.js"), true ? __vite__mapDeps([23,1,2,3,4]) : void 0, import.meta.url));
+const AvailabilityForm = reactExports.lazy(() => __vitePreload(() => import("../../../dist/js/AvailabilityForm-Wx2iNu8V.js"), true ? __vite__mapDeps([24,1,2,3,4]) : void 0, import.meta.url));
+const DynamicPricing = reactExports.lazy(() => __vitePreload(() => import("../../../dist/js/DynamicPricing-DoN23gR-.js"), true ? __vite__mapDeps([25,1,2,26,3,4,27]) : void 0, import.meta.url));
 const DynamicPricingRuleForm = reactExports.lazy(
-  () => __vitePreload(() => import("../../../dist/js/DynamicPricingRuleForm-DC20vKS8.js"), true ? __vite__mapDeps([28,1,2,3,4,26]) : void 0, import.meta.url)
+  () => __vitePreload(() => import("../../../dist/js/DynamicPricingRuleForm-CFFvLBaq.js"), true ? __vite__mapDeps([28,1,2,3,4,26]) : void 0, import.meta.url)
 );
-const AiAssistant = reactExports.lazy(() => __vitePreload(() => import("../../../dist/js/AiAssistant-B2LdNa4s.js"), true ? __vite__mapDeps([29,1,2,3,4,15]) : void 0, import.meta.url));
-const AbandonedRecovery = reactExports.lazy(() => __vitePreload(() => import("../../../dist/js/AbandonedRecovery-B1EcHvJO.js"), true ? __vite__mapDeps([30,1,2,3,4,27]) : void 0, import.meta.url));
-const WhiteLabel = reactExports.lazy(() => __vitePreload(() => import("../../../dist/js/WhiteLabel-DKz0zXt3.js"), true ? __vite__mapDeps([31,1,2,3,4,15]) : void 0, import.meta.url));
+const AiAssistant = reactExports.lazy(() => __vitePreload(() => import("../../../dist/js/AiAssistant-Cq0GzOmz.js"), true ? __vite__mapDeps([29,1,2,3,4,15]) : void 0, import.meta.url));
+const AbandonedRecovery = reactExports.lazy(() => __vitePreload(() => import("../../../dist/js/AbandonedRecovery-BCR7cjwV.js"), true ? __vite__mapDeps([30,1,2,3,4,27]) : void 0, import.meta.url));
+const WhiteLabel = reactExports.lazy(() => __vitePreload(() => import("../../../dist/js/WhiteLabel-pSVxcRYO.js"), true ? __vite__mapDeps([31,1,2,3,4,15]) : void 0, import.meta.url));
 const PageLoadingFallback = () => /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-6", children: [
   /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-2", children: [
     /* @__PURE__ */ jsxRuntimeExports.jsx(Skeleton, { className: "h-6 w-1/3" }),
@@ -80560,52 +80933,53 @@ export {
   Skeleton as Z,
   Table as _,
   isAiModuleEnabled as a,
-  Pagination as a0,
-  Switch as a1,
-  setUserCaps as a2,
-  canCap as a3,
-  BookingStatusChart as a4,
-  BookingsOverviewChart as a5,
-  isProPluginActive as a6,
-  BulkActionToolbar as a7,
-  IconSelector as a8,
-  useNavigate as a9,
-  generateCategoricalChart as aA,
-  XAxis as aB,
-  YAxis as aC,
-  formatAxisMap as aD,
-  ResponsiveContainer as aE,
-  CartesianGrid as aF,
-  Tooltip as aG,
-  DEFAULT_MENU_ITEMS as aH,
-  MenuIcon as aI,
-  ICON_MAP as aJ,
-  Table$1 as aa,
-  TableHeader as ab,
-  TableRow as ac,
-  TableHead as ad,
-  TableBody as ae,
-  TableCell as af,
-  SearchFilterToolbar as ag,
-  Popover as ah,
-  PopoverTrigger as ai,
-  PopoverContent as aj,
-  downloadAdminBookingInvoice as ak,
-  clsx as al,
-  Dot as am,
-  findAllByType as an,
-  ErrorBar as ao,
-  Layer as ap,
-  filterProps as aq,
-  Curve as ar,
-  interpolateNumber$2 as as,
-  isNil$1 as at,
-  hasClipDot as au,
-  LabelList as av,
-  getValueByDataKey as aw,
-  uniqueId as ax,
-  Global as ay,
-  getCateCoordinateOfLine as az,
+  useListPreference as a0,
+  Pagination as a1,
+  Switch as a2,
+  setUserCaps as a3,
+  canCap as a4,
+  BookingStatusChart as a5,
+  BookingsOverviewChart as a6,
+  isProPluginActive as a7,
+  BulkActionToolbar as a8,
+  IconSelector as a9,
+  getCateCoordinateOfLine as aA,
+  generateCategoricalChart as aB,
+  XAxis as aC,
+  YAxis as aD,
+  formatAxisMap as aE,
+  ResponsiveContainer as aF,
+  CartesianGrid as aG,
+  Tooltip as aH,
+  DEFAULT_MENU_ITEMS as aI,
+  MenuIcon as aJ,
+  ICON_MAP as aK,
+  useNavigate as aa,
+  Table$1 as ab,
+  TableHeader as ac,
+  TableRow as ad,
+  TableHead as ae,
+  TableBody as af,
+  TableCell as ag,
+  SearchFilterToolbar as ah,
+  Popover as ai,
+  PopoverTrigger as aj,
+  PopoverContent as ak,
+  downloadAdminBookingInvoice as al,
+  clsx as am,
+  Dot as an,
+  findAllByType as ao,
+  ErrorBar as ap,
+  Layer as aq,
+  filterProps as ar,
+  Curve as as,
+  interpolateNumber$2 as at,
+  isNil$1 as au,
+  hasClipDot as av,
+  LabelList as aw,
+  getValueByDataKey as ax,
+  uniqueId as ay,
+  Global as az,
   isAiReady as b,
   aiApi as c,
   CardContent as d,

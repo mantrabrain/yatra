@@ -55,6 +55,7 @@ import {
   type WebhookEvent,
   type WebhooksMeta,
 } from "../api/webhooks-api";
+import { useListPreference } from "../hooks/useListPreference";
 
 /**
  * Yatra → Webhooks — Agency-tier outbound integration hub.
@@ -2129,9 +2130,9 @@ def webhook():
 
 const DeliveriesTab: React.FC = () => {
   const [page, setPage] = useState(1);
-  const [statusFilter, setStatusFilter] = useState<string>("");
-  const [endpointFilter, setEndpointFilter] = useState<number>(0);
-  const [eventFilter, setEventFilter] = useState<string>("");
+  const [statusFilter, setStatusFilter] = useListPreference<string>("webhook-deliveries", "statusFilter", "");
+  const [endpointFilter, setEndpointFilter] = useListPreference<number>("webhook-deliveries", "endpointFilter", 0);
+  const [eventFilter, setEventFilter] = useListPreference<string>("webhook-deliveries", "eventFilter", "");
   const [inspectId, setInspectId] = useState<number | null>(null);
   const perPage = 25;
 

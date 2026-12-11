@@ -31,6 +31,7 @@ import { Table as SharedTable } from "../components/shared";
 import { getErrorContext } from "../lib/errors";
 import { ConfirmationDialog } from "../components/ui/confirmation-dialog";
 import { useNavigate } from "../hooks/useNavigate";
+import { useListPreference } from "../hooks/useListPreference";
 
 interface RecurringRule {
   id: number;
@@ -69,7 +70,7 @@ const RecurringRulesPage: React.FC = () => {
   const [bulkDeleteConfirm, setBulkDeleteConfirm] = useState(false);
 
   const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useListPreference<string>("recurring-rules", "statusFilter", "all");
   const [page, setPage] = useState(1);
 
   // Bulk selection

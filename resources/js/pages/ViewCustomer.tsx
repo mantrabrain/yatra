@@ -12,7 +12,7 @@ import {
   MapPin,
   Calendar,
   Users,
-  DollarSign,
+  Wallet,
   FileText,
   Edit,
   Award,
@@ -163,7 +163,11 @@ const ViewCustomer: React.FC = () => {
     return formatDateUtil(dateString);
   };
 
-  const formatPrice = (price: number, currencyCode: string = "USD") =>
+  // Totals have no currency of their own: use the site's (was always "$").
+  const formatPrice = (
+    price: number,
+    currencyCode: string = (window as any)?.yatraAdmin?.currency || "USD",
+  ) =>
     formatYatraMoney(Number(price) || 0, currencyCode, {
       zeroAsUnknown: false,
     });
@@ -741,7 +745,7 @@ const ViewCustomer: React.FC = () => {
                   </div>
                   <div>
                     <div className="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-1 flex items-center gap-1">
-                      <DollarSign className="w-3 h-3" />
+                      <Wallet className="w-3 h-3" />
                       {__("Total Spent", "yatra")}
                     </div>
                     <div className="text-2xl font-semibold text-gray-900 dark:text-white">

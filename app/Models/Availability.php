@@ -59,7 +59,12 @@ class Availability
                     $availability->$key = (int) $value;
                 } elseif ($key === 'trip_id') {
                     $availability->$key = (int) $value;
-                } elseif (in_array($key, ['seats_total', 'seats_available', 'seats_reserved', 'seats_waitlist', 'cutoff_hours', 'alert_threshold'], true)) {
+                } elseif ($key === 'alert_threshold') {
+                    // Nullable: "not set" must stay null. Casting it to 0 showed
+                    // the edit form a "0" nobody entered, and saving the form
+                    // then stored that 0.
+                    $availability->$key = ($value === null || $value === '') ? null : (int) $value;
+                } elseif (in_array($key, ['seats_total', 'seats_available', 'seats_reserved', 'seats_waitlist', 'cutoff_hours'], true)) {
                     $availability->$key = (int) $value;
                 } elseif (in_array($key, ['original_price', 'discounted_price', 'discount_percentage'], true)) {
                     $availability->$key = $value !== null ? (float) $value : null;

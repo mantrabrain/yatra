@@ -23,7 +23,9 @@ import {
   ArrowUpDown,
   RefreshCw,
   Sparkles,
+  CreditCard,
 } from "lucide-react";
+import { navigateMenu } from "../hooks/useNavigate";
 import { CreateTripWithAiWizard } from "../components/ai/CreateTripWithAiWizard";
 import { isAiEligible, isAiModuleEnabled } from "../lib/ai-availability";
 import { __ } from "../lib/i18n";
@@ -54,6 +56,7 @@ import { BulkActionToolbar } from "../components/shared/BulkActionToolbar";
 import { ConfirmationDialog } from "../components/ui/confirmation-dialog";
 import { Modal } from "../components/ui/modal";
 import { useNavigate } from "../hooks/useNavigate";
+import { useListPreference } from "../hooks/useListPreference";
 
 interface Trip {
   id: number;
@@ -123,9 +126,22 @@ interface Trip {
 
 const Trips: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
-  const [sortBy, setSortBy] = useState("id");
-  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
+  const [statusFilter, setStatusFilter] = useListPreference<string>(
+    "trips",
+    "statusFilter",
+    "all",
+  );
+  const [sortBy, setSortBy] = useListPreference<string>(
+    "trips",
+    "sortBy",
+    "id",
+  );
+  const [sortOrder, setSortOrder] = useListPreference<"asc" | "desc">(
+    "trips",
+    "sortOrder",
+    "desc",
+    ["asc", "desc"],
+  );
   const [page, setPage] = useState(1);
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
   const [isAiWizardOpen, setIsAiWizardOpen] = useState(false);
@@ -1262,11 +1278,19 @@ const Trips: React.FC = () => {
         label: __("Bookings", "yatra"),
         sortable: false,
         visible: visibleColumns.bookings,
-        render: (trip: Trip) => (
-          <span className="text-gray-600 dark:text-gray-400">
-            {trip.bookings_count || 0}
-          </span>
-        ),
+        render: (trip: Trip) =>
+          Number(trip.bookings_count) > 0 && can("yatra_view_bookings") ? (
+            <a
+              href={`?page=yatra&subpage=bookings&trip_id=${trip.id}`}
+              className="text-blue-600 dark:text-blue-400 hover:underline"
+            >
+              {trip.bookings_count}
+            </a>
+          ) : (
+            <span className="text-gray-600 dark:text-gray-400">
+              {trip.bookings_count || 0}
+            </span>
+          ),
       });
     }
 
@@ -1358,6 +1382,22 @@ const Trips: React.FC = () => {
       icon: <RefreshCw className="w-4 h-4" />,
       onClick: (trip: Trip) => navigateToRecurringRules(trip),
     });
+
+    // The trip's bookings and payments: the lists open filtered to it.
+    if (can("yatra_view_bookings")) {
+      actions.push({
+        key: "view-bookings",
+        label: __("View bookings", "yatra"),
+        icon: <Users className="w-4 h-4" />,
+        onClick: (trip: Trip) => navigateMenu("bookings", { trip_id: trip.id }),
+      });
+      actions.push({
+        key: "view-payments",
+        label: __("View payments", "yatra"),
+        icon: <CreditCard className="w-4 h-4" />,
+        onClick: (trip: Trip) => navigateMenu("payments", { trip_id: trip.id }),
+      });
+    }
 
     // Edit available for all statuses
     if (can("yatra_edit_trips")) {

@@ -30,6 +30,7 @@ import { Card, CardContent } from "../components/ui/card";
 import { ConfirmationDialog } from "../components/ui/confirmation-dialog";
 import { IconSelector } from "../components/ui/icon-selector";
 import type { IconPickerValue } from "../components/ui/icon-picker";
+import { useListPreference } from "../hooks/useListPreference";
 
 interface Category {
   id: number;
@@ -60,12 +61,12 @@ interface Category {
 export const Categories: React.FC = () => {
   const { can } = usePermissions();
   const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useListPreference<string>("categories", "statusFilter", "all");
   const [parentFilter, setParentFilter] = useState<
     "all" | "top-level" | "subcategories"
   >("all");
-  const [sortBy, setSortBy] = useState("name");
-  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
+  const [sortBy, setSortBy] = useListPreference<string>("categories", "sortBy", "name");
+  const [sortOrder, setSortOrder] = useListPreference<"asc" | "desc">("categories", "sortOrder", "asc", ["asc", "desc"]);
   const [page, setPage] = useState(1);
   const [expandedCategories, setExpandedCategories] = useState<Set<number>>(
     new Set(),

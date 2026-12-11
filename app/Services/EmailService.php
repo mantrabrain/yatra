@@ -170,7 +170,12 @@ class EmailService
             $mail->Password = $smtp_password;
             self::configureSmtpEncryption($mail, $smtp_encryption);
             $mail->Port = $smtp_port;
-            
+            // PHPMailer waits up to 300 seconds per step by default. Emails are sent
+            // while the customer waits (for example right after a card payment), so a
+            // slow or unreachable mail server could hold the request long enough for a
+            // proxy such as Cloudflare to give up and return an HTML error page.
+            self::limitSmtpWait($mail, (int) apply_filters('yatra_smtp_timeout', 10));
+
             // Recipients
             $mail->setFrom($from_email, wp_specialchars_decode($from_name, ENT_QUOTES));
             
@@ -272,6 +277,24 @@ class EmailService
         return $out;
     }
 
+    /**
+     * Cap how long one SMTP step may wait.
+     *
+     * PHPMailer has two separate limits, both 300 seconds by default: Timeout (the
+     * connection) and the SMTP class's Timelimit (waiting for the server's reply).
+     * Setting only Timeout still let a mail server that accepts the connection but
+     * never answers hang the request for five minutes.
+     */
+    private static function limitSmtpWait(PHPMailer $mail, int $seconds): void
+    {
+        $seconds = max(1, $seconds);
+        $mail->Timeout = $seconds;
+
+        if (method_exists($mail, 'getSMTPInstance')) {
+            $mail->getSMTPInstance()->Timelimit = $seconds;
+        }
+    }
+
     private static function configureSmtpEncryption(PHPMailer $mail, string $smtp_encryption): void
     {
         if ($smtp_encryption === 'ssl') {
@@ -337,7 +360,7 @@ class EmailService
             $mail->Password = $smtp_password;
             self::configureSmtpEncryption($mail, $smtp_encryption);
             $mail->Port = $smtp_port;
-            $mail->Timeout = 10;
+            self::limitSmtpWait($mail, 10);
             
             // Test connection
             $mail->smtpConnect();

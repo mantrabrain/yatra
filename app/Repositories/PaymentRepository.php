@@ -108,6 +108,12 @@ class PaymentRepository extends BaseRepository
             $where_values[] = (int) $filters['booking_id'];
         }
 
+        // A trip's payments (Trips → "View payments"): through the booking.
+        if (!empty($filters['trip_id'])) {
+            $where_clauses[] = 'b.trip_id = %d';
+            $where_values[] = (int) $filters['trip_id'];
+        }
+
         if (!empty($filters['status'])) {
             $where_clauses[] = 'p.status = %s';
             $where_values[] = sanitize_text_field($filters['status']);

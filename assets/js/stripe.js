@@ -454,14 +454,13 @@ class YatraStripe {
             }
 
             if (paymentIntent.status === 'succeeded') {
-                await this.notifyPaymentSuccess({
+                window.location.href = await this.recordPaymentThenConfirmationUrl(bookingInfo, {
                     bookingId: bookingInfo.booking_id,
                     transactionId: paymentIntent.id,
                     saveCard: !!bookingData.save_card,
                     amount: effectiveAmount,
                     currency: bookingInfo.currency || bookingData.currency || 'USD'
                 });
-                window.location.href = this.buildConfirmationUrlFromBookingInfo(bookingInfo);
             } else {
                 throw new Error(__('Payment processing was not completed. Please check your payment details and try again.', 'yatra'));
             }
@@ -895,13 +894,14 @@ class YatraStripe {
             }
 
             if (confirmation.paymentIntent?.status === 'succeeded') {
-                await this.notifyPaymentSuccess({
+                window.location.href = await this.recordPaymentThenConfirmationUrl(bookingInfo, {
                     bookingId: bookingInfo.booking_id,
                     transactionId: confirmation.paymentIntent.id,
                     saveCard: !!bookingData.save_card,
                     amount: effectiveAmount,
                     currency: bookingInfo.currency || bookingData.currency || 'USD'
                 });
+                return;
             }
 
             window.location.href = this.buildConfirmationUrlFromBookingInfo(bookingInfo);
@@ -964,7 +964,7 @@ class YatraStripe {
             body: JSON.stringify(bookingData)
         });
 
-        const bookingResult = await bookingResponse.json();
+        const bookingResult = await this.readJsonResponse(bookingResponse);
 
         if (!bookingResult.success) {
             throw new Error(bookingResult.message || __('Failed to process request. Please try again.', 'yatra'));
@@ -1033,7 +1033,7 @@ class YatraStripe {
             })
         });
 
-        const intentPayload = await paymentIntentResponse.json();
+        const intentPayload = await this.readJsonResponse(paymentIntentResponse);
         if (!paymentIntentResponse.ok) {
             throw new Error(intentPayload?.message || __('Unable to process payment. Please try again.', 'yatra'));
         }
@@ -1311,7 +1311,7 @@ class YatraStripe {
                 }),
             });
 
-            const payload = await response.json();
+            const payload = await this.readJsonResponse(response);
             if (!response.ok || payload?.success === false) {
                 throw new Error(payload?.message || __('Failed to record payment.', 'yatra'));
             }
@@ -1319,6 +1319,59 @@ class YatraStripe {
             return payload;
         } catch (error) {
             console.error('Failed to notify backend about payment success:', error);
+            throw error;
+        }
+    }
+
+    /**
+     * Stripe has taken the money: record it, then return where to send the
+     * customer. If the site could not answer properly (an HTML error page, a
+     * timeout, a dropped connection, an expired session) the customer is NOT
+     * left on the checkout with an error — where they would likely pay again.
+     * They go to the confirmation page with the PaymentIntent id; the server
+     * checks the payment with Stripe there (same checks as the confirm
+     * endpoint) and records it once, and the page shows the booking's real
+     * payment status.
+     */
+    async recordPaymentThenConfirmationUrl(bookingInfo, details) {
+        const confirmationUrl = this.buildConfirmationUrlFromBookingInfo(bookingInfo);
+        try {
+            await this.notifyPaymentSuccess(details);
+            return confirmationUrl;
+        } catch (error) {
+            return this.withPaymentIntentParam(confirmationUrl, details.transactionId);
+        }
+    }
+
+    withPaymentIntentParam(url, paymentIntentId) {
+        const id = String(paymentIntentId || '');
+        if (!/^pi_[A-Za-z0-9_]+$/.test(id)) {
+            return url;
+        }
+        try {
+            const parsed = new URL(url, window.location.origin);
+            parsed.searchParams.set('stripe_return', '1');
+            parsed.searchParams.set('payment_intent', id);
+            return parsed.toString();
+        } catch (e) {
+            const join = url.includes('?') ? '&' : '?';
+            return `${url}${join}stripe_return=1&payment_intent=${encodeURIComponent(id)}`;
+        }
+    }
+
+    /**
+     * Parse a REST response that should be JSON. A server error page (HTML)
+     * used to surface as "Unexpected token '<', \"<!DOCTYPE \"... is not valid
+     * JSON"; report it as what it is instead.
+     */
+    async readJsonResponse(response) {
+        const text = await response.text();
+        try {
+            return JSON.parse(text);
+        } catch (e) {
+            console.error('Yatra: expected JSON from', response.url, 'HTTP', response.status, text.slice(0, 500));
+            const error = new Error(__('The site returned an unexpected response. Please try again, or contact us if the problem continues.', 'yatra'));
+            error.yatraInvalidResponse = true;
             throw error;
         }
     }

@@ -34,6 +34,7 @@ import {
   Table as SharedTable,
   BulkActionToolbar,
 } from "../components/shared";
+import { useListPreference } from "../hooks/useListPreference";
 
 interface Review {
   id: number;
@@ -52,10 +53,10 @@ interface Review {
 
 const Reviews: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
-  const [ratingFilter, setRatingFilter] = useState("all");
-  const [sortBy, setSortBy] = useState("created_at");
-  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
+  const [statusFilter, setStatusFilter] = useListPreference<string>("reviews", "statusFilter", "all");
+  const [ratingFilter, setRatingFilter] = useListPreference<string>("reviews", "ratingFilter", "all");
+  const [sortBy, setSortBy] = useListPreference<string>("reviews", "sortBy", "created_at");
+  const [sortOrder, setSortOrder] = useListPreference<"asc" | "desc">("reviews", "sortOrder", "desc", ["asc", "desc"]);
   const [page, setPage] = useState(1);
   const [deleteConfirm, setDeleteConfirm] = useState<{
     isOpen: boolean;

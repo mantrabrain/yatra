@@ -54,6 +54,7 @@ interface ViewPaymentRow {
   trip_id: number;
   trip_title: string;
   amount: number;
+  currency?: string;
   payment_method: string;
   payment_method_label?: string;
   payment_status: string;
@@ -110,6 +111,8 @@ const ViewPayment: React.FC = () => {
         trip_id: paymentNum(data.trip_id),
         trip_title: paymentStr(data.trip_title),
         amount: paymentNum(data.amount),
+        // The payment's own currency; the site currency when not recorded.
+        currency: paymentStr(data.currency),
         payment_method: paymentStr(data.gateway),
         payment_status: paymentStr(data.status, "pending"),
         transaction_id: paymentStr(data.transaction_id),
@@ -132,7 +135,10 @@ const ViewPayment: React.FC = () => {
     });
   };
 
-  const formatPrice = (price: number, currencyCode: string = "USD") =>
+  const formatPrice = (
+    price: number,
+    currencyCode: string = (window as any)?.yatraAdmin?.currency || "USD",
+  ) =>
     formatYatraMoney(Number(price) || 0, currencyCode, {
       zeroAsUnknown: false,
     });
@@ -371,7 +377,7 @@ const ViewPayment: React.FC = () => {
                       {__("Payment Amount", "yatra")}
                     </label>
                     <p className="mt-1 text-lg font-semibold text-gray-900 dark:text-white">
-                      {formatPrice(payment.amount)}
+                      {formatPrice(payment.amount, payment.currency || undefined)}
                     </p>
                   </div>
                   <div>
@@ -446,7 +452,16 @@ const ViewPayment: React.FC = () => {
                       {__("Booking Number", "yatra")}
                     </label>
                     <p className="mt-1 text-sm font-mono font-semibold text-gray-900 dark:text-white">
-                      {payment.booking_number}
+                      {payment.booking_id ? (
+                        <a
+                          href={`?page=yatra&subpage=bookings&action=view&id=${payment.booking_id}`}
+                          className="text-blue-600 dark:text-blue-400 hover:underline"
+                        >
+                          {payment.booking_number}
+                        </a>
+                      ) : (
+                        payment.booking_number
+                      )}
                     </p>
                   </div>
                   <div>

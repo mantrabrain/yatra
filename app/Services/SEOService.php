@@ -895,7 +895,21 @@ class SEOService
     private function outputSchemaMarkup(): void
     {
         $schema = $this->generateSchemaMarkup();
-        if (!empty($schema)) {
+
+        /**
+         * The JSON-LD Yatra prints in the page head (trip pages: a @graph with
+         * the Product and the TouristTrip). Return an empty array to print
+         * nothing, e.g. when the site already describes its tours with its own
+         * structured data, or change/extend the array to merge the two.
+         *
+         * @since 3.3.2
+         *
+         * @param array  $schema     Schema.org data (decoded JSON-LD).
+         * @param string $pageType   Yatra page type (trip, trip_archive, destination, …).
+         * @param mixed  $pageObject The trip/term object, when there is one.
+         */
+        $schema = apply_filters('yatra_seo_schema', $schema, $this->pageType, $this->pageObject);
+        if (!empty($schema) && is_array($schema)) {
             // JSON_HEX_TAG|JSON_HEX_AMP escape < > & as \u00xx so no string value
             // (e.g. user-submitted review text/author) can break out of this
             // <script> block — a </script> in a review would otherwise be XSS.
@@ -1259,12 +1273,33 @@ class SEOService
             return null;
         }
 
+        // The dearest bookable price: with traveller categories (Adult, Child,
+        // …) the highest category price, otherwise the same single price.
+        // Google reports AggregateOffer without highPrice as "Missing field".
+        $high = $price;
+        $offerCount = 1;
+        if (!empty($pricing['has_traveler_pricing']) && is_array($pricing['price_types'] ?? null)) {
+            $priced = 0;
+            foreach ($pricing['price_types'] as $category) {
+                $categoryPrice = \Yatra\Services\TripPricingService::resolveCategoryEffectivePrice((array) $category);
+                if ($categoryPrice > 0) {
+                    $priced++;
+                    $high = max($high, $categoryPrice);
+                    // The page may lead with a "default" category; the offer
+                    // range still starts at the cheapest one.
+                    $price = min($price, $categoryPrice);
+                }
+            }
+            $offerCount = max(1, $priced);
+        }
+
         // A "from" price: AggregateOffer with lowPrice (a plain Offer reads
         // as a shop listing and draws shipping/returns warnings).
         return [
             '@type' => 'AggregateOffer',
             'lowPrice' => number_format($price, 2, '.', ''),
-            'offerCount' => 1,
+            'highPrice' => number_format($high, 2, '.', ''),
+            'offerCount' => $offerCount,
             'priceCurrency' => \Yatra\Services\SettingsService::getCurrency(),
             'availability' => 'https://schema.org/InStock',
             'url' => $this->seoData['url'],
@@ -1299,13 +1334,8 @@ class SEOService
             $touristTrip['offers'] = $offer;
         }
 
-        $days = \method_exists($trip, 'getDurationDays') ? (int) $trip->getDurationDays() : 0;
-        $hours = \method_exists($trip, 'getDurationHours') ? (int) $trip->getDurationHours() : 0;
-        if ($days > 0) {
-            $touristTrip['duration'] = 'P' . $days . 'D';
-        } elseif ($hours > 0) {
-            $touristTrip['duration'] = 'PT' . $hours . 'H';
-        }
+        // No `duration`: schema.org's Trip/TouristTrip has no such property,
+        // so validators report it as unsupported. The itinerary carries the days.
 
         $items = [];
         $itinerary = \method_exists($trip, 'getItineraryDays') ? $trip->getItineraryDays() : [];

@@ -40,6 +40,7 @@ import { isAiEligible, isAiModuleEnabled } from "../lib/ai-availability";
 import { Sparkles } from "lucide-react";
 import { BulkActionToolbar } from "../components/shared/BulkActionToolbar";
 import { getErrorContext } from "../lib/errors";
+import { useListPreference } from "../hooks/useListPreference";
 
 function parseItemTypeIcon(
   icon: unknown,
@@ -164,7 +165,7 @@ const Itinerary: React.FC = () => {
   );
   const [bulkAction, setBulkAction] = useState("");
   const [showColumnsDropdown, setShowColumnsDropdown] = useState(false);
-  const [statusFilter, setStatusFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useListPreference<string>("itinerary", "statusFilter", "all");
   const queryClient = useQueryClient();
   const { can } = usePermissions();
   const { showToast } = useToast();

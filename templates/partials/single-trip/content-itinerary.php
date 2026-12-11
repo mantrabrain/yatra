@@ -3,7 +3,7 @@ if (!defined('ABSPATH')) {
     exit;
 }
 ?>
-<section class="yatra-trip-section" id="itinerary" itemscope itemtype="https://schema.org/TouristTrip">
+<section class="yatra-trip-section" id="itinerary">
     <div class="yatra-section-header-with-actions">
         <h2 class="yatra-trip-section-title">
             <?php yatra_render_tab_icon($tab->icon ?? null, 'calendar', 'yatra-trip-section-title-icon', $tab->label ?? __('Itinerary', 'yatra')); ?>
@@ -382,13 +382,11 @@ if (!defined('ABSPATH')) {
     <div class="yatra-itinerary-trip-gallery" data-gallery="itinerary-gallery" aria-hidden="true">
         <?php foreach ($yatra_itinerary_gallery_images as $index => $image_url): ?>
             <?php if ($image_url): ?>
-                <div class="yatra-gallery-item" data-image-index="<?php echo esc_attr($index); ?>" itemscope itemtype="https://schema.org/ImageObject">
+                <div class="yatra-gallery-item" data-image-index="<?php echo esc_attr($index); ?>">
                     <img src="<?php echo esc_url($image_url); ?>" 
                          data-full-size="<?php echo esc_url($image_url); ?>"
                          alt="<?php esc_attr_e('Itinerary Gallery Image', 'yatra'); ?>"
-                         itemprop="url" content="<?php echo esc_url($image_url); ?>"
                          loading="lazy">
-                    <meta itemprop="contentUrl" content="<?php echo esc_url($image_url); ?>">
                 </div>
             <?php endif; ?>
         <?php endforeach; ?>

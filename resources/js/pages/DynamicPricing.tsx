@@ -56,6 +56,7 @@ import {
   CheckCircle,
   Save,
 } from "lucide-react";
+import { useListPreference } from "../hooks/useListPreference";
 
 // Check if module is available (Pro active)
 const isModuleAvailable = (): boolean => {
@@ -89,9 +90,9 @@ const DynamicPricingPage: React.FC = () => {
 
   // Search and filter state
   const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
-  const [sortBy, setSortBy] = useState("name");
-  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("asc");
+  const [statusFilter, setStatusFilter] = useListPreference<string>("dynamic-pricing", "statusFilter", "all");
+  const [sortBy, setSortBy] = useListPreference<string>("dynamic-pricing", "sortBy", "name");
+  const [sortOrder, setSortOrder] = useListPreference<"asc" | "desc">("dynamic-pricing", "sortOrder", "asc", ["asc", "desc"]);
   const [selectedIds, setSelectedIds] = useState<number[]>([]);
   const [bulkAction, setBulkAction] = useState("");
   const [showColumnsDropdown, setShowColumnsDropdown] = useState(false);

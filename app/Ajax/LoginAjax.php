@@ -119,9 +119,10 @@ class LoginAjax
             ]);
         }
 
-        // Get and sanitize form data
-        $username = sanitize_user($_POST['log'] ?? $_POST['username'] ?? '');
-        $password = $_POST['pwd'] ?? $_POST['password'] ?? '';
+        // Get and sanitize form data. The password is kept as typed here (unslashed)
+        // and put in WordPress's own form when it is checked: see PasswordHelper.
+        $username = sanitize_user(wp_unslash((string) ($_POST['log'] ?? $_POST['username'] ?? '')));
+        $password = wp_unslash((string) ($_POST['pwd'] ?? $_POST['password'] ?? ''));
         $remember = isset($_POST['rememberme']) && $_POST['rememberme'] === 'forever';
         $redirect_to = $this->validateRedirectUrl($_POST['redirect_to'] ?? '');
 
@@ -248,8 +249,16 @@ class LoginAjax
      */
     private function authenticateUser(string $username, string $password)
     {
-        // Use WordPress authentication with additional security
-        $user = wp_authenticate($username, $password);
+        // Accounts Yatra saved before 3.3.2 may hold the unslashed hash: fix it
+        // first, so one correct password works here and on wp-login.php.
+        $account = \Yatra\Helpers\PasswordHelper::findUser($username);
+        if ($account) {
+            \Yatra\Helpers\PasswordHelper::healLegacyHash($account, $password);
+        }
+
+        // Use WordPress authentication with additional security. WordPress checks
+        // passwords in their slashed form (as wp-login.php does).
+        $user = wp_authenticate($username, \Yatra\Helpers\PasswordHelper::forWordPress($password));
         
         if (is_wp_error($user)) {
             return $user;

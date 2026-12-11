@@ -255,10 +255,16 @@ class AuthController
             }
         }
 
-        // Authenticate
+        // Accounts Yatra saved before 3.3.2 may hold the unslashed hash: fix it first.
+        if ($user_check) {
+            \Yatra\Helpers\PasswordHelper::healLegacyHash($user_check, (string) $password);
+        }
+
+        // Authenticate. A REST password is unslashed; WordPress checks the slashed
+        // form (as wp-login.php does), see PasswordHelper.
         $user = wp_signon([
             'user_login' => $username,
-            'user_password' => $password,
+            'user_password' => \Yatra\Helpers\PasswordHelper::forWordPress((string) $password),
             'remember' => $remember,
         ], is_ssl());
 
@@ -368,7 +374,8 @@ class AuthController
         }
 
         // Create user
-        $user_id = wp_create_user($username, $password, $email);
+        // Stored the way wp-login.php checks it (see PasswordHelper).
+        $user_id = wp_create_user($username, \Yatra\Helpers\PasswordHelper::forWordPress((string) $password), $email);
 
         if (is_wp_error($user_id)) {
             $error_message = wp_strip_all_tags($user_id->get_error_message());
@@ -381,6 +388,7 @@ class AuthController
         // Assign Yatra Customer role
         $user = new \WP_User($user_id);
         $user->set_role('yatra_customer');
+        \Yatra\Helpers\PasswordHelper::markWordPressForm((int) $user_id);
 
         // Update user meta
         wp_update_user([

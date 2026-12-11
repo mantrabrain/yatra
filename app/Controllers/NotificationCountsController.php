@@ -81,6 +81,11 @@ class NotificationCountsController extends BaseController
             'payments'  => $this->newCount(BookingPaymentsTable::getTableName(), self::CORE_SECTIONS['payments']),
             'enquiries' => $this->newCount(EnquiriesTable::getTableName(), self::CORE_SECTIONS['enquiries']),
             'reviews'   => $this->newCount(ReviewsTable::getTableName(), self::CORE_SECTIONS['reviews']),
+            // Not "new since last seen": customer requests stay counted until
+            // the operator marks them resolved.
+            'requests'  => class_exists(\Yatra\Services\CustomerRequestService::class)
+                ? \Yatra\Services\CustomerRequestService::openCount()
+                : 0,
         ];
 
         /**

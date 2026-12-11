@@ -1,5 +1,5 @@
-import { j as jsxRuntimeExports, s as Calendar, l as FileText, b as Plane, av as ArrowRight, t as MapPin, O as User, D as ChevronRight, S as Sparkles, i as Package, k as CreditCard, bH as LifeBuoy, bm as Bell, aB as AlertCircle, aG as CheckCircle2, at as Clock, v as useQueryClient, r as reactExports, w as useMutation, V as Inbox, bI as UserCog, Y as ExternalLink, U as Users, e as Mail, b0 as Phone, aZ as Download, a7 as React, x as useQuery, ax as CheckCircle, au as DollarSign, aT as Eye, aM as PenSquare, b8 as XCircle, bJ as ShieldCheck, bn as Heart, u as LayoutDashboard, bK as LogOut, bE as QueryClient, bF as client, bG as QueryClientProvider } from "./react-vendor-B8PqgpgO.js";
-import { t as toDateValue, f as formatYatraMoney, _ as __, p as parseDate, e as formatDate$1, q as applyCurrencyPosition, s as sprintf, a as apiClient, A as API_ENDPOINTS, v as getCountrySelectOptions, u as useToast, S as SearchableSelect, m as getCountryName$1, T as ToastProvider, E as ErrorBoundary } from "./index-_dIN_405.js";
+import { j as jsxRuntimeExports, s as Calendar, l as FileText, b as Plane, av as ArrowRight, t as MapPin, O as User, D as ChevronRight, S as Sparkles, i as Package, k as CreditCard, bI as LifeBuoy, bn as Bell, aB as AlertCircle, aG as CheckCircle2, at as Clock, v as useQueryClient, r as reactExports, w as useMutation, V as Inbox, bJ as UserCog, Y as ExternalLink, U as Users, e as Mail, b0 as Phone, aZ as Download, a7 as React, x as useQuery, ax as CheckCircle, au as DollarSign, aT as Eye, aM as PenSquare, b9 as XCircle, bK as ShieldCheck, bo as Heart, u as LayoutDashboard, bL as LogOut, bF as QueryClient, bG as client, bH as QueryClientProvider } from "./react-vendor-Clx_6sm7.js";
+import { t as toDateValue, f as formatYatraMoney, _ as __, p as parseDate, g as formatDate$1, q as applyCurrencyPosition, s as sprintf, a as apiClient, A as API_ENDPOINTS, v as getCountrySelectOptions, u as useToast, S as SearchableSelect, m as getCountryName$1, T as ToastProvider, E as ErrorBoundary } from "./index-BGCE2boC.js";
 function toBrowserLocaleTag(locale) {
   const raw = String(locale || "").trim();
   if (!raw) return void 0;
@@ -1060,7 +1060,9 @@ const BookingRequestPanel = ({
   });
   const list = Array.isArray(requests) ? requests : [];
   if (!enabled && list.length === 0) return null;
-  const hasOpen = (t) => list.some((r) => r.status === "open" && r.type === t);
+  const openCount = list.filter((r) => r.status === "open").length;
+  const atLimit = openCount >= 10;
+  const blocked = (t) => atLimit || t === "cancel" && list.some((r) => r.status === "open" && r.type === "cancel");
   return /* @__PURE__ */ jsxRuntimeExports.jsxs(
     "div",
     {
@@ -1105,7 +1107,7 @@ const BookingRequestPanel = ({
             ]
           }
         ),
-        !canRequest ? /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-gray-600 dark:text-gray-300", children: unavailableReason }) : hasOpen("change") && hasOpen("cancel") ? /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-gray-600 dark:text-gray-300", children: __("We have your requests and will reply by email.", "yatra") }) : !open ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
+        !canRequest ? /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-gray-600 dark:text-gray-300", children: unavailableReason }) : atLimit ? /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-gray-600 dark:text-gray-300", children: __("We have your requests and will reply by email.", "yatra") }) : !open ? /* @__PURE__ */ jsxRuntimeExports.jsxs(jsxRuntimeExports.Fragment, { children: [
           /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-sm text-gray-600 dark:text-gray-300 mb-3", children: __(
             "Send us a request and we'll get back to you. Your booking stays as it is until we confirm.",
             "yatra"
@@ -1117,20 +1119,20 @@ const BookingRequestPanel = ({
               tabIndex: 0,
               onClick: () => {
                 setFeedback(null);
-                if (hasOpen(type)) setType(type === "change" ? "cancel" : "change");
+                if (blocked(type)) setType("change");
                 setOpen(true);
               },
               onKeyDown: (e) => {
                 if (e.key === "Enter" || e.key === " ") {
                   e.preventDefault();
                   setFeedback(null);
-                  if (hasOpen(type)) setType(type === "change" ? "cancel" : "change");
+                  if (blocked(type)) setType("change");
                   setOpen(true);
                 }
               },
               className: "yatra-booking-action inline-flex items-center px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors text-sm font-medium cursor-pointer",
               "data-testid": "booking-request-open",
-              children: hasOpen("change") ? __("Request a cancellation", "yatra") : hasOpen("cancel") ? __("Request a change", "yatra") : __("Request a change or cancellation", "yatra")
+              children: list.length > 0 ? __("Send another request", "yatra") : __("Request a change or cancellation", "yatra")
             }
           )
         ] }) : /* @__PURE__ */ jsxRuntimeExports.jsxs(
@@ -1152,7 +1154,7 @@ const BookingRequestPanel = ({
                       name: "yatra-request-type",
                       value: t,
                       checked: type === t,
-                      disabled: hasOpen(t),
+                      disabled: blocked(t),
                       onChange: () => setType(t),
                       "data-testid": `booking-request-type-${t}`
                     }
@@ -1184,7 +1186,7 @@ const BookingRequestPanel = ({
                   "button",
                   {
                     type: "submit",
-                    disabled: send.isPending || message.trim() === "" || hasOpen(type),
+                    disabled: send.isPending || message.trim() === "" || blocked(type),
                     className: "yatra-booking-action inline-flex items-center px-4 py-2 rounded-lg bg-yatra-primary text-white hover:bg-yatra-primary-dark transition-colors text-sm font-medium disabled:opacity-50",
                     "data-testid": "booking-request-submit",
                     children: send.isPending ? __("Sending…", "yatra") : __("Send request", "yatra")

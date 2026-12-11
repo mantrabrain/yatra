@@ -44,6 +44,7 @@ import { getErrorContext } from "../lib/errors";
 import { Modal } from "../components/ui/modal";
 import { useToast } from "../components/ui/toast";
 import { EnquiryReplyAffordance } from "../components/ai/EnquiryReplyAffordance";
+import { useListPreference } from "../hooks/useListPreference";
 
 interface Enquiry {
   id: number;
@@ -75,9 +76,9 @@ interface Enquiry {
 
 const Enquiries: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
-  const [sortBy, setSortBy] = useState("created_at");
-  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
+  const [statusFilter, setStatusFilter] = useListPreference<string>("enquiries", "statusFilter", "all");
+  const [sortBy, setSortBy] = useListPreference<string>("enquiries", "sortBy", "created_at");
+  const [sortOrder, setSortOrder] = useListPreference<"asc" | "desc">("enquiries", "sortOrder", "desc", ["asc", "desc"]);
   const [page, setPage] = useState(1);
   const [respondDialogOpen, setRespondDialogOpen] = useState(false);
   const [selectedEnquiry, setSelectedEnquiry] = useState<Enquiry | null>(null);

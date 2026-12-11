@@ -897,6 +897,11 @@ const GoogleCalendar: React.FC = () => {
                   "{{guest_phone_digits}} is the guest's phone number as digits with the country code (e.g. 491512345678) — for links such as https://wa.me/{{guest_phone_digits}}. It stays empty when a number was saved without its country code, so a link never points at the wrong person. Whether a guest can be reached this way also depends on their own app settings.",
                 )}
               </p>
+              <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                {__(
+                  "Add |url to any variable to get it URL-encoded for use inside a link, e.g. https://www.google.com/maps/search/?api=1&query={{contact_pickup_address|url}}. Event details may also use links with their own text (<a href=\"…\">Open in Google Maps</a>), bold, italics and lists. Needs Yatra Pro 3.3.2 or later.",
+                )}
+              </p>
             </div>
 
             <div className="flex justify-end">

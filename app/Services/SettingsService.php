@@ -73,6 +73,7 @@ class SettingsService
         // `allow_guest_checkout` is true and the customer is not
         // logged in.
         'require_guest_email_verification' => false,
+        'booker_is_traveler_option' => false,
         // cancellation_policy / cancellation_days / refund_policy
         // removed — see SettingsController::$default_settings for
         // the rationale. Leaving the keys out of this defaults map

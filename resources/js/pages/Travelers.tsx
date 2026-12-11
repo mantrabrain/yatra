@@ -34,6 +34,7 @@ import { useToast } from "../components/ui/toast";
 import { ConfirmationDialog } from "../components/ui/confirmation-dialog";
 import { getErrorContext } from "../lib/errors";
 import { getCountryName } from "../lib/countries";
+import { useListPreference } from "../hooks/useListPreference";
 
 interface FormField {
   id: string;
@@ -100,7 +101,7 @@ const Travelers: React.FC = () => {
     null,
   );
   const [searchTerm, setSearchTerm] = useState("");
-  const [tripFilter, setTripFilter] = useState("");
+  const [tripFilter, setTripFilter] = useListPreference<string>("travelers", "tripFilter", "");
   const [page, setPage] = useState(1);
   const perPage = 20;
   const [selectedIds, setSelectedIds] = useState<(string | number)[]>([]);

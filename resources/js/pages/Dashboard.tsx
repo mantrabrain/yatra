@@ -59,6 +59,7 @@ import BookingStatusChart from "../components/charts/BookingStatusChart";
 import { UpcomingDepartures } from "../components/dashboard/UpcomingDepartures";
 import { PendingPayments } from "../components/dashboard/PendingPayments";
 import { RecentBookings } from "../components/dashboard/RecentBookings";
+import { CustomerRequestsNotice } from "../components/bookings/CustomerRequestsNotice";
 import RoleDashboard from "./RoleDashboard";
 import { apiClient } from "../lib/api-client";
 import {
@@ -576,6 +577,9 @@ const Dashboard: React.FC = () => {
           </Button>
         </div>
       </div>
+
+      {/* Customer change/cancellation requests waiting for a reply. */}
+      <CustomerRequestsNotice />
 
       {/* ── AI BRIEF (renders nothing when module disabled) ─────────── */}
       <TodaysBriefCard />

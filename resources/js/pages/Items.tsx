@@ -32,6 +32,7 @@ import { Table as SharedTable } from "../components/shared/Table";
 import { Pagination } from "../components/shared/Pagination";
 import { BulkActionToolbar } from "../components/shared/BulkActionToolbar";
 import { getErrorContext } from "../lib/errors";
+import { useListPreference } from "../hooks/useListPreference";
 
 interface Item {
   id: number;
@@ -54,10 +55,10 @@ interface Item {
 
 const Items: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState("");
-  const [typeFilter, setTypeFilter] = useState("all");
-  const [statusFilter, setStatusFilter] = useState("all");
-  const [sortBy, setSortBy] = useState("id");
-  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
+  const [typeFilter, setTypeFilter] = useListPreference<string>("items", "typeFilter", "all");
+  const [statusFilter, setStatusFilter] = useListPreference<string>("items", "statusFilter", "all");
+  const [sortBy, setSortBy] = useListPreference<string>("items", "sortBy", "id");
+  const [sortOrder, setSortOrder] = useListPreference<"asc" | "desc">("items", "sortOrder", "desc", ["asc", "desc"]);
   const [page, setPage] = useState(1);
   const [selectedIds, setSelectedIds] = useState<(string | number)[]>([]);
   const [bulkAction, setBulkAction] = useState("");

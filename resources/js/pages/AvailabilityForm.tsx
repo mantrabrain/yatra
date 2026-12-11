@@ -3,7 +3,7 @@
  * Add or edit availability dates for a trip
  */
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "../hooks/useNavigate";
 import {
@@ -376,6 +376,10 @@ const AvailabilityForm: React.FC = () => {
     }));
   };
 
+  // The first validation message, for the toast shown when Save is refused.
+  const firstErrorRef = useRef<string>("");
+  const formRef = useRef<HTMLFormElement>(null);
+
   const validateForm = (): boolean => {
     const newErrors: Partial<Record<keyof AvailabilityFormData, string>> & {
       [key: string]: string;
@@ -526,6 +530,7 @@ const AvailabilityForm: React.FC = () => {
     }
 
     setErrors(newErrors);
+    firstErrorRef.current = Object.values(newErrors)[0] || "";
     return Object.keys(newErrors).length === 0;
   };
 
@@ -629,6 +634,20 @@ const AvailabilityForm: React.FC = () => {
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!validateForm()) {
+      // Save used to do nothing visible here: the message sat next to its
+      // field, often far above the button (a price, the dates), so changes
+      // further down — alert threshold, booking cutoff — looked saved but
+      // were not. Say so and bring the field into view.
+      showToast(
+        firstErrorRef.current ||
+          __("Please fix the highlighted fields before saving.", "yatra"),
+        "error",
+      );
+      window.setTimeout(() => {
+        formRef.current
+          ?.querySelector(".border-red-500, .text-red-600")
+          ?.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 50);
       return;
     }
     saveMutation.mutate(formData);
@@ -702,7 +721,7 @@ const AvailabilityForm: React.FC = () => {
         }
       />
 
-      <form onSubmit={handleSubmit} className="space-y-6">
+      <form ref={formRef} onSubmit={handleSubmit} className="space-y-6">
         <Card>
           <CardHeader>
             <CardTitle>{__("Date Information", "yatra")}</CardTitle>
@@ -1198,7 +1217,7 @@ const AvailabilityForm: React.FC = () => {
                     </label>
                     <div className="relative">
                       <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 text-sm">
-                        {getCurrencySymbol(tripData?.currency || "USD")}
+                        {getCurrencySymbol(tripData?.currency || (window as any)?.yatraAdmin?.currency || "USD")}
                       </span>
                       <Input
                         type="number"
@@ -1220,7 +1239,7 @@ const AvailabilityForm: React.FC = () => {
                     {!formData.original_price && tripData && (
                       <p className="mt-1 text-xs text-blue-600 dark:text-blue-400">
                         {__("Using trip default", "yatra")}:{" "}
-                        {getCurrencySymbol(tripData?.currency || "USD")}
+                        {getCurrencySymbol(tripData?.currency || (window as any)?.yatraAdmin?.currency || "USD")}
                         {tripData.original_price || "0.00"}
                       </p>
                     )}
@@ -1233,7 +1252,7 @@ const AvailabilityForm: React.FC = () => {
                     </label>
                     <div className="relative">
                       <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 text-sm">
-                        {getCurrencySymbol(tripData?.currency || "USD")}
+                        {getCurrencySymbol(tripData?.currency || (window as any)?.yatraAdmin?.currency || "USD")}
                       </span>
                       <Input
                         type="number"
@@ -1467,7 +1486,7 @@ const AvailabilityForm: React.FC = () => {
                                   <div className="relative">
                                     <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 text-sm">
                                       {getCurrencySymbol(
-                                        tripData?.currency || "USD",
+                                        tripData?.currency || (window as any)?.yatraAdmin?.currency || "USD",
                                       )}
                                     </span>
                                     <Input
@@ -1500,7 +1519,7 @@ const AvailabilityForm: React.FC = () => {
                                   <div className="relative">
                                     <span className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-500 text-sm">
                                       {getCurrencySymbol(
-                                        tripData?.currency || "USD",
+                                        tripData?.currency || (window as any)?.yatraAdmin?.currency || "USD",
                                       )}
                                     </span>
                                     <Input
@@ -1560,11 +1579,15 @@ const AvailabilityForm: React.FC = () => {
                       handleFieldChange("total_seats", e.target.value)
                     }
                     placeholder="20"
-                    className={errors.total_seats ? "border-red-500" : ""}
+                    className={
+                      errors.total_seats || errors.booked_seats
+                        ? "border-red-500"
+                        : ""
+                    }
                   />
-                  {errors.total_seats && (
+                  {(errors.total_seats || errors.booked_seats) && (
                     <p className="mt-1 text-xs text-red-600">
-                      {errors.total_seats}
+                      {errors.total_seats || errors.booked_seats}
                     </p>
                   )}
                   <HelpText

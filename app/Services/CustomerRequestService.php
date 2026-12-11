@@ -25,6 +25,24 @@ class CustomerRequestService
     public const TYPES = ['cancel', 'change'];
     private const MAX_MESSAGE = 2000;
 
+    /** Most requests one booking may have waiting at once (spam guard). */
+    public const MAX_OPEN = 10;
+
+    /**
+     * booking id => number of open requests. Lets the admin badge and the
+     * "waiting for a reply" list avoid reading every booking's meta.
+     */
+    public const INDEX_OPTION = 'yatra_open_customer_requests';
+
+    /**
+     * While this transient lives the index is trusted; when it expires the
+     * index is rebuilt from the bookings. Two saves at the same moment can each
+     * overwrite the other's index entry, and a booking removed without the
+     * delete hook leaves one behind, so this puts any such drift right within
+     * the hour.
+     */
+    private const INDEX_CHECKED_TRANSIENT = 'yatra_open_customer_requests_checked';
+
     /** Booking statuses a customer can still ask about. */
     private const OPEN_STATUSES = ['pending', 'confirmed', 'on_hold', 'processing'];
 
@@ -108,10 +126,22 @@ class CustomerRequestService
         if (!$eligibility['allowed']) {
             return ['success' => false, 'message' => $eligibility['reason']];
         }
-        foreach (self::requestsOf($booking) as $existing) {
-            if (($existing['status'] ?? '') === 'open' && ($existing['type'] ?? '') === $type) {
+        // Several requests may wait at once (a change, then another question
+        // about it). Only one cancellation can be waiting, and the same request
+        // sent twice (a double click) is not recorded again.
+        $open = array_values(array_filter(self::requestsOf($booking), static function ($r): bool {
+            return is_array($r) && ($r['status'] ?? '') === 'open';
+        }));
+        foreach ($open as $existing) {
+            if ($type === 'cancel' && ($existing['type'] ?? '') === 'cancel') {
+                return ['success' => false, 'message' => __('We already have your cancellation request and will get back to you soon.', 'yatra')];
+            }
+            if (($existing['type'] ?? '') === $type && trim((string) ($existing['message'] ?? '')) === $message) {
                 return ['success' => false, 'message' => __('We already have your request and will get back to you soon.', 'yatra')];
             }
+        }
+        if (count($open) >= self::MAX_OPEN) {
+            return ['success' => false, 'message' => __('You have several requests waiting. We will answer those first; please contact us directly if it is urgent.', 'yatra')];
         }
 
         $request = [
@@ -128,6 +158,7 @@ class CustomerRequestService
         if (!$repo->update($bookingId, ['meta' => wp_json_encode($meta)])) {
             return ['success' => false, 'message' => __('Your request could not be saved. Please try again or contact us.', 'yatra')];
         }
+        self::syncIndex($bookingId, $meta['customer_requests']);
 
         (new BookingActivityRepository())->add(
             $bookingId,
@@ -195,6 +226,7 @@ class CustomerRequestService
         if (!$repo->update($bookingId, ['meta' => wp_json_encode($meta)])) {
             return ['success' => false, 'message' => __('The request could not be updated.', 'yatra')];
         }
+        self::syncIndex($bookingId, $requests);
         (new BookingActivityRepository())->add(
             $bookingId,
             self::TYPE_ACTIVITY,
@@ -207,6 +239,163 @@ class CustomerRequestService
         );
 
         return ['success' => true, 'message' => __('Request marked as resolved.', 'yatra')];
+    }
+
+    /**
+     * Open requests per booking: booking id => count.
+     *
+     * Built once from the bookings (requests made before this index existed),
+     * then kept current by submit() and resolve().
+     *
+     * @return array<int, int>
+     */
+    public static function index(): array
+    {
+        $stored = get_option(self::INDEX_OPTION, null);
+        if (is_array($stored) && get_transient(self::INDEX_CHECKED_TRANSIENT)) {
+            return array_filter(array_map('intval', $stored));
+        }
+
+        global $wpdb;
+        $table = \Yatra\Database\Tables\BookingsTable::getTableName();
+        $rows = $wpdb->get_results($wpdb->prepare(
+            "SELECT id, meta FROM `{$table}` WHERE meta LIKE %s",
+            '%' . $wpdb->esc_like('"customer_requests"') . '%'
+        ));
+        $index = [];
+        foreach ((array) $rows as $row) {
+            $count = self::openCountOf(self::requestsOf($row));
+            if ($count > 0) {
+                $index[(int) $row->id] = $count;
+            }
+        }
+        update_option(self::INDEX_OPTION, $index, false);
+        set_transient(self::INDEX_CHECKED_TRANSIENT, 1, HOUR_IN_SECONDS);
+
+        return $index;
+    }
+
+    /**
+     * The index as stored right now, not as cached earlier in this request,
+     * so a change made meanwhile by another request is not written over.
+     *
+     * @return array<int, int>
+     */
+    private static function freshIndex(): array
+    {
+        wp_cache_delete(self::INDEX_OPTION, 'options');
+
+        return self::index();
+    }
+
+    /** Requests waiting for the operator, across all bookings. */
+    public static function openCount(): int
+    {
+        return (int) array_sum(self::index());
+    }
+
+    /**
+     * The waiting requests, newest first, for the admin dashboard and Bookings
+     * list. Bookings deleted since are dropped from the index.
+     *
+     * @return array<int, array<string, mixed>>
+     */
+    public static function openRequests(int $limit = 50): array
+    {
+        $index = self::index();
+        if ($index === []) {
+            return [];
+        }
+
+        $repo = new BookingRepository();
+        $out = [];
+        $changed = false;
+        $checked = [];
+        foreach (array_keys($index) as $bookingId) {
+            $booking = $repo->find((int) $bookingId);
+            $requests = $booking ? self::requestsOf($booking) : [];
+            $count = self::openCountOf($requests);
+            if ($count !== (int) $index[$bookingId]) {
+                $changed = true;
+                $checked[(int) $bookingId] = $count;
+            }
+            foreach ($requests as $request) {
+                if (!is_array($request) || ($request['status'] ?? '') !== 'open') {
+                    continue;
+                }
+                $out[] = [
+                    'booking_id' => (int) $bookingId,
+                    'reference' => (string) ($booking->reference ?? ''),
+                    'customer' => trim((string) ($booking->contact_first_name ?? '') . ' ' . (string) ($booking->contact_last_name ?? '')),
+                    'travel_date' => (string) ($booking->travel_date ?? ''),
+                    'request_id' => (string) ($request['id'] ?? ''),
+                    'type' => (string) ($request['type'] ?? ''),
+                    'type_label' => self::typeLabel((string) ($request['type'] ?? '')),
+                    'message' => (string) ($request['message'] ?? ''),
+                    'created_at' => (string) ($request['created_at'] ?? ''),
+                ];
+            }
+        }
+        if ($changed) {
+            // Apply only what was checked here, onto the index as it is now:
+            // a request saved while this list was being built stays counted.
+            $current = self::freshIndex();
+            foreach ($checked as $bookingId => $count) {
+                if ($count > 0) {
+                    $current[$bookingId] = $count;
+                } else {
+                    unset($current[$bookingId]);
+                }
+            }
+            update_option(self::INDEX_OPTION, $current, false);
+        }
+
+        // Newest first. Requests are stored in the order they were sent, so
+        // ones sent within the same second keep that order (later first).
+        $order = array_flip(array_keys($out));
+        uksort($out, static function (int $a, int $b) use ($out, $order): int {
+            return strcmp($out[$b]['created_at'], $out[$a]['created_at']) ?: $order[$b] <=> $order[$a];
+        });
+
+        return array_slice(array_values($out), 0, max(1, $limit));
+    }
+
+    /** @param array<int, mixed> $requests */
+    private static function openCountOf(array $requests): int
+    {
+        $count = 0;
+        foreach ($requests as $request) {
+            if (is_array($request) && ($request['status'] ?? '') === 'open') {
+                $count++;
+            }
+        }
+
+        return $count;
+    }
+
+    /** Drop a deleted booking from the open-request index. */
+    public static function forgetBooking($bookingId): void
+    {
+        $bookingId = (int) $bookingId;
+        wp_cache_delete(self::INDEX_OPTION, 'options');
+        $stored = get_option(self::INDEX_OPTION, null);
+        if (is_array($stored) && isset($stored[$bookingId])) {
+            unset($stored[$bookingId]);
+            update_option(self::INDEX_OPTION, $stored, false);
+        }
+    }
+
+    /** @param array<int, mixed> $requests the booking's requests after a change */
+    private static function syncIndex(int $bookingId, array $requests): void
+    {
+        $index = self::freshIndex();
+        $count = self::openCountOf($requests);
+        if ($count > 0) {
+            $index[$bookingId] = $count;
+        } else {
+            unset($index[$bookingId]);
+        }
+        update_option(self::INDEX_OPTION, $index, false);
     }
 
     public static function typeLabel(string $type): string

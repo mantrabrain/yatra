@@ -20,6 +20,9 @@ import {
   Link as LinkIcon,
   CreditCard,
   AlertCircle,
+  ArrowDown,
+  ArrowUp,
+  ArrowUpDown,
 } from "lucide-react";
 import { __, sprintf } from "../lib/i18n";
 import { apiService } from "../lib/api-client";
@@ -39,6 +42,7 @@ import {
 } from "../components/shared";
 import { isModuleActive } from "../lib/plugin-utils";
 import PremiumUpgradeCard from "./premium-pages/ScheduledPayments";
+import { useListPreference } from "../hooks/useListPreference";
 
 interface ScheduledPayment {
   id: number;
@@ -63,6 +67,9 @@ interface ScheduledPayment {
   paid_at: string;
   installment_number: number | null;
   created_at: string;
+  /** The payment that settled a Paid row (Yatra Pro 3.3.2+). */
+  payment_id?: number | null;
+  payment_reference?: string;
 }
 
 /** A balance still owed on a live booking, with nothing scheduled to collect it. */
@@ -85,15 +92,51 @@ interface OutstandingBalance {
 
 const PER_PAGE = 20;
 
+/** Columns the list can be sorted by (the server whitelists the same keys). */
+const SORT_KEYS = [
+  "scheduled_date",
+  "booking",
+  "customer",
+  "amount",
+  "collection_method",
+  "status",
+  "paid_at",
+] as const;
+
+const bookingUrl = (id: number) =>
+  `?page=yatra&subpage=bookings&action=view&id=${id}`;
+
 const ScheduledPayments: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useListPreference<string>(
+    "scheduled-payments",
+    "statusFilter",
+    "all",
+    ["all", "pending", "completed", "failed", "cancelled"],
+  );
+  const [sortBy, setSortBy] = useListPreference<string>(
+    "scheduled-payments",
+    "sortBy",
+    "scheduled_date",
+    SORT_KEYS as unknown as string[],
+  );
+  const [sortOrder, setSortOrder] = useListPreference<"asc" | "desc">(
+    "scheduled-payments",
+    "sortOrder",
+    "desc",
+    ["asc", "desc"],
+  );
   const [page, setPage] = useState(1);
   const [toCancel, setToCancel] = useState<ScheduledPayment | null>(null);
   const [cancelling, setCancelling] = useState(false);
   // "scheduled" = automated collections; "outstanding" = money still owed that
   // nothing is collecting. Operators reach for the second far more often.
-  const [view, setView] = useState<"scheduled" | "outstanding">("scheduled");
+  const [view, setView] = useListPreference<"scheduled" | "outstanding">(
+    "scheduled-payments",
+    "view",
+    "scheduled",
+    ["scheduled", "outstanding"],
+  );
   const [sendingLinkFor, setSendingLinkFor] = useState<number | null>(null);
 
   const { can } = usePermissions();
@@ -131,9 +174,32 @@ const ScheduledPayments: React.FC = () => {
       per_page: PER_PAGE,
       ...(searchTerm ? { search: searchTerm } : {}),
       ...(statusFilter !== "all" ? { status: statusFilter } : {}),
+      orderby: sortBy,
+      order: sortOrder,
     }),
-    [page, searchTerm, statusFilter],
+    [page, searchTerm, statusFilter, sortBy, sortOrder],
   );
+
+  const handleSort = (field: string) => {
+    if (sortBy === field) {
+      setSortOrder(sortOrder === "asc" ? "desc" : "asc");
+    } else {
+      setSortBy(field);
+      setSortOrder("desc");
+    }
+    setPage(1);
+  };
+
+  const getSortIcon = (field: string) => {
+    if (sortBy !== field) {
+      return <ArrowUpDown className="w-3.5 h-3.5 ml-1 text-gray-400" />;
+    }
+    return sortOrder === "asc" ? (
+      <ArrowUp className="w-3.5 h-3.5 ml-1 text-gray-600 dark:text-gray-300" />
+    ) : (
+      <ArrowDown className="w-3.5 h-3.5 ml-1 text-gray-600 dark:text-gray-300" />
+    );
+  };
 
   const { data, isLoading, error, refetch } = useQuery({
     queryKey: ["scheduled-payments", queryParams],
@@ -239,13 +305,25 @@ const ScheduledPayments: React.FC = () => {
       key: "booking",
       label: __("Booking", "yatra"),
       visible: true,
+      sortable: true,
       render: (item: ScheduledPayment) => (
         <div className="flex flex-col">
-          <span className="font-medium text-gray-900 dark:text-white">
-            {item.booking_reference ||
-              /* translators: %d: booking ID. */
-              __("Booking #", "yatra") + item.booking_id}
-          </span>
+          {item.booking_exists && can("yatra_view_bookings") ? (
+            <a
+              href={bookingUrl(item.booking_id)}
+              className="font-medium text-blue-600 dark:text-blue-400 hover:underline"
+            >
+              {item.booking_reference ||
+                /* translators: %d: booking ID. */
+                __("Booking #", "yatra") + item.booking_id}
+            </a>
+          ) : (
+            <span className="font-medium text-gray-900 dark:text-white">
+              {item.booking_reference ||
+                /* translators: %d: booking ID. */
+                __("Booking #", "yatra") + item.booking_id}
+            </span>
+          )}
           {item.customer_name ? (
             <span className="text-xs text-gray-500 dark:text-gray-400">
               {item.customer_name}
@@ -263,6 +341,7 @@ const ScheduledPayments: React.FC = () => {
       key: "amount",
       label: __("Amount", "yatra"),
       visible: true,
+      sortable: true,
       render: (item: ScheduledPayment) => (
         <span className="font-medium">
           {formatMoney(item.amount, item.currency)}
@@ -273,6 +352,7 @@ const ScheduledPayments: React.FC = () => {
       key: "scheduled_date",
       label: __("Scheduled for", "yatra"),
       visible: true,
+      sortable: true,
       render: (item: ScheduledPayment) => (
         <span className="text-sm">
           {item.scheduled_date ? formatDateTime(item.scheduled_date) : "—"}
@@ -283,6 +363,7 @@ const ScheduledPayments: React.FC = () => {
       key: "collection_method",
       label: __("Collection", "yatra"),
       visible: true,
+      sortable: true,
       render: (item: ScheduledPayment) =>
         item.collection_method === "auto" ? (
           <span className="inline-flex items-center gap-1.5 text-sm">
@@ -300,9 +381,22 @@ const ScheduledPayments: React.FC = () => {
       key: "status",
       label: __("Status", "yatra"),
       visible: true,
+      sortable: true,
       render: (item: ScheduledPayment) => (
         <div className="flex flex-col gap-1">
           {getStatusBadge(item.status)}
+          {item.status === "completed" && item.payment_id ? (
+            <span className="text-xs text-gray-500 dark:text-gray-400">
+              {__("Paid by", "yatra")}{" "}
+              <a
+                href={`?page=yatra&subpage=payments&action=view&id=${item.payment_id}`}
+                className="text-blue-600 dark:text-blue-400 hover:underline font-mono"
+              >
+                {item.payment_reference || `#${item.payment_id}`}
+              </a>
+              {item.paid_at ? ` · ${formatDate(item.paid_at)}` : ""}
+            </span>
+          ) : null}
           {item.status === "failed" && item.last_error ? (
             <span
               className="text-xs text-red-600 dark:text-red-400 truncate max-w-[220px]"
@@ -347,9 +441,18 @@ const ScheduledPayments: React.FC = () => {
       visible: true,
       render: (item: OutstandingBalance) => (
         <div className="flex flex-col">
-          <span className="font-medium text-gray-900 dark:text-white">
-            {item.booking_reference || `#${item.booking_id}`}
-          </span>
+          {can("yatra_view_bookings") ? (
+            <a
+              href={bookingUrl(item.booking_id)}
+              className="font-medium text-blue-600 dark:text-blue-400 hover:underline"
+            >
+              {item.booking_reference || `#${item.booking_id}`}
+            </a>
+          ) : (
+            <span className="font-medium text-gray-900 dark:text-white">
+              {item.booking_reference || `#${item.booking_id}`}
+            </span>
+          )}
           {item.customer_name ? (
             <span className="text-xs text-gray-500 dark:text-gray-400">
               {item.customer_name}
@@ -599,20 +702,51 @@ const ScheduledPayments: React.FC = () => {
                 },
               ]
         }
-        sortBy="scheduled_date"
-        onSortByChange={() => undefined}
-        sortOrder="desc"
-        onSortOrderChange={() => undefined}
-        sortOptions={[
-          { value: "scheduled_date", label: __("Scheduled date", "yatra") },
-        ]}
+        sortBy={sortBy}
+        onSortByChange={(field) => {
+          setSortBy(field);
+          setPage(1);
+        }}
+        sortOrder={sortOrder}
+        onSortOrderChange={(order) => {
+          setSortOrder(order);
+          setPage(1);
+        }}
+        sortOptions={
+          isOutstandingView
+            ? [
+                // Fixed order (soonest tour first); shown so the toolbar is honest.
+                { value: sortBy, label: __("Tour date", "yatra") },
+              ]
+            : [
+                {
+                  value: "scheduled_date",
+                  label: __("Scheduled date", "yatra"),
+                },
+                { value: "booking", label: __("Booking", "yatra") },
+                { value: "customer", label: __("Customer", "yatra") },
+                { value: "amount", label: __("Amount", "yatra") },
+                {
+                  value: "collection_method",
+                  label: __("Collection", "yatra"),
+                },
+                { value: "status", label: __("Status", "yatra") },
+                { value: "paid_at", label: __("Paid date", "yatra") },
+              ]
+        }
         onResetFilters={() => {
           setSearchTerm("");
           setStatusFilter("all");
+          setSortBy("scheduled_date");
+          setSortOrder("desc");
           setPage(1);
         }}
         hasFilters={
-          searchTerm !== "" || (!isOutstandingView && statusFilter !== "all")
+          searchTerm !== "" ||
+          (!isOutstandingView &&
+            (statusFilter !== "all" ||
+              sortBy !== "scheduled_date" ||
+              sortOrder !== "desc"))
         }
         placeholder={__("Search by booking reference or customer…", "yatra")}
       />
@@ -621,6 +755,10 @@ const ScheduledPayments: React.FC = () => {
         data={isOutstandingView ? outstanding : payments}
         columns={isOutstandingView ? outstandingColumns : columns}
         actions={isOutstandingView ? outstandingActions : actions}
+        // Column sorting applies to the scheduled list; the outstanding view
+        // keeps its fixed order (soonest tour first).
+        onSort={isOutstandingView ? undefined : handleSort}
+        getSortIcon={isOutstandingView ? undefined : getSortIcon}
         isLoading={listLoading}
         isError={!!listError}
         errorText={

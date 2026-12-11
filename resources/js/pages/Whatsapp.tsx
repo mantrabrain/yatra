@@ -74,6 +74,7 @@ import {
   type WhatsappEvent,
   type WhatsappWidgetSettings,
 } from "../api/whatsapp-api";
+import { useListPreference } from "../hooks/useListPreference";
 
 /**
  * Yatra → WhatsApp Notifications hub.
@@ -2431,7 +2432,7 @@ const WidgetSection: React.FC<{
 
 const LogsList: React.FC = () => {
   const [page, setPage] = useState(1);
-  const [statusFilter, setStatusFilter] = useState<string>("");
+  const [statusFilter, setStatusFilter] = useListPreference<string>("whatsapp-log", "statusFilter", "");
   const [phoneFilter, setPhoneFilter] = useState<string>("");
   // Debounced phone filter so we don't re-query on every keystroke.
   const [phoneFilterApplied, setPhoneFilterApplied] = useState<string>("");

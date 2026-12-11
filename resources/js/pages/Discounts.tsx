@@ -40,6 +40,7 @@ import { Badge } from "../components/ui/badge";
 import { ConfirmationDialog } from "../components/ui/confirmation-dialog";
 import { Modal } from "../components/ui/modal";
 import { formatYatraMoney } from "../lib/currency-display";
+import { useListPreference } from "../hooks/useListPreference";
 
 interface GroupDiscountRange {
   id: string;
@@ -90,10 +91,10 @@ interface Discount {
 
 const Discounts: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
-  const [typeFilter, setTypeFilter] = useState("all");
-  const [sortBy, setSortBy] = useState("created_at");
-  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
+  const [statusFilter, setStatusFilter] = useListPreference<string>("discounts", "statusFilter", "all");
+  const [typeFilter, setTypeFilter] = useListPreference<string>("discounts", "typeFilter", "all");
+  const [sortBy, setSortBy] = useListPreference<string>("discounts", "sortBy", "created_at");
+  const [sortOrder, setSortOrder] = useListPreference<"asc" | "desc">("discounts", "sortOrder", "desc", ["asc", "desc"]);
   const [page, setPage] = useState(1);
   const [deleteConfirm, setDeleteConfirm] = useState<{
     isOpen: boolean;

@@ -40,6 +40,7 @@ import { ConditionalRender } from "../components/ui/conditional-render";
 import { ConfirmationDialog } from "../components/ui/confirmation-dialog";
 import { IconSelector } from "../components/ui/icon-selector";
 import type { IconPickerValue } from "../components/ui/icon-picker";
+import { useListPreference } from "../hooks/useListPreference";
 
 interface Activity {
   id: string | number;
@@ -65,9 +66,9 @@ interface Activity {
 
 const Activities: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
-  const [sortBy, setSortBy] = useState("id");
-  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
+  const [statusFilter, setStatusFilter] = useListPreference<string>("activities", "statusFilter", "all");
+  const [sortBy, setSortBy] = useListPreference<string>("activities", "sortBy", "id");
+  const [sortOrder, setSortOrder] = useListPreference<"asc" | "desc">("activities", "sortOrder", "desc", ["asc", "desc"]);
   const [page, setPage] = useState(1);
   const [permanentDeleteConfirm, setPermanentDeleteConfirm] = useState<{
     isOpen: boolean;

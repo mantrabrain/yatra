@@ -359,6 +359,7 @@ return array(
     'Yatra\\Helpers\\ClassificationLandingPageMetadata' => $baseDir . '/app/Helpers/ClassificationLandingPageMetadata.php',
     'Yatra\\Helpers\\CurrencyHelper' => $baseDir . '/app/Helpers/CurrencyHelper.php',
     'Yatra\\Helpers\\FormatHelper' => $baseDir . '/app/Helpers/FormatHelper.php',
+    'Yatra\\Helpers\\PasswordHelper' => $baseDir . '/app/Helpers/PasswordHelper.php',
     'Yatra\\Helpers\\SlugHelper' => $baseDir . '/app/Helpers/SlugHelper.php',
     'Yatra\\Helpers\\TripListingFilterBuilder' => $baseDir . '/app/Helpers/TripListingFilterBuilder.php',
     'Yatra\\Hooks\\AvailabilityInventoryHooks' => $baseDir . '/app/Hooks/AvailabilityInventoryHooks.php',

@@ -50,7 +50,6 @@ if (!defined('ABSPATH')) {
                         $trip->getTitle()
                     )); ?>">
                     <meta itemprop="position" content="<?php echo $index + 1; ?>">
-                    <meta itemprop="encodingFormat" content="image/jpeg">
                 </div>
                 <?php
             endforeach;

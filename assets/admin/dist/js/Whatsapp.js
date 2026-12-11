@@ -1,7 +1,7 @@
-import { v as useQueryClient, r as reactExports, x as useQuery, w as useMutation, j as jsxRuntimeExports, bp as Send, l as FileText, M as MessageCircle, U as Users, Y as ExternalLink, bA as Settings2, a7 as React, aI as Info, bT as KeyRound, h as CircleUser, bJ as ShieldCheck, at as Clock, aC as Loader2, aY as Save, aG as CheckCircle2, b8 as XCircle, bD as EyeOff, aT as Eye, y as Webhook, aD as Check, aJ as Copy, E as ArrowLeft, Z as Zap, z as ChevronDown, bB as Code, ay as Plus, b9 as Pencil, bP as History, aQ as Trash2, R as RotateCcw } from "../../../dist/js/react-vendor-B8PqgpgO.js";
-import { a as apiClient, u as useToast, _ as __, I as Input, i as todayYmd, s as sprintf } from "../../../dist/js/index-_dIN_405.js";
-import { P as PageHeader, C as Card, d as CardContent, f as CardHeader, g as CardTitle, h as CardDescription, B as Button, t as Label, G as CardFooter, S as Select, aa as Table, ab as TableHeader, ac as TableRow, ad as TableHead, ae as TableBody, af as TableCell, e as Badge, a0 as Pagination, l as ConfirmationDialog, M as Modal, A as Alert } from "./app.js";
-import { M as ModulePageSkeleton, a as ModuleFormSkeleton } from "../../../dist/js/module-skeleton-BUfnfMLm.js";
+import { v as useQueryClient, r as reactExports, x as useQuery, w as useMutation, j as jsxRuntimeExports, bq as Send, l as FileText, M as MessageCircle, U as Users, Y as ExternalLink, bB as Settings2, a7 as React, aI as Info, bU as KeyRound, h as CircleUser, bK as ShieldCheck, at as Clock, aC as Loader2, aY as Save, aG as CheckCircle2, b9 as XCircle, bE as EyeOff, aT as Eye, y as Webhook, aD as Check, aJ as Copy, E as ArrowLeft, Z as Zap, z as ChevronDown, bC as Code, ay as Plus, ba as Pencil, bQ as History, aQ as Trash2, R as RotateCcw } from "../../../dist/js/react-vendor-Clx_6sm7.js";
+import { a as apiClient, u as useToast, _ as __, I as Input, j as todayYmd, s as sprintf } from "../../../dist/js/index-BGCE2boC.js";
+import { P as PageHeader, C as Card, d as CardContent, f as CardHeader, g as CardTitle, h as CardDescription, B as Button, t as Label, G as CardFooter, a0 as useListPreference, S as Select, ab as Table, ac as TableHeader, ad as TableRow, ae as TableHead, af as TableBody, ag as TableCell, e as Badge, a1 as Pagination, l as ConfirmationDialog, M as Modal, A as Alert } from "./app.js";
+import { M as ModulePageSkeleton, a as ModuleFormSkeleton } from "../../../dist/js/module-skeleton-DJOBMLrN.js";
 const whatsappApi = {
   getMeta: () => apiClient.get("/whatsapp/meta"),
   getSettings: () => apiClient.get("/whatsapp/settings"),
@@ -1877,7 +1877,7 @@ const WidgetSection = ({ settings, onSave, saving }) => {
 };
 const LogsList = () => {
   const [page, setPage] = reactExports.useState(1);
-  const [statusFilter, setStatusFilter] = reactExports.useState("");
+  const [statusFilter, setStatusFilter] = useListPreference("whatsapp-log", "statusFilter", "");
   const [phoneFilter, setPhoneFilter] = reactExports.useState("");
   const [phoneFilterApplied, setPhoneFilterApplied] = reactExports.useState("");
   const perPage = 20;

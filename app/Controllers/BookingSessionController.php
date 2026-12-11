@@ -2199,8 +2199,13 @@ class BookingSessionController extends BaseController
         $create_account = !empty($data['create_account']) && !empty($data['account_password']);
         
         if (!$user_id && $create_account && !empty($data['account_password'])) {
-            $account_password = sanitize_text_field($data['account_password']);
-            $account_password_confirm = sanitize_text_field($data['account_password_confirm'] ?? '');
+            // Passwords are taken as typed (WordPress hashes them; they are never
+            // output). sanitize_text_field() changed them: it dropped "%" followed
+            // by two hex digits ("Zomer%2025" became "Zomer25"), text after "<",
+            // and repeated or surrounding spaces, so the customer's own password
+            // then failed at login.
+            $account_password = is_scalar($data['account_password']) ? (string) $data['account_password'] : '';
+            $account_password_confirm = is_scalar($data['account_password_confirm'] ?? '') ? (string) ($data['account_password_confirm'] ?? '') : '';
             
             // Validate password
             if (strlen($account_password) < 8) {
@@ -2235,7 +2240,8 @@ class BookingSessionController extends BaseController
                 $counter++;
             }
             
-            $user_id = wp_create_user($username, $account_password, $contact_email);
+            // Stored the way wp-login.php checks it (see PasswordHelper).
+            $user_id = wp_create_user($username, \Yatra\Helpers\PasswordHelper::forWordPress($account_password), $contact_email);
             
             if (is_wp_error($user_id)) {
                 return new WP_REST_Response([
@@ -2247,6 +2253,7 @@ class BookingSessionController extends BaseController
             // Assign Yatra Customer role
             $user = new \WP_User($user_id);
             $user->set_role('yatra_customer');
+            \Yatra\Helpers\PasswordHelper::markWordPressForm((int) $user_id);
             
             // Update user meta with contact information
             wp_update_user([

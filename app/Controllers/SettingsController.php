@@ -231,6 +231,11 @@ class SettingsController extends BaseController
         // never registers — the verification is gated on the booking itself
         // (BookingSessionController checks this when admitting a guest).
         'require_guest_email_verification' => false,
+        // Checkout: "I am travelling too" on Traveler 1 copies the booker's
+        // name (and any other field both sections have) into it. Off by default
+        // so existing booking forms don't change (some sites added their own
+        // checkbox for this).
+        'booker_is_traveler_option' => false,
         'customer_account_page' => '',
         'allow_customer_reviews' => true,
         'customer_dashboard_enabled' => true,

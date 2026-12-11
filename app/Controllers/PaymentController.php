@@ -227,6 +227,7 @@ class PaymentController extends BaseController
             'page' => (int) ($request->get_param('page') ?: 1),
             'per_page' => (int) ($request->get_param('per_page') ?: 20),
             'booking_id' => (int) $request->get_param('booking_id'),
+            'trip_id' => (int) $request->get_param('trip_id'),
             'status' => $request->get_param('status') ?: '',
             'gateway' => $request->get_param('gateway') ?: '',
             'search' => $request->get_param('search') ?: '',

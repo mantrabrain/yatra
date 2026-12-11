@@ -7,7 +7,7 @@ $yatra_hero_dp_flags = function_exists('yatra_get_dynamic_pricing_display_flags'
     'show_savings_badge' => true,
 ];
 ?>
-<div class="yatra-trip-hero-new" itemscope itemtype="https://schema.org/TouristTrip">
+<div class="yatra-trip-hero-new">
     <div class="yatra-hero-header">
         <nav class="yatra-hero-breadcrumb" aria-label="<?php echo esc_attr__('Breadcrumb', 'yatra'); ?>" itemscope itemtype="https://schema.org/BreadcrumbList">
             <span itemprop="itemListElement" itemscope itemtype="https://schema.org/ListItem">
@@ -29,7 +29,7 @@ $yatra_hero_dp_flags = function_exists('yatra_get_dynamic_pricing_display_flags'
                 <meta itemprop="position" content="3" />
             </span>
         </nav>
-        <h1 class="yatra-trip-hero-title-new" itemprop="name"><?php echo esc_html($trip->getTitle()); ?></h1>
+        <h1 class="yatra-trip-hero-title-new"><?php echo esc_html($trip->getTitle()); ?></h1>
         <div class="yatra-hero-meta">
             <?php // Rating is expressed via JSON-LD (Product.aggregateRating) in SEOService — no microdata here, which Google rejected on a TouristTrip parent. ?>
             <div class="yatra-hero-rating">
@@ -79,13 +79,13 @@ $yatra_hero_dp_flags = function_exists('yatra_get_dynamic_pricing_display_flags'
                 <?php endif; ?>
             </div>
             <?php if (!empty($trip->getStartingLocation())): ?>
-                <div class="yatra-hero-location" itemprop="location" itemscope itemtype="https://schema.org/Place">
+                <div class="yatra-hero-location">
                     <?php echo yatra_svg_icon('map-pin', 'yatra-icon-sm'); ?>
-                    <span itemprop="name"><?php echo esc_html($trip->getStartingLocation()); ?></span>
+                    <span><?php echo esc_html($trip->getStartingLocation()); ?></span>
                 </div>
             <?php endif; ?>
             <?php if (!empty($trip->getDurationDays()) || $trip->getDurationHours() > 0): ?>
-                <div class="yatra-hero-duration" itemprop="duration">
+                <div class="yatra-hero-duration">
                     <?php echo yatra_svg_icon('clock', 'yatra-icon-sm'); ?>
                     <span>
                         <?php
@@ -157,12 +157,10 @@ $yatra_hero_dp_flags = function_exists('yatra_get_dynamic_pricing_display_flags'
     $total_images = count($all_gallery_images);
     ?>
     <div class="yatra-hero-images">
-        <div class="yatra-hero-main-image" itemprop="image" itemscope itemtype="https://schema.org/ImageObject">
+        <div class="yatra-hero-main-image">
             <?php if (isset($trip->discount_percentage) && $trip->discount_percentage > 0 && !empty($yatra_hero_dp_flags['show_savings_badge'])): ?>
-                <div class="yatra-hero-discount-tag" itemprop="offers" itemscope itemtype="https://schema.org/Offer">
+                <div class="yatra-hero-discount-tag">
                     <?php echo esc_html__('SAVE UP TO', 'yatra'); ?> <?php echo esc_html($trip->discount_percentage); ?>%
-                    <meta itemprop="discount" content="<?php echo esc_attr($trip->discount_percentage); ?>">
-                    <meta itemprop="discountCurrency" content="<?php echo esc_attr(\Yatra\Services\SettingsService::getCurrency()); ?>">
                 </div>
             <?php endif; ?>
             
@@ -220,15 +218,10 @@ $yatra_hero_dp_flags = function_exists('yatra_get_dynamic_pricing_display_flags'
                              $trip->getTitle()
                          )); ?>"
                          title="<?php echo esc_attr($trip->getTitle()); ?>"
-                         itemprop="url" content="<?php echo esc_url($main_image_url); ?>"
                          data-yatra-src="<?php echo esc_url($main_image_url); ?>"
                          data-no-lazy="1"
                          class="yatra-hero-main-img">
                 </a>
-                <meta itemprop="contentUrl" content="<?php echo esc_url($main_image_url); ?>">
-                <meta itemprop="encodingFormat" content="image/jpeg">
-                <meta itemprop="width" content="1200">
-                <meta itemprop="height" content="630">
             <?php else: ?>
                 <img src="<?php echo esc_url(plugins_url('assets/images/trip-placeholder.svg', YATRA_PLUGIN_FILE)); ?>"
                      alt="<?php echo esc_attr(sprintf(
@@ -237,10 +230,7 @@ $yatra_hero_dp_flags = function_exists('yatra_get_dynamic_pricing_display_flags'
                          $trip->getTitle()
                      )); ?>"
                      title="<?php echo esc_attr($trip->getTitle()); ?>"
-                     itemprop="url" content="<?php echo esc_url(plugins_url('assets/images/trip-placeholder.svg', YATRA_PLUGIN_FILE)); ?>"
                      class="yatra-hero-main-img">
-                <meta itemprop="contentUrl" content="<?php echo esc_url(plugins_url('assets/images/trip-placeholder.svg', YATRA_PLUGIN_FILE)); ?>">
-                <meta itemprop="encodingFormat" content="image/svg+xml">
             <?php endif; ?>
             
             <!-- Quick Media Switcher -->

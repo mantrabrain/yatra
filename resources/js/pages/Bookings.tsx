@@ -45,6 +45,13 @@ import { apiService, apiClient } from "../lib/api-client";
 import { formatDate as formatDateUtil } from "../lib/dateFormat";
 import { getErrorContext } from "../lib/errors";
 import { usePermissions } from "../hooks/usePermissions";
+import { useListPreference } from "../hooks/useListPreference";
+import {
+  TripFilterNotice,
+  tripIdFromUrl,
+  clearTripIdFromUrl,
+} from "../components/shared/TripFilterNotice";
+import { CustomerRequestsNotice } from "../components/bookings/CustomerRequestsNotice";
 
 interface Booking {
   id: number;
@@ -110,11 +117,30 @@ const PAYMENT_STATUS_ACTIONS: Array<{
 
 const Bookings: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
-  const [paymentFilter, setPaymentFilter] = useState("all");
-  const [sortBy, setSortBy] = useState("booking_date");
-  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
+  const [statusFilter, setStatusFilter] = useListPreference<string>(
+    "bookings",
+    "statusFilter",
+    "all",
+  );
+  const [paymentFilter, setPaymentFilter] = useListPreference<string>(
+    "bookings",
+    "paymentFilter",
+    "all",
+  );
+  const [sortBy, setSortBy] = useListPreference<string>(
+    "bookings",
+    "sortBy",
+    "booking_date",
+  );
+  const [sortOrder, setSortOrder] = useListPreference<"asc" | "desc">(
+    "bookings",
+    "sortOrder",
+    "desc",
+    ["asc", "desc"],
+  );
   const [page, setPage] = useState(1);
+  // Opened from a trip (Trips → View bookings): only that trip's bookings.
+  const [tripFilter, setTripFilter] = useState<number>(tripIdFromUrl);
   const [selectedIds, setSelectedIds] = useState<(string | number)[]>([]);
   const [bulkAction, setBulkAction] = useState("");
   const [showColumnsDropdown, setShowColumnsDropdown] = useState(false);
@@ -186,8 +212,20 @@ const Bookings: React.FC = () => {
       params.payment_status = paymentFilter;
     }
 
+    if (tripFilter > 0) {
+      params.trip_id = tripFilter;
+    }
+
     return params;
-  }, [searchTerm, statusFilter, paymentFilter, sortBy, sortOrder, page]);
+  }, [
+    searchTerm,
+    statusFilter,
+    paymentFilter,
+    sortBy,
+    sortOrder,
+    page,
+    tripFilter,
+  ]);
 
   // Fetch bookings from API
   const canViewBookings = can("yatra_view_bookings") !== false; // default true when capability data missing
@@ -223,6 +261,7 @@ const Bookings: React.FC = () => {
         search: queryParams.search,
         status: queryParams.status,
         payment_status: queryParams.payment_status,
+        ...(queryParams.trip_id ? { trip_id: queryParams.trip_id } : {}),
         // Forward sort params so column-header sorting reaches the backend.
         orderby: queryParams.orderby,
         order: queryParams.order,
@@ -416,6 +455,13 @@ const Bookings: React.FC = () => {
     setPaymentFilter("all");
     setSortBy("booking_date");
     setSortOrder("desc");
+    clearTripFilter();
+    setPage(1);
+  };
+
+  const clearTripFilter = () => {
+    setTripFilter(0);
+    clearTripIdFromUrl();
     setPage(1);
   };
 
@@ -443,6 +489,7 @@ const Bookings: React.FC = () => {
     searchTerm ||
     statusFilter !== "all" ||
     paymentFilter !== "all" ||
+    tripFilter > 0 ||
     sortBy !== "booking_date" ||
     sortOrder !== "desc";
 
@@ -964,8 +1011,7 @@ const Bookings: React.FC = () => {
       key: "resend_reminder",
       label: __("Resend trip reminder"),
       icon: <Mail className="w-4 h-4" />,
-      onClick: (booking: Booking) =>
-        resendBookingEmail(booking.id, "reminder"),
+      onClick: (booking: Booking) => resendBookingEmail(booking.id, "reminder"),
       // Only for a trip still to come: "your trip is coming up" makes no
       // sense to a cancelled guest or after the travel date.
       condition: (booking: Booking) => {
@@ -1009,7 +1055,9 @@ const Bookings: React.FC = () => {
               params={{
                 ...(searchTerm ? { search: searchTerm } : {}),
                 ...(statusFilter !== "all" ? { status: statusFilter } : {}),
-                ...(paymentFilter !== "all" ? { payment_status: paymentFilter } : {}),
+                ...(paymentFilter !== "all"
+                  ? { payment_status: paymentFilter }
+                  : {}),
                 orderby: sortBy,
                 order: sortOrder,
               }}
@@ -1062,6 +1110,18 @@ const Bookings: React.FC = () => {
           </Card>
         </div>
       )}
+
+      <CustomerRequestsNotice />
+
+      <TripFilterNotice
+        tripId={tripFilter}
+        tripTitle={
+          (bookings || []).find(
+            (b: Booking) => Number(b.trip_id) === tripFilter,
+          )?.trip_title
+        }
+        onClear={clearTripFilter}
+      />
 
       <Card>
         <CardContent className="p-4">

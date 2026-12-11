@@ -445,7 +445,50 @@ class PaymentGatewayRegistry
             ];
         }
 
-        return $checkoutGateways;
+        return self::applySavedOrder($checkoutGateways);
+    }
+
+    /**
+     * Sort checkout gateways by the order saved in Settings → Payments
+     * (`gateway_order`, drag-and-drop). Gateways missing from the saved order
+     * (added after it was saved) keep their registry order after the ordered
+     * ones. No saved order → unchanged.
+     *
+     * @param array<int, array<string, mixed>> $gateways
+     * @return array<int, array<string, mixed>>
+     */
+    private static function applySavedOrder(array $gateways): array
+    {
+        $order = class_exists(\Yatra\Services\SettingsService::class)
+            ? \Yatra\Services\SettingsService::get('gateway_order', [])
+            : [];
+        if (!is_array($order) || $order === [] || count($gateways) < 2) {
+            return $gateways;
+        }
+
+        $rank = [];
+        foreach (array_values($order) as $position => $id) {
+            if (is_string($id) && $id !== '' && !isset($rank[$id])) {
+                $rank[$id] = $position;
+            }
+        }
+        if ($rank === []) {
+            return $gateways;
+        }
+
+        $unranked = count($rank);
+        $keyed = [];
+        foreach (array_values($gateways) as $index => $gateway) {
+            $id = (string) ($gateway['id'] ?? '');
+            $keyed[] = [$rank[$id] ?? $unranked, $index, $gateway];
+        }
+        usort($keyed, static function (array $a, array $b): int {
+            return $a[0] <=> $b[0] ?: $a[1] <=> $b[1];
+        });
+
+        return array_map(static function (array $row): array {
+            return $row[2];
+        }, $keyed);
     }
 
     /**

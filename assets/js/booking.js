@@ -113,6 +113,96 @@ if (typeof window.yatraNumOr !== 'function') {
                 applyState($(this).is(':checked'));
             });
         })();
+        // --- "I am travelling too" (Settings → Booking) ---
+        // Ticked: Traveler 1 gets the booker's details for every field both
+        // sections ask for (same field id: first_name, last_name, email, …) and
+        // keeps following them. A field the customer then changes by hand is
+        // left alone. Unticked: the copied values are cleared again, so someone
+        // booking for another person types that person's details. Delegated,
+        // because the traveller forms are re-rendered over AJAX.
+        (function initBookerIsTraveler() {
+            const copied = {};
+            const isOn = function () {
+                return $('#yatra-booker-is-traveler').is(':checked');
+            };
+            const travelerField = function (key) {
+                return $('[name="travelers[1][' + key + ']"]').first();
+            };
+            const copyable = function ($el) {
+                const type = String($el.attr('type') || '').toLowerCase();
+                return $el.length && ['checkbox', 'radio', 'file', 'hidden', 'password'].indexOf(type) === -1;
+            };
+            const contactKeys = function () {
+                const keys = [];
+                $('[name^="contact_"]').each(function () {
+                    const key = String(this.name || '').slice('contact_'.length);
+                    if (key && !/[\[\]]/.test(key) && copyable($(this)) && keys.indexOf(key) === -1) {
+                        keys.push(key);
+                    }
+                });
+                return keys;
+            };
+            const setValue = function ($el, value) {
+                const el = $el.get(0);
+                if (el && el._flatpickr) {
+                    el._flatpickr.setDate(value || null, false);
+                } else {
+                    $el.val(value);
+                }
+                $el.trigger('input').trigger('change');
+            };
+            const copyKey = function (key, force) {
+                const $t = travelerField(key);
+                if (!copyable($t)) {
+                    return;
+                }
+                const value = String($('[name="contact_' + key + '"]').first().val() || '');
+                // A select only takes a value it offers.
+                if ($t.is('select') && value !== '' && !$t.find('option').filter(function () { return this.value === value; }).length) {
+                    return;
+                }
+                const current = String($t.val() || '');
+                if (!force && copied[key] !== undefined && current !== copied[key]) {
+                    return; // changed by the customer: theirs now
+                }
+                if (current !== value) {
+                    setValue($t, value);
+                }
+                copied[key] = value;
+            };
+            const applyAll = function () {
+                contactKeys().forEach(function (key) { copyKey(key, true); });
+            };
+            const clearCopied = function () {
+                Object.keys(copied).forEach(function (key) {
+                    const $t = travelerField(key);
+                    if ($t.length && String($t.val() || '') === copied[key]) {
+                        setValue($t, '');
+                    }
+                    delete copied[key];
+                });
+            };
+            $(document).on('change', '#yatra-booker-is-traveler', function () {
+                if ($(this).is(':checked')) {
+                    applyAll();
+                } else {
+                    clearCopied();
+                }
+            });
+            $(document).on('input change', '[name^="contact_"]', function () {
+                if (!isOn()) {
+                    return;
+                }
+                const key = String(this.name || '').slice('contact_'.length);
+                if (key && !/[\[\]]/.test(key)) {
+                    copyKey(key, false);
+                }
+            });
+            if (isOn()) {
+                applyAll(); // a browser-restored tick
+            }
+        })();
+
         const isRemainingPayment = Boolean(window.yatraBookingData?.isRemainingPayment) || ($form.data('is-remaining-payment') === 'yes');
         const remainingAmount = isRemainingPayment
             ? parseFloat(window.yatraBookingData?.remainingAmount ?? $form.data('payment-due')) || 0

@@ -91,6 +91,7 @@ class BookingConfirmationPageHandler extends BasePageHandler
         }
 
         $booking = $this->confirmRedirectGatewayReturn($booking, $bookingRepo, (string) $confirmation_id);
+        $booking = $this->confirmStripeReturn($booking, $bookingRepo, (string) $confirmation_id);
 
         return $this->selectTemplate('booking-confirmation', null, 'booking-confirmation');
     }
@@ -129,6 +130,62 @@ class BookingConfirmationPageHandler extends BasePageHandler
 
             $controller = new \Yatra\Controllers\PaymentGatewayController();
             if (!$controller->confirmVerifiedGatewayPayment($gatewayId, $sessionId, (int) $booking->id)) {
+                return $booking;
+            }
+
+            $reloaded = $bookingRepo->findByConfirmationSegment($confirmationId);
+            if ($reloaded) {
+                $booking = $reloaded;
+                $this->setGlobal('yatra_booking', self::inVisitorLanguage($booking));
+                $this->setQueryVars([
+                    'yatra_booking_confirmation' => $confirmationId,
+                    'yatra_booking' => $booking,
+                ]);
+            }
+        } catch (\Throwable $e) {
+            // Best effort: the page still renders; the webhook can reconcile.
+        }
+
+        return $booking;
+    }
+
+    /**
+     * A Stripe card payment lands here with `?payment_intent=pi_…` when Stripe
+     * redirected the customer back (3-D Secure, wallets) or when the checkout
+     * could not record the payment itself (the site answered with an error
+     * page, timed out, or the connection dropped) after Stripe had already
+     * taken the money. Without this the booking stayed unpaid unless Stripe's
+     * webhook was set up.
+     *
+     * Every check of the public confirm endpoint applies, plus the
+     * PaymentIntent must be the one this site created for THIS booking (its
+     * metadata). A recorded payment is never recorded twice, and there is at
+     * most one Stripe lookup per booking every 20 seconds.
+     */
+    private function confirmStripeReturn(object $booking, BookingRepository $bookingRepo, string $confirmationId): object
+    {
+        try {
+            $intentId = isset($_GET['payment_intent']) ? sanitize_text_field(wp_unslash((string) $_GET['payment_intent'])) : '';
+            if ($intentId === '' || !preg_match('/^pi_[A-Za-z0-9_]{6,}$/', $intentId)
+                || (string) ($booking->payment_status ?? '') === 'paid'
+                || !class_exists('\\Yatra\\PaymentGateways\\PaymentGatewayRegistry')
+                || !method_exists('\\Yatra\\Controllers\\PaymentGatewayController', 'confirmVerifiedGatewayPayment')) {
+                return $booking;
+            }
+
+            $gateway = \Yatra\PaymentGateways\PaymentGatewayRegistry::getInstance()->get('stripe');
+            if (!$gateway || !$gateway->isEnabled()) {
+                return $booking;
+            }
+
+            $throttle = 'yatra_stripe_return_' . (int) $booking->id;
+            if (get_transient($throttle)) {
+                return $booking;
+            }
+            set_transient($throttle, 1, 20);
+
+            $controller = new \Yatra\Controllers\PaymentGatewayController();
+            if (!$controller->confirmVerifiedGatewayPayment('stripe', $intentId, (int) $booking->id, true)) {
                 return $booking;
             }
 

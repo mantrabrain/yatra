@@ -48,6 +48,7 @@ import {
 } from "../components/ui/table";
 import { formatYatraMoney } from "../lib/currency-display";
 import { formatDate as formatDateUtil } from "../lib/dateFormat";
+import { useListPreference } from "../hooks/useListPreference";
 
 interface Customer {
   id: number;
@@ -77,10 +78,10 @@ interface CustomersResponse {
 
 const Customers: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
-  const [loyaltyFilter, setLoyaltyFilter] = useState("all");
-  const [sortBy, setSortBy] = useState("created_at");
-  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
+  const [statusFilter, setStatusFilter] = useListPreference<string>("customers", "statusFilter", "all");
+  const [loyaltyFilter, setLoyaltyFilter] = useListPreference<string>("customers", "loyaltyFilter", "all");
+  const [sortBy, setSortBy] = useListPreference<string>("customers", "sortBy", "created_at");
+  const [sortOrder, setSortOrder] = useListPreference<"asc" | "desc">("customers", "sortOrder", "desc", ["asc", "desc"]);
   const [page, setPage] = useState(1);
   const [selectedIds, setSelectedIds] = useState<(string | number)[]>([]);
   const [bulkAction, setBulkAction] = useState("");
@@ -203,7 +204,11 @@ const Customers: React.FC = () => {
     return formatDateUtil(dateString);
   };
 
-  const formatPrice = (price: number, currencyCode: string = "USD") =>
+  // Totals have no currency of their own: use the site's (was always "$").
+  const formatPrice = (
+    price: number,
+    currencyCode: string = (window as any)?.yatraAdmin?.currency || "USD",
+  ) =>
     formatYatraMoney(Number(price) || 0, currencyCode, {
       zeroAsUnknown: false,
     });

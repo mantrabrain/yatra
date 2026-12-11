@@ -281,7 +281,9 @@ const RecurringRuleForm: React.FC = () => {
   });
 
   // Get selected trip details
-  const selectedTrip = tripsData?.trips.find((t) => t.id === formData.trip_id);
+  const selectedTrip = tripsData?.trips.find(
+    (t) => Number(t.id) === Number(formData.trip_id),
+  );
   const { data: tripForLocations } = useQuery({
     queryKey: ["trip", formData.trip_id, "recurring-rule-locations"],
     queryFn: async () => {
@@ -381,7 +383,10 @@ const RecurringRuleForm: React.FC = () => {
         "regular";
 
       setFormData({
-        trip_id: existingRule.trip_id || 0,
+        // The API sends the id as a string ("1"); kept as-is, selectedTrip
+        // never matched, so editing a rule hid its pricing and Inventory
+        // Management (capacity, alert threshold) behind "Select a trip".
+        trip_id: Number(existingRule.trip_id) || 0,
         name: existingRule.name || "",
         rule_type: ruleType,
         days_of_week: daysOfWeek.length > 0 ? daysOfWeek : [0],

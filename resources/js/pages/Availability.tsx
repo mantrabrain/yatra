@@ -52,6 +52,7 @@ import { BulkActionToolbar, Table as SharedTable } from "../components/shared";
 import { ConfirmationDialog } from "../components/ui/confirmation-dialog";
 import { DatePicker } from "../components/ui/date-picker";
 import { TimePicker } from "../components/ui/time-picker";
+import { useListPreference } from "../hooks/useListPreference";
 
 interface Trip {
   id: number;
@@ -109,7 +110,7 @@ function mapApiRowToTrip(trip: Record<string, unknown>): Trip {
     id: Number(trip.id),
     title: String(trip.title ?? ""),
     slug: String(trip.slug ?? ""),
-    currency: String(trip.currency || "USD"),
+    currency: String(trip.currency || (window as any)?.yatraAdmin?.currency || "USD"),
     starting_location: trip.starting_location as string | undefined,
     ending_location: trip.ending_location as string | undefined,
     trip_type: (trip.trip_type as Trip["trip_type"]) || "multi_day",
@@ -214,7 +215,7 @@ const Availability: React.FC = () => {
   }, [selectedTripId]);
 
   // View mode: 'list' or 'calendar'
-  const [viewMode, setViewMode] = useState<"list" | "calendar">("list");
+  const [viewMode, setViewMode] = useListPreference<"list" | "calendar">("availability", "viewMode", "list", ["list", "calendar"]);
 
   // Tab mode: 'specific' or 'recurring'
   const [tabMode, _setTabMode] = useState<"specific" | "recurring">(() => {
@@ -233,7 +234,7 @@ const Availability: React.FC = () => {
 
   // Filters
   const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
+  const [statusFilter, setStatusFilter] = useListPreference<string>("availability", "statusFilter", "all");
   const [monthFilter, setMonthFilter] = useState<string>("all");
 
   // Real-time sync
@@ -937,7 +938,7 @@ const Availability: React.FC = () => {
           )
           .filter((n) => n > 0);
         if (travelerPrices.length > 0) {
-          const sym = getCurrencySymbol(selectedTrip?.currency || "USD");
+          const sym = getCurrencySymbol(selectedTrip?.currency || (window as any)?.yatraAdmin?.currency || "USD");
           const min = Math.min(...travelerPrices);
           const max = Math.max(...travelerPrices);
           return (
@@ -955,12 +956,12 @@ const Availability: React.FC = () => {
               parseFloat(date.original_price) ? (
               <>
                 <span className="text-sm line-through text-gray-400">
-                  {getCurrencySymbol(selectedTrip?.currency || "USD")}
+                  {getCurrencySymbol(selectedTrip?.currency || (window as any)?.yatraAdmin?.currency || "USD")}
                   {parseFloat(date.original_price).toLocaleString()}
                 </span>
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-semibold text-gray-900 dark:text-white">
-                    {getCurrencySymbol(selectedTrip?.currency || "USD")}
+                    {getCurrencySymbol(selectedTrip?.currency || (window as any)?.yatraAdmin?.currency || "USD")}
                     {parseFloat(date.discounted_price).toLocaleString()}
                   </span>
                   {date.discount_percentage &&
@@ -973,7 +974,7 @@ const Availability: React.FC = () => {
               </>
             ) : (
               <span className="text-sm font-semibold">
-                {getCurrencySymbol(selectedTrip?.currency || "USD")}
+                {getCurrencySymbol(selectedTrip?.currency || (window as any)?.yatraAdmin?.currency || "USD")}
                 {parseFloat(date.original_price).toLocaleString()}
               </span>
             )}
@@ -1834,7 +1835,7 @@ const Availability: React.FC = () => {
                         <AvailabilityCalendar
                           dates={calendarDates}
                           tripType={selectedTrip?.trip_type}
-                          currency={selectedTrip?.currency || "USD"}
+                          currency={selectedTrip?.currency || (window as any)?.yatraAdmin?.currency || "USD"}
                           onDateClick={(date) => {
                             // Rule-generated dates are read-only — they're edited
                             // on the Recurring Rules tab, not as individual rows.

@@ -26,6 +26,7 @@ import {
 } from "../components/shared";
 import { getDefaultBulkStatusOptions } from "../components/shared/bulkStatusOptions";
 import { getErrorContext } from "../lib/errors";
+import { useListPreference } from "../hooks/useListPreference";
 
 interface TravelerCategory {
   id: number;
@@ -49,9 +50,9 @@ interface TravelerCategory {
 
 const TravelerCategories: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
-  const [sortBy, setSortBy] = useState("id");
-  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
+  const [statusFilter, setStatusFilter] = useListPreference<string>("traveler-categories", "statusFilter", "all");
+  const [sortBy, setSortBy] = useListPreference<string>("traveler-categories", "sortBy", "id");
+  const [sortOrder, setSortOrder] = useListPreference<"asc" | "desc">("traveler-categories", "sortOrder", "desc", ["asc", "desc"]);
   const [page, setPage] = useState(1);
   const [deleteConfirm, setDeleteConfirm] = useState<{
     isOpen: boolean;

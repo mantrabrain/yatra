@@ -38,6 +38,12 @@ import { ConfirmationDialog } from "../components/ui/confirmation-dialog";
 import { PaymentNotesModal } from "../components/modals/PaymentNotesModal";
 import { formatYatraMoney } from "../lib/currency-display";
 import { formatDate as formatDateUtil } from "../lib/dateFormat";
+import { useListPreference } from "../hooks/useListPreference";
+import {
+  TripFilterNotice,
+  tripIdFromUrl,
+  clearTripIdFromUrl,
+} from "../components/shared/TripFilterNotice";
 
 interface Payment {
   id: number;
@@ -81,11 +87,30 @@ interface Payment {
 
 const Payments: React.FC = () => {
   const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
-  const [methodFilter, setMethodFilter] = useState("all");
-  const [sortBy, setSortBy] = useState("payment_date");
-  const [sortOrder, setSortOrder] = useState<"asc" | "desc">("desc");
+  const [statusFilter, setStatusFilter] = useListPreference<string>(
+    "payments",
+    "statusFilter",
+    "all",
+  );
+  const [methodFilter, setMethodFilter] = useListPreference<string>(
+    "payments",
+    "methodFilter",
+    "all",
+  );
+  const [sortBy, setSortBy] = useListPreference<string>(
+    "payments",
+    "sortBy",
+    "payment_date",
+  );
+  const [sortOrder, setSortOrder] = useListPreference<"asc" | "desc">(
+    "payments",
+    "sortOrder",
+    "desc",
+    ["asc", "desc"],
+  );
   const [page, setPage] = useState(1);
+  // Opened from a trip (Trips → View payments): only that trip's payments.
+  const [tripFilter, setTripFilter] = useState<number>(tripIdFromUrl);
   const [selectedIds, setSelectedIds] = useState<(string | number)[]>([]);
   const [bulkAction, setBulkAction] = useState("");
   const [showColumnsDropdown, setShowColumnsDropdown] = useState(false);
@@ -163,8 +188,20 @@ const Payments: React.FC = () => {
       params.payment_method = methodFilter;
     }
 
+    if (tripFilter > 0) {
+      params.trip_id = tripFilter;
+    }
+
     return params;
-  }, [searchTerm, statusFilter, methodFilter, sortBy, sortOrder, page]);
+  }, [
+    searchTerm,
+    statusFilter,
+    methodFilter,
+    sortBy,
+    sortOrder,
+    page,
+    tripFilter,
+  ]);
 
   // Fetch payments from API
   const { data, isLoading, error } = useQuery({
@@ -182,6 +219,9 @@ const Payments: React.FC = () => {
       }
       if (queryParams.payment_method) {
         paramsObj.gateway = queryParams.payment_method;
+      }
+      if (queryParams.trip_id) {
+        paramsObj.trip_id = queryParams.trip_id;
       }
       // Forward the sort params — they were in queryParams (so the query
       // refetched on a header click) but never reached the request, so the
@@ -340,6 +380,13 @@ const Payments: React.FC = () => {
     setMethodFilter("all");
     setSortBy("payment_date");
     setSortOrder("desc");
+    clearTripFilter();
+    setPage(1);
+  };
+
+  const clearTripFilter = () => {
+    setTripFilter(0);
+    clearTripIdFromUrl();
     setPage(1);
   };
 
@@ -367,6 +414,7 @@ const Payments: React.FC = () => {
     searchTerm ||
     statusFilter !== "all" ||
     methodFilter !== "all" ||
+    tripFilter > 0 ||
     sortBy !== "payment_date" ||
     sortOrder !== "desc";
 
@@ -598,9 +646,18 @@ const Payments: React.FC = () => {
       visible: visibleColumns.booking,
       render: (payment: Payment) => (
         <div>
-          <div className="text-sm font-medium text-gray-900 dark:text-white">
-            {payment.booking_number}
-          </div>
+          {payment.booking_id ? (
+            <a
+              href={`?page=yatra&subpage=bookings&action=view&id=${payment.booking_id}`}
+              className="text-sm font-medium text-blue-600 dark:text-blue-400 hover:underline"
+            >
+              {payment.booking_number}
+            </a>
+          ) : (
+            <div className="text-sm font-medium text-gray-900 dark:text-white">
+              {payment.booking_number}
+            </div>
+          )}
           <div className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
             {payment.trip_title}
           </div>
@@ -660,7 +717,9 @@ const Payments: React.FC = () => {
         // No schedule at all means Pro is not answering (inactive, older, or
         // the feature is off). Say nothing rather than imply "nothing is due".
         if (!schedule) {
-          return <span className="text-gray-400 dark:text-gray-500 text-sm">—</span>;
+          return (
+            <span className="text-gray-400 dark:text-gray-500 text-sm">—</span>
+          );
         }
 
         if (!schedule.next_due_date) {
@@ -684,7 +743,10 @@ const Payments: React.FC = () => {
             >
               {schedule.is_overdue
                 ? /* translators: %s: the date a payment was due. */
-                  sprintf(__("Overdue since %s", "yatra"), formatDate(schedule.next_due_date))
+                  sprintf(
+                    __("Overdue since %s", "yatra"),
+                    formatDate(schedule.next_due_date),
+                  )
                 : formatDate(schedule.next_due_date)}
             </div>
             {schedule.next_amount ? (
@@ -718,8 +780,7 @@ const Payments: React.FC = () => {
       key: "notes",
       label: __("Notes", "yatra"),
       icon: <StickyNote className="w-4 h-4" />,
-      onClick: (payment: Payment) =>
-        setNotesModal({ isOpen: true, payment }),
+      onClick: (payment: Payment) => setNotesModal({ isOpen: true, payment }),
     },
     {
       key: "download_invoice",
@@ -904,6 +965,14 @@ const Payments: React.FC = () => {
             {__("Add New Payment", "yatra")}
           </Button>
         }
+      />
+
+      <TripFilterNotice
+        tripId={tripFilter}
+        tripTitle={
+          (payments || []).length > 0 ? payments[0].trip_title : undefined
+        }
+        onClear={clearTripFilter}
       />
 
       <Card>

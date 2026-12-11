@@ -51,6 +51,7 @@ import {
   Trash2,
   RotateCcw,
 } from "lucide-react";
+import { useListPreference } from "../hooks/useListPreference";
 
 // Skeleton components
 const SkeletonStatCard = () => (
@@ -140,7 +141,7 @@ const AbandonedRecoveryPage: React.FC<AbandonedRecoveryProps> = ({ tab }) => {
   const [page, setPage] = useState(1);
   const [perPage] = useState(20);
   const [searchTerm, setSearchTerm] = useState("");
-  const [statusFilter, setStatusFilter] = useState<string>("all");
+  const [statusFilter, setStatusFilter] = useListPreference<string>("abandoned-recovery", "statusFilter", "all");
   const [selectedIds, setSelectedIds] = useState<(string | number)[]>([]);
   const [bulkAction, setBulkAction] = useState("");
   const [settings, setSettings] = useState({

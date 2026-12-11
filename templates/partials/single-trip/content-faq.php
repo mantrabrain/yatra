@@ -3,38 +3,63 @@ if (!defined('ABSPATH')) {
     exit;
 }
 ?>
-<section class="yatra-trip-section" id="faq" itemscope itemtype="https://schema.org/FAQPage">
-    <script type="application/ld+json">
-    {
-        "@context": "https://schema.org",
-        "@type": "FAQPage",
-        "mainEntity": [
-            <?php
-            $faq_items = [];
-            $faqs = $trip->getFaqs();
-            foreach ($faqs as $index => $faq) {
-                $question = is_object($faq) ? ($faq->title ?? '') : ($faq['question'] ?? '');
-                $answer = is_object($faq) ? ($faq->description ?? '') : ($faq['answer'] ?? '');
-                
-                if (!empty($question) && !empty($answer)) {
-                    $faq_items[] = [
-                        '@type' => 'Question',
-                        'name' => esc_html($question),
-                        'acceptedAnswer' => [
-                            '@type' => 'Answer',
-                            'text' => wp_kses_post($answer)
-                        ]
-                    ];
-                }
-            }
-            
-            if (!empty($faq_items)) {
-                echo json_encode($faq_items, JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
-            }
-            ?>
-        ]
+<section class="yatra-trip-section" id="faq">
+    <?php
+    // FAQPage structured data, only when the trip has answered questions
+    // (an FAQPage with an empty mainEntity is invalid). JSON-LD is the single
+    // source: the markup below carries no microdata, so the page doesn't
+    // describe the FAQ twice.
+    $faqs = $trip->getFaqs(); // also used by the question list below
+    $yatra_faq_schema_items = [];
+    foreach ((array) $faqs as $yatra_faq) {
+        $yatra_faq_q = is_object($yatra_faq) ? ($yatra_faq->title ?? '') : ($yatra_faq['question'] ?? '');
+        $yatra_faq_a = is_object($yatra_faq) ? ($yatra_faq->description ?? '') : ($yatra_faq['answer'] ?? '');
+        if ($yatra_faq_q === '' && is_array($yatra_faq)) {
+            $yatra_faq_q = $yatra_faq['question'] ?? '';
+            $yatra_faq_a = $yatra_faq['answer'] ?? '';
+        }
+        $yatra_faq_q = trim(wp_strip_all_tags((string) $yatra_faq_q));
+        $yatra_faq_a = trim(wp_kses_post((string) $yatra_faq_a));
+        if ($yatra_faq_q === '' || $yatra_faq_a === '') {
+            continue;
+        }
+        $yatra_faq_schema_items[] = [
+            '@type' => 'Question',
+            'name' => $yatra_faq_q,
+            'acceptedAnswer' => [
+                '@type' => 'Answer',
+                'text' => $yatra_faq_a,
+            ],
+        ];
     }
-    </script>
+    /**
+     * The trip's FAQPage structured data. Return an empty array to print none
+     * (e.g. when an SEO plugin or the theme already outputs the FAQ).
+     *
+     * @since 3.3.2
+     *
+     * @param array  $schema FAQPage schema.org data; empty when there are no answered questions.
+     * @param object $trip   The trip.
+     */
+    $yatra_faq_schema = apply_filters(
+        'yatra_trip_faq_schema',
+        empty($yatra_faq_schema_items) ? [] : [
+            '@context' => 'https://schema.org',
+            '@type' => 'FAQPage',
+            'mainEntity' => $yatra_faq_schema_items,
+        ],
+        $trip
+    );
+    if (!empty($yatra_faq_schema) && is_array($yatra_faq_schema)) {
+        $yatra_faq_json = wp_json_encode(
+            $yatra_faq_schema,
+            JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP
+        );
+        if (is_string($yatra_faq_json) && $yatra_faq_json !== '') {
+            echo '<script type="application/ld+json">' . $yatra_faq_json . '</script>' . "\n";
+        }
+    }
+    ?>
     <div class="faq-header">
         <h2 class="yatra-trip-section-title">
             <?php yatra_render_tab_icon($tab->icon ?? null, 'help-circle', 'yatra-trip-section-title-icon', $tab->label ?? __('FAQ', 'yatra')); ?>
@@ -53,8 +78,7 @@ if (!defined('ABSPATH')) {
         </div>
     </div>
     
-    <div class="faq-container" itemscope itemtype="https://schema.org/FAQ">
-        <meta itemprop="about" content="<?php echo esc_attr($trip->getTitle()); ?>">
+    <div class="faq-container">
         <?php foreach ($faqs as $index => $faq): ?>
             <?php
             $question = is_object($faq) ? ($faq->title ?? '') : '';
@@ -66,16 +90,15 @@ if (!defined('ABSPATH')) {
             }
             ?>
             <?php if (!empty($question) && !empty($answer)): ?>
-                <div class="faq-item" itemscope itemtype="https://schema.org/Question">
-                    <button type="button" class="faq-question" itemprop="text" aria-expanded="false">
+                <div class="faq-item">
+                    <button type="button" class="faq-question" aria-expanded="false">
                         <?php echo esc_html($question); ?>
                         <svg class="faq-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
                             <path d="M19 9l-7 7-7-7"/>
                         </svg>
                     </button>
-                    <div class="faq-answer" itemscope itemtype="https://schema.org/Answer" itemprop="acceptedAnswer">
-                        <div itemprop="text"><?php echo wp_kses_post($answer); ?></div>
-                        <meta itemprop="position" content="<?php echo $index + 1; ?>">
+                    <div class="faq-answer">
+                        <div><?php echo wp_kses_post($answer); ?></div>
                     </div>
                 </div>
             <?php endif; ?>
