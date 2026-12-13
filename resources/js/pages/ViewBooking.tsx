@@ -46,6 +46,7 @@ import {
   CustomerRequestsCard,
   RecordPaymentButton,
   PaymentLinkButton,
+  ArchiveBookingButton,
   RefundPaymentButton,
 } from "../components/bookings/BookingWorkspace";
 import { downloadAdminBookingInvoice } from "../lib/invoice-download";
@@ -199,6 +200,7 @@ const ViewBooking: React.FC = () => {
           // End tax fields
           payment_status: data.payment_status,
           booking_status: data.status,
+          archived_at: (data as any).archived_at || null,
           payment_method: data.payment_gateway_label || data.payment_gateway,
           payment_date: data.payment_date,
           notes: data.special_requests,
@@ -597,6 +599,12 @@ const ViewBooking: React.FC = () => {
               />
             </ConditionalRender>
             <ConditionalRender capability="yatra_edit_bookings">
+              <ArchiveBookingButton
+                bookingId={Number(booking.id)}
+                archivedAt={booking.archived_at}
+              />
+            </ConditionalRender>
+            <ConditionalRender capability="yatra_edit_bookings">
               <Button onClick={handleEdit} className="flex items-center gap-2">
                 {__("Edit Booking", "yatra")}
               </Button>
@@ -612,6 +620,19 @@ const ViewBooking: React.FC = () => {
           </div>
         }
       />
+
+      {booking.archived_at && (
+        <div
+          role="status"
+          data-testid="booking-archived-notice"
+          className="flex items-center gap-2 rounded-md border border-gray-200 bg-gray-50 px-3 py-2 text-sm text-gray-700 dark:border-gray-700 dark:bg-gray-800/50 dark:text-gray-300"
+        >
+          {__(
+            "This booking is archived: it is hidden from the bookings list (Bookings → Archived). Nothing else changed.",
+            "yatra",
+          )}
+        </div>
+      )}
 
       {invoiceError && (
         <div

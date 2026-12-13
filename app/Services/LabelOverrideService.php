@@ -120,9 +120,25 @@ class LabelOverrideService
      */
     public static function filterText($translation, $text): string
     {
-        $map = self::map();
+        return self::lookup((string) $text, (string) $translation);
+    }
 
-        return isset($map[$text]) ? $map[$text] : (string) $translation;
+    /**
+     * The replacement for a text: matched on Yatra's original English text
+     * first, then on the text as the site shows it (its translation, e.g. from
+     * Loco Translate), so an operator can enter what they actually see.
+     */
+    private static function lookup(string $original, string $translation): string
+    {
+        $map = self::map();
+        if (isset($map[$original])) {
+            return $map[$original];
+        }
+        if ($translation !== '' && isset($map[$translation])) {
+            return $map[$translation];
+        }
+
+        return $translation;
     }
 
     /**
@@ -143,10 +159,9 @@ class LabelOverrideService
      */
     public static function filterPlural($translation, $single, $plural, $number): string
     {
-        $map = self::map();
         $key = (int) $number === 1 ? $single : $plural;
 
-        return isset($map[$key]) ? $map[$key] : (string) $translation;
+        return self::lookup((string) $key, (string) $translation);
     }
 
     /**
@@ -163,11 +178,14 @@ class LabelOverrideService
         if (!is_string($domains)) {
             return;
         }
-        $js = '(function(){if(!window.wp||!wp.hooks){return;}var m=' . $json . ',d=' . $domains . ';'
+        // Same order as lookup(): the original English text, then the shown text.
+        $js = '(function(){if(!window.wp||!wp.hooks){return;}var m=' . $json . ',d=' . $domains . ','
+            . 'h=function(k){return typeof k==="string"&&Object.prototype.hasOwnProperty.call(m,k);},'
+            . 'f=function(t,s){return h(s)?m[s]:(h(t)?m[t]:t);};'
             . 'd.forEach(function(x){'
-            . 'wp.hooks.addFilter("i18n.gettext_"+x,"yatra/label-overrides",function(t,s){return Object.prototype.hasOwnProperty.call(m,s)?m[s]:t;});'
-            . 'wp.hooks.addFilter("i18n.gettext_with_context_"+x,"yatra/label-overrides",function(t,s){return Object.prototype.hasOwnProperty.call(m,s)?m[s]:t;});'
-            . 'wp.hooks.addFilter("i18n.ngettext_"+x,"yatra/label-overrides",function(t,s,p,n){var k=n===1?s:p;return Object.prototype.hasOwnProperty.call(m,k)?m[k]:t;});});})();';
+            . 'wp.hooks.addFilter("i18n.gettext_"+x,"yatra/label-overrides",function(t,s){return f(t,s);});'
+            . 'wp.hooks.addFilter("i18n.gettext_with_context_"+x,"yatra/label-overrides",function(t,s){return f(t,s);});'
+            . 'wp.hooks.addFilter("i18n.ngettext_"+x,"yatra/label-overrides",function(t,s,p,n){return f(t,n===1?s:p);});});})();';
         wp_add_inline_script('wp-i18n', $js, 'after');
     }
 

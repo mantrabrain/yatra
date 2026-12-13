@@ -121,6 +121,16 @@ class BookingsController extends BaseController
         ]);
 
         // Get booking statistics — view cap (aggregates only).
+        // Archive / restore (hide from the bookings list, keep everything).
+        register_rest_route($this->namespace, '/bookings/(?P<id>\\d+)/archive', [
+            'methods' => 'PUT',
+            'callback' => [$this, 'archiveBooking'],
+            'permission_callback' => [$this, 'checkCanEdit'],
+            'args' => [
+                'archived' => ['type' => 'boolean', 'required' => true],
+            ],
+        ]);
+
         register_rest_route($this->namespace, '/bookings/stats', [
             'methods' => 'GET',
             'callback' => [$this, 'getBookingStats'],
@@ -211,6 +221,12 @@ class BookingsController extends BaseController
                 'callback' => [$this, 'createPaymentLink'],
                 'permission_callback' => [$this, 'checkCanEdit'],
             ],
+        ]);
+        // Send an unpaid link again (fresh secret, fresh 14 days).
+        register_rest_route($this->namespace, '/bookings/(?P<id>\d+)/payment-links/(?P<link>[a-z0-9]{8})/remind', [
+            'methods' => 'POST',
+            'callback' => [$this, 'remindPaymentLink'],
+            'permission_callback' => [$this, 'checkCanEdit'],
         ]);
         register_rest_route($this->namespace, '/bookings/(?P<id>\d+)/payment-links/(?P<link>[a-z0-9]{8})', [
             'methods' => 'DELETE',
@@ -436,6 +452,10 @@ class BookingsController extends BaseController
             // Column sorting from the table headers — whitelisted in the repository.
             'orderby' => $request->get_param('orderby') ?: '',
             'order' => $request->get_param('order') ?: '',
+            // 'exclude' (the bookings list) or 'only' (its Archived view).
+            'archived' => in_array($request->get_param('archived'), ['exclude', 'only'], true)
+                ? (string) $request->get_param('archived')
+                : '',
         ];
 
         // Delegate to service
@@ -628,10 +648,23 @@ class BookingsController extends BaseController
      */
     public function getBookingStats(WP_REST_Request $request): WP_REST_Response
     {
-        $stats = $this->bookingService->getStats();
+        $stats = $this->bookingService->getStats(rest_sanitize_boolean($request->get_param('exclude_archived') ?? false));
 
          return new WP_REST_Response($stats ?? []);
 
+    }
+
+    /**
+     * PUT /bookings/{id}/archive - Archive or restore a booking
+     */
+    public function archiveBooking(WP_REST_Request $request): WP_REST_Response
+    {
+        $result = $this->bookingService->setArchived(
+            (int) $request->get_param('id'),
+            rest_sanitize_boolean($request->get_param('archived'))
+        );
+
+        return new WP_REST_Response($result, $result['success'] ? 200 : 400);
     }
 
     /**
@@ -1184,6 +1217,27 @@ class BookingsController extends BaseController
         }
 
         return new WP_REST_Response($result, 201);
+    }
+
+    public function remindPaymentLink(WP_REST_Request $request): WP_REST_Response
+    {
+        $bookingId = (int) $request->get_param('id');
+        $result = \Yatra\Services\PaymentLinkService::remind($bookingId, (string) $request->get_param('link'));
+        if (empty($result['success'])) {
+            return new WP_REST_Response($result, 400);
+        }
+        try {
+            $booking = (new \Yatra\Repositories\BookingRepository())->find($bookingId);
+            (new \Yatra\Services\BookingActivityService())->addNote($bookingId, sprintf(
+                /* translators: %s: amount. */
+                __('Payment link for %s sent again as a reminder.', 'yatra'),
+                yatra_format_price((float) ($result['link']['amount'] ?? 0), (string) ($booking->currency ?? ''), false)
+            ));
+        } catch (\Throwable $e) {
+            // History is informational.
+        }
+
+        return new WP_REST_Response($result, 200);
     }
 
     public function cancelPaymentLink(WP_REST_Request $request): WP_REST_Response

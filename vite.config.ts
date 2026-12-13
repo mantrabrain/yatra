@@ -64,10 +64,10 @@ export default defineConfig({
           if (chunkInfo.name.includes('react-vendor') || chunkInfo.name.includes('query-vendor')) {
             return 'dist/js/[name]-[hash].js';
           }
-          // Admin app entry only
-          if (chunkInfo.name.includes('app')) {
-            return 'admin/dist/js/[name].js';
-          }
+          // Every other chunk is content-hashed, so a browser or CDN can never
+          // serve a cached copy from the previous release under the same name.
+          // (A former `includes('app')` rule here also caught chunks such as
+          // "Whatsapp" and gave them a fixed name.)
           return 'dist/js/[name]-[hash].js';
         },
         assetFileNames: (assetInfo) => {
@@ -86,6 +86,11 @@ export default defineConfig({
           return 'dist/assets/[name]-[hash][extname]';
         },
         manualChunks(id) {
+          // Vite's preload helper must not live in the admin entry: chunks that
+          // use it would import app.js by its bare URL (see bootstrap.tsx).
+          if (id.includes('vite/preload-helper') || id.includes('vite/modulepreload-polyfill')) {
+            return 'vite-runtime';
+          }
           // Separate chunking for admin app vs frontend account page
           if (id.includes('account-page')) {
             // Frontend account page - minimal dependencies

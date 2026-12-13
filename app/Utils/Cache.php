@@ -280,8 +280,11 @@ class Cache
         }
         
         // Clear memory cache
+        // An empty prefix matches every key. Checked first: PHP 7.4's strpos()
+        // warns on an empty needle and returns false, so the same call cleared
+        // everything on PHP 8 and nothing (plus a warning) on PHP 7.4.
         foreach (self::$memoryCache as $key => $value) {
-            if (strpos($key, $prefix) === 0) {
+            if ($prefix === '' || strpos((string) $key, $prefix) === 0) {
                 unset(self::$memoryCache[$key]);
             }
         }

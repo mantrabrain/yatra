@@ -1075,9 +1075,48 @@ class BookingService
      * 
      * @return array
      */
-    public function getStats(): array
+    public function getStats(bool $excludeArchived = false): array
     {
-        return $this->bookingRepository->getStats();
+        return $this->bookingRepository->getStats($excludeArchived);
+    }
+
+    /**
+     * Archive a booking (hide it from the bookings list, keep everything) or
+     * restore it. Logged on the booking's activity.
+     *
+     * @return array{success: bool, message: string, archived_at?: string|null}
+     */
+    public function setArchived(int $id, bool $archived): array
+    {
+        if (!\Yatra\Repositories\BookingRepository::archiveReady()) {
+            return ['success' => false, 'message' => __('Archiving is not available yet. Reload the page and try again.', 'yatra')];
+        }
+        $before = $this->bookingRepository->find($id);
+        if (!$before) {
+            return ['success' => false, 'message' => __('Booking not found.', 'yatra')];
+        }
+        $wasArchived = !empty($before->archived_at);
+        if (!$this->bookingRepository->setArchived($id, $archived)) {
+            return ['success' => false, 'message' => __('The booking could not be updated.', 'yatra')];
+        }
+        $after = $this->bookingRepository->find($id);
+
+        if ($wasArchived !== $archived) {
+            if (class_exists(\Yatra\Repositories\BookingActivityRepository::class)) {
+                (new \Yatra\Repositories\BookingActivityRepository())->add(
+                    $id,
+                    'edited',
+                    $archived ? __('Archived', 'yatra') : __('Restored from the archive', 'yatra')
+                );
+            }
+            do_action($archived ? 'yatra_booking_archived' : 'yatra_booking_unarchived', $id);
+        }
+
+        return [
+            'success' => true,
+            'message' => $archived ? __('Booking archived.', 'yatra') : __('Booking restored.', 'yatra'),
+            'archived_at' => $after->archived_at ?? null,
+        ];
     }
 
     /**
@@ -1204,6 +1243,8 @@ class BookingService
             // booking_date is used in admin table; map to created_at
             'booking_date' => $booking->created_at,
             'created_at' => $booking->created_at,
+            // Archived bookings are hidden from the bookings list (3.3.3).
+            'archived_at' => $booking->archived_at ?? null,
             'updated_at' => $booking->updated_at,
         ];
 

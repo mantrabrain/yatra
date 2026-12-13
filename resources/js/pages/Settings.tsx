@@ -1064,6 +1064,8 @@ interface SettingsData {
 
   // Customer Settings
   customer_registration: boolean;
+  social_login_enabled?: boolean;
+  social_login_shortcode?: string;
   customer_fields: string[];
   require_email_verification: boolean;
   customer_account_page: string;
@@ -2083,6 +2085,8 @@ const Settings: React.FC = () => {
       email_tpl_abandoned_booking_recovery_final_subject: "",
       email_tpl_abandoned_booking_recovery_final_body: "",
       customer_registration: true,
+      social_login_enabled: false,
+      social_login_shortcode: "",
       customer_fields: ["name", "email", "phone", "address"],
       require_email_verification: false,
       customer_account_page: "/my-account",
@@ -6600,6 +6604,64 @@ const Settings: React.FC = () => {
                 </div>
               </div>
 
+              <div className="p-3 bg-gray-50 dark:bg-gray-800 rounded-md space-y-3">
+                <div className="flex items-center gap-2">
+                  <input
+                    type="checkbox"
+                    id="social_login_enabled"
+                    checked={formData.social_login_enabled === true}
+                    name="social_login_enabled"
+                    onChange={handleFieldChange}
+                    className="w-4 h-4 rounded border-gray-300 text-blue-600 focus:ring-blue-500"
+                  />
+                  <div className="flex-1">
+                    <Label
+                      htmlFor="social_login_enabled"
+                      className="font-medium cursor-pointer"
+                    >
+                      {__("Social login buttons", "yatra")}
+                    </Label>
+                    <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                      {__(
+                        "Shows \"Continue with Google / Facebook …\" on Yatra's login, registration and checkout sign-in forms, using your social login plugin. Nextend Social Login works without any setup; for another plugin, enter its shortcode below.",
+                        "yatra",
+                      )}
+                    </p>
+                    {formData.social_login_enabled === true &&
+                      !(window as any).yatraAdmin?.socialLoginNextend &&
+                      !String(formData.social_login_shortcode || "").trim() && (
+                        <p
+                          className="text-xs text-amber-700 dark:text-amber-400 mt-1"
+                          data-testid="social-login-no-provider"
+                        >
+                          {__(
+                            "No social login plugin found. Install and set up Nextend Social Login, or enter your plugin's shortcode.",
+                            "yatra",
+                          )}
+                        </p>
+                      )}
+                  </div>
+                </div>
+                {formData.social_login_enabled === true && (
+                  <FormField
+                    id="social_login_shortcode"
+                    label={__("Social login shortcode (optional)", "yatra")}
+                    description={__(
+                      "Only needed for a plugin other than Nextend Social Login, e.g. [TheChamp-Login]. Leave empty to use Nextend Social Login.",
+                      "yatra",
+                    )}
+                  >
+                    <Input
+                      id="social_login_shortcode"
+                      value={formData.social_login_shortcode || ""}
+                      name="social_login_shortcode"
+                      onChange={handleFieldChange}
+                      placeholder="[nextend_social_login]"
+                    />
+                  </FormField>
+                )}
+              </div>
+
               <FormField
                 id="customer_account_page"
                 label={__("Customer Account Page", "yatra")}
@@ -6736,7 +6798,7 @@ const Settings: React.FC = () => {
           <div className="space-y-6" data-testid="settings-labels">
             <div className="rounded-md border border-gray-200 bg-gray-50 p-3 text-xs text-gray-600 dark:border-gray-700 dark:bg-gray-800/50 dark:text-gray-400">
               {__(
-                "Rename texts your customers see — for example \"Book Now\" → \"Reserve\" or \"Travelers\" → \"Guests\". Enter Yatra's text exactly as it appears in English (it works on translated sites too). Applies to the website, emails and the booking pages; admin screens keep the original wording.",
+                "Rename texts your customers see — for example \"Book Now\" → \"Reserve\" or \"Travelers\" → \"Guests\". Enter the text exactly as it appears on your site, or Yatra's original English text (both work on translated sites, and a label wins over a translation such as Loco Translate's). Applies to the website, emails and the booking pages; admin screens keep the original wording.",
                 "yatra",
               )}
             </div>

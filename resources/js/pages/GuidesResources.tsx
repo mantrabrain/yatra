@@ -412,6 +412,9 @@ const GuidesResources: React.FC = () => {
         onClose={() => setFormOpen(false)}
         title={editing ? __("Edit", "yatra") : __("Add a guide or resource", "yatra")}
         size="lg"
+        // Below the WordPress media library (z-index 160000) so "Choose photo"
+        // opens on top of this form, as in the icon picker.
+        customZIndex={99999}
         footer={
           <div className="flex justify-end gap-2">
             <Button variant="outline" onClick={() => setFormOpen(false)}>{__("Cancel", "yatra")}</Button>

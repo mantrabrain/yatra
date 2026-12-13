@@ -14,6 +14,8 @@ import {
   Eye,
   Edit,
   Trash2,
+  Archive,
+  ArchiveRestore,
   AlertTriangle,
   CreditCard,
   CircleDollarSign,
@@ -55,6 +57,8 @@ import { CustomerRequestsNotice } from "../components/bookings/CustomerRequestsN
 
 interface Booking {
   id: number;
+  /** Set when the booking is archived (hidden from the list, kept). */
+  archived_at?: string | null;
   booking_number: string;
   customer_name: string;
   customer_email: string;
@@ -204,9 +208,12 @@ const Bookings: React.FC = () => {
       params.search = searchTerm;
     }
 
-    if (statusFilter !== "all") {
+    // "Archived" is a view, not a booking status: archived bookings of any
+    // status. Every other view hides them.
+    if (statusFilter !== "all" && statusFilter !== "archived") {
       params.status = statusFilter;
     }
+    params.archived = statusFilter === "archived" ? "only" : "exclude";
 
     if (paymentFilter !== "all") {
       params.payment_status = paymentFilter;
@@ -262,6 +269,7 @@ const Bookings: React.FC = () => {
         status: queryParams.status,
         payment_status: queryParams.payment_status,
         ...(queryParams.trip_id ? { trip_id: queryParams.trip_id } : {}),
+        archived: queryParams.archived,
         // Forward sort params so column-header sorting reaches the backend.
         orderby: queryParams.orderby,
         order: queryParams.order,
@@ -272,9 +280,10 @@ const Bookings: React.FC = () => {
 
   // Fetch booking stats (counts)
   const { data: statsRaw } = useQuery({
-    queryKey: ["bookings-stats"],
+    // Counts for this list leave archived bookings out (as the list does).
+    queryKey: ["bookings-stats", "list"],
     queryFn: async () => {
-      return await apiService.getBookingsStats();
+      return await apiService.getBookingsStats({ exclude_archived: 1 });
     },
     enabled: statsEnabled,
   });
@@ -284,6 +293,50 @@ const Bookings: React.FC = () => {
   const pendingCount = statsData?.pending ?? 0;
   const cancelledCount = statsData?.cancelled ?? 0;
   const completedCount = statsData?.completed ?? 0;
+  const archivedCount = statsData?.archived ?? 0;
+
+  const setArchivedForIds = async (
+    ids: (string | number)[],
+    archived: boolean,
+  ) => {
+    const results: any[] = await Promise.all(
+      ids.map((id) => apiService.setBookingArchived(id, archived)),
+    );
+    const failed = results.find((r) => r && r.success === false);
+    if (failed) {
+      throw new Error(failed.message);
+    }
+  };
+
+  const archiveBookings = async (
+    ids: (string | number)[],
+    archived: boolean,
+  ) => {
+    setIsBulkPending(true);
+    try {
+      await setArchivedForIds(ids, archived);
+      queryClient.invalidateQueries({ queryKey: ["bookings"] });
+      queryClient.invalidateQueries({ queryKey: ["bookings-stats"] });
+      setSelectedIds([]);
+      showToast(
+        archived
+          ? ids.length > 1
+            ? __("Bookings archived")
+            : __("Booking archived")
+          : ids.length > 1
+            ? __("Bookings restored")
+            : __("Booking restored"),
+        "success",
+      );
+    } catch (error: any) {
+      showToast(
+        error?.message || __("The booking could not be updated."),
+        "error",
+      );
+    } finally {
+      setIsBulkPending(false);
+    }
+  };
 
   // Delete mutation
   const deleteMutation = useMutation({
@@ -560,6 +613,12 @@ const Bookings: React.FC = () => {
       return;
     }
 
+    if (bulkAction === "archive" || bulkAction === "unarchive") {
+      await archiveBookings(selectedIds, bulkAction === "archive");
+      setBulkAction("");
+      return;
+    }
+
     try {
       setIsBulkPending(true);
 
@@ -591,26 +650,32 @@ const Bookings: React.FC = () => {
     { value: "pending", label: __("Mark as Pending") },
     { value: "cancelled", label: __("Mark as Cancelled") },
     { value: "completed", label: __("Mark as Completed") },
+    { value: "archive", label: __("Archive") },
     { value: "delete", label: __("Delete permanently") },
   ];
 
   const getBulkActionOptionsForStatus = (view: string) => {
     switch (view) {
+      case "archived":
+        return [
+          { value: "unarchive", label: __("Restore from archive") },
+          { value: "delete", label: __("Delete permanently") },
+        ];
       case "confirmed":
         return allBulkActionOptions.filter((opt) =>
-          ["pending", "cancelled", "completed", "delete"].includes(opt.value),
+          ["pending", "cancelled", "completed", "delete", "archive"].includes(opt.value),
         );
       case "pending":
         return allBulkActionOptions.filter((opt) =>
-          ["confirmed", "cancelled", "completed", "delete"].includes(opt.value),
+          ["confirmed", "cancelled", "completed", "delete", "archive"].includes(opt.value),
         );
       case "cancelled":
         return allBulkActionOptions.filter((opt) =>
-          ["pending", "confirmed", "delete"].includes(opt.value),
+          ["pending", "confirmed", "delete", "archive"].includes(opt.value),
         );
       case "completed":
         return allBulkActionOptions.filter((opt) =>
-          ["confirmed", "cancelled", "delete"].includes(opt.value),
+          ["confirmed", "cancelled", "delete", "archive"].includes(opt.value),
         );
       default:
         return allBulkActionOptions;
@@ -629,6 +694,9 @@ const Bookings: React.FC = () => {
     { value: "pending", label: __("Pending"), count: pendingCount },
     { value: "cancelled", label: __("Cancelled"), count: cancelledCount },
     { value: "completed", label: __("Completed"), count: completedCount },
+    ...(archivedCount > 0 || statusFilter === "archived"
+      ? [{ value: "archived", label: __("Archived"), count: archivedCount }]
+      : []),
   ];
 
   const sortOptions = [
@@ -1032,6 +1100,22 @@ const Bookings: React.FC = () => {
       },
     },
     {
+      key: "archive",
+      label: __("Archive"),
+      icon: <Archive className="w-4 h-4" />,
+      onClick: (booking: Booking) => archiveBookings([booking.id], true),
+      condition: (booking: Booking) =>
+        can("yatra_edit_bookings") && !booking.archived_at,
+    },
+    {
+      key: "unarchive",
+      label: __("Restore from archive"),
+      icon: <ArchiveRestore className="w-4 h-4" />,
+      onClick: (booking: Booking) => archiveBookings([booking.id], false),
+      condition: (booking: Booking) =>
+        can("yatra_edit_bookings") && !!booking.archived_at,
+    },
+    {
       key: "delete",
       label: __("Delete"),
       icon: <Trash2 className="w-4 h-4" />,
@@ -1054,7 +1138,9 @@ const Bookings: React.FC = () => {
               testId="export-bookings"
               params={{
                 ...(searchTerm ? { search: searchTerm } : {}),
-                ...(statusFilter !== "all" ? { status: statusFilter } : {}),
+                ...(statusFilter !== "all" && statusFilter !== "archived"
+                  ? { status: statusFilter }
+                  : {}),
                 ...(paymentFilter !== "all"
                   ? { payment_status: paymentFilter }
                   : {}),
@@ -1209,6 +1295,16 @@ const Bookings: React.FC = () => {
                 label: __("Completed"),
                 count: completedCount,
               },
+              // Shown once something is archived (or while viewing it).
+              ...(archivedCount > 0 || statusFilter === "archived"
+                ? [
+                    {
+                      key: "archived",
+                      label: __("Archived"),
+                      count: archivedCount,
+                    },
+                  ]
+                : []),
             ]}
             showColumnsDropdown={showColumnsDropdown}
             setShowColumnsDropdown={setShowColumnsDropdown}

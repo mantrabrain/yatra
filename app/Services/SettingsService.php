@@ -74,6 +74,9 @@ class SettingsService
         // logged in.
         'require_guest_email_verification' => false,
         'booker_is_traveler_option' => false,
+        // Social login buttons on Yatra's forms (SocialLoginService), off by default.
+        'social_login_enabled' => false,
+        'social_login_shortcode' => '',
         // cancellation_policy / cancellation_days / refund_policy
         // removed — see SettingsController::$default_settings for
         // the rationale. Leaving the keys out of this defaults map

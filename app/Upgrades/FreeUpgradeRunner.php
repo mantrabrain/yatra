@@ -177,6 +177,10 @@ final class FreeUpgradeRunner
         // Additive + idempotent; existing trips get NULL and behave unchanged.
         InstallerService::maybeAddTripDurationHoursColumn();
 
+        // Add the nullable `archived_at` column to bookings (archive a booking
+        // to hide it from the list without deleting it). Additive + idempotent.
+        InstallerService::maybeAddBookingArchivedColumn();
+
         // Rebuild the booking statistics stored on customer rows. They were
         // incremented by hand, and checkout incremented them twice per booking,
         // so stored counts were double the real number (and never came back

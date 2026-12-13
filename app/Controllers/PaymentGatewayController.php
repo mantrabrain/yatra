@@ -877,14 +877,29 @@ class PaymentGatewayController extends BaseController
             return false;
         }
 
+        // Hand on the saved card exactly as the confirm endpoint does when the
+        // customer did not tick "save card": only when Scheduled Payments asks
+        // for it. Without this, a payment recorded here (the customer's return
+        // from Stripe usually beats the webhook) reached Scheduled Payments
+        // with no card, so the balance was scheduled as a payment link instead
+        // of an automatic charge, and the later webhook was a no-op.
+        $customerId = $result['customer_id'] ?? null;
+        $paymentMethodId = $result['payment_method_id'] ?? $result['token_id'] ?? $result['vault_id'] ?? null;
+        $passForSchedule = (bool) apply_filters(
+            'yatra_pass_gateway_ids_for_scheduled_payments',
+            false,
+            $result,
+            $bookingId
+        );
+
         $this->handle_successful_payment(
             $bookingId,
             $gatewayId,
             self::canonicalTransactionId($result, $transactionId),
             isset($result['amount']) ? (float) $result['amount'] : null,
             isset($result['currency']) ? (string) $result['currency'] : null,
-            null,
-            null,
+            $passForSchedule ? $customerId : null,
+            $passForSchedule ? $paymentMethodId : null,
             self::transactionIds($result, $transactionId)
         );
 

@@ -116,6 +116,13 @@ $registration_enabled = class_exists('\\Yatra\\Services\\SettingsService')
             </button>
         </form>
 
+        <?php
+        // Social login buttons (Settings → Customer): back to this checkout after sign-in.
+        if (class_exists('\\Yatra\\Services\\SocialLoginService')) {
+            echo \Yatra\Services\SocialLoginService::render('checkout'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built and escaped in SocialLoginService::render().
+        }
+        ?>
+
         <?php if ($registration_enabled) : ?>
         <div class="yatra-auth-footer">
             <p><?php esc_html_e("Don't have an account?", 'yatra'); ?>
@@ -261,6 +268,12 @@ $registration_enabled = class_exists('\\Yatra\\Services\\SettingsService')
                 </span>
             </button>
         </form>
+
+        <?php
+        if (class_exists('\\Yatra\\Services\\SocialLoginService')) {
+            echo \Yatra\Services\SocialLoginService::render('checkout'); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built and escaped in SocialLoginService::render().
+        }
+        ?>
 
         <div class="yatra-auth-footer">
             <p><?php esc_html_e('Already have an account?', 'yatra'); ?>

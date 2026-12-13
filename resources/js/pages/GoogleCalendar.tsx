@@ -136,8 +136,25 @@ const GoogleCalendar: React.FC = () => {
     }
   };
 
+  // A failed Google connection returns here as ?gcal_error=<reason> (Yatra Pro
+  // 3.3.3+; WordPress strips a plain `error` argument from admin addresses).
+  // It was never shown, so a refused connection looked like nothing happened.
+  const [connectError, setConnectError] = useState<string>(() => {
+    try {
+      return new URLSearchParams(window.location.search).get("gcal_error") || "";
+    } catch {
+      return "";
+    }
+  });
+
   useEffect(() => {
     fetchSettings();
+    if (connectError) {
+      // Drop it from the address so a reload doesn't show it again.
+      const params = new URLSearchParams(window.location.search);
+      params.delete("gcal_error");
+      window.history.replaceState(null, "", `${window.location.pathname}?${params.toString()}`);
+    }
   }, []);
 
   const fetchSettings = async () => {
@@ -374,6 +391,28 @@ const GoogleCalendar: React.FC = () => {
         <ArrowLeft className="w-4 h-4" />
         {__("Back to Settings → Integration")}
       </a>
+
+      {connectError && (
+        <div
+          role="alert"
+          data-testid="gcal-connect-error"
+          className="flex items-start gap-2 rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-800 dark:border-red-800 dark:bg-red-900/20 dark:text-red-300"
+        >
+          <XCircle className="w-4 h-4 mt-0.5 flex-shrink-0" />
+          <div className="flex-1">
+            <strong>{__("Google Calendar could not be connected.")}</strong>{" "}
+            {connectError}
+          </div>
+          <button
+            type="button"
+            onClick={() => setConnectError("")}
+            className="text-red-700 hover:text-red-900 dark:text-red-300"
+            aria-label={__("Dismiss")}
+          >
+            ×
+          </button>
+        </div>
+      )}
 
       {/* Header */}
       <div className="flex items-center justify-between">

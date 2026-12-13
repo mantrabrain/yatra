@@ -546,6 +546,7 @@ return array(
     'Yatra\\Services\\SettingsService' => $baseDir . '/app/Services/SettingsService.php',
     'Yatra\\Services\\SetupService' => $baseDir . '/app/Services/SetupService.php',
     'Yatra\\Services\\SetupWizardService' => $baseDir . '/app/Services/SetupWizardService.php',
+    'Yatra\\Services\\SocialLoginService' => $baseDir . '/app/Services/SocialLoginService.php',
     'Yatra\\Services\\StatsUsage' => $baseDir . '/app/Services/StatsUsage.php',
     'Yatra\\Services\\TaxService' => $baseDir . '/app/Services/TaxService.php',
     'Yatra\\Services\\TaxValidationService' => $baseDir . '/app/Services/TaxValidationService.php',

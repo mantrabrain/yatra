@@ -55,6 +55,70 @@ class AuthController
     }
 
     /**
+     * Settle an account that is still waiting for its own email verification
+     * once a booking verification link has proven the same email.
+     *
+     * Before, the booking page said "verified" while every login said "Please
+     * verify your email". The account is only verified directly when it made
+     * this booking (booking user_id). Otherwise anyone could register an
+     * account with a stranger's email and wait for that person to verify a
+     * booking, then log in and see their bookings. In that case the account's
+     * own verification link is (re)sent instead, so the person at the address
+     * decides about the account.
+     *
+     * @param int $bookingUserId The booking's user_id (0 for a guest booking).
+     * @return string 'verified' | 'link_sent' | 'none'
+     */
+    public static function settleAccountForProvenEmail(string $email, int $bookingUserId = 0): string
+    {
+        $email = sanitize_email($email);
+        if ($email === '' || !is_email($email)) {
+            return 'none';
+        }
+
+        $user = get_user_by('email', $email);
+        if (!$user instanceof \WP_User) {
+            return 'none';
+        }
+
+        $hasToken = (string) get_user_meta($user->ID, 'yatra_verification_token', true) !== '';
+        $markedUnverified = metadata_exists('user', $user->ID, 'yatra_email_verified')
+            && (string) get_user_meta($user->ID, 'yatra_email_verified', true) !== '1';
+        if (!$hasToken && !$markedUnverified) {
+            return 'none';
+        }
+
+        if ($bookingUserId > 0 && (int) $user->ID === $bookingUserId) {
+            update_user_meta($user->ID, 'yatra_email_verified', '1');
+            delete_user_meta($user->ID, 'yatra_verification_token');
+            delete_user_meta($user->ID, 'yatra_verification_token_expiry');
+
+            return 'verified';
+        }
+
+        // Same 2-minute limit as the "resend verification" request.
+        $lastSent = (int) get_user_meta($user->ID, 'yatra_verification_last_sent', true);
+        if ($lastSent === 0 || (time() - $lastSent) >= 120) {
+            $verificationToken = wp_generate_password(32, false);
+            $secureToken = str_replace(['+', '/', '='], ['-', '_', ''], base64_encode($user->ID . '|' . $verificationToken . '|' . time()));
+            update_user_meta($user->ID, 'yatra_verification_token', $verificationToken);
+            update_user_meta($user->ID, 'yatra_verification_token_expiry', time() + DAY_IN_SECONDS);
+            update_user_meta($user->ID, 'yatra_verification_last_sent', time());
+            $firstName = get_user_meta($user->ID, 'first_name', true) ?: $user->display_name;
+            try {
+                // Not the "you requested a new link" wording: they did not; this copy also says
+                // "If you did not create this account, you can ignore this email".
+                self::sendVerificationEmail((int) $user->ID, $email, (string) $firstName, $secureToken);
+            } catch (\Throwable $e) {
+                // A mail failure must never break the booking's "verified" page.
+                return 'none';
+            }
+        }
+
+        return 'link_sent';
+    }
+
+    /**
      * Block unverified users from WordPress login
      * 
      * @param \WP_User|\WP_Error|null $user

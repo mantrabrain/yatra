@@ -59,6 +59,9 @@ class DifficultyLevelService extends BaseService
      */
     protected function processBeforeCreate(array $data): array
     {
+        // Remove preserve_slug flag if sent from frontend (not a database column)
+        unset($data['preserve_slug']);
+
         // Set the type to 'difficulty' for the ClassificationsTable
         $data['type'] = 'difficulty';
 
@@ -157,6 +160,10 @@ class DifficultyLevelService extends BaseService
      */
     protected function processBeforeUpdate(int $id, array $data): array
     {
+        // Remove preserve_slug flag sent by the edit form (not a database column):
+        // it made every edit fail with "Unknown column 'preserve_slug'".
+        unset($data['preserve_slug']);
+
         // Ensure the type remains 'difficulty' for the ClassificationsTable
         $data['type'] = 'difficulty';
 

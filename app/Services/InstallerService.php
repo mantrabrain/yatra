@@ -514,6 +514,64 @@ class InstallerService
     }
 
     /**
+     * Add the nullable `archived_at` column to bookings (Bookings → Archive).
+     *
+     * Additive and idempotent, like maybeAddTripDurationHoursColumn(): existing
+     * bookings get NULL (not archived) and nothing reads the column until an
+     * admin archives a booking. Fresh installs get it from BookingsTable.
+     * The one-shot flag is set only once the column really exists, so a host
+     * that refuses the ALTER retries on the next admin load.
+     *
+     * @since 3.3.3
+     */
+    public static function maybeAddBookingArchivedColumn(): void
+    {
+        if (get_option('yatra_booking_archived_at_v1')) {
+            return;
+        }
+
+        if (!class_exists('Yatra\\Database\\Tables\\BookingsTable')) {
+            return;
+        }
+
+        $table = \Yatra\Database\Tables\BookingsTable::getTableName();
+        if (!self::databaseTableExists($table)) {
+            return;
+        }
+
+        if (!self::bookingArchivedColumnExists($table)) {
+            global $wpdb;
+            // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- table name escaped, static column definition.
+            $wpdb->query(
+                'ALTER TABLE `' . esc_sql($table) . '` '
+                . "ADD COLUMN `archived_at` datetime DEFAULT NULL "
+                . "COMMENT 'Set when an admin archives the booking (kept, hidden from the bookings list)' "
+                . 'AFTER `completed_at`, '
+                . 'ADD KEY `idx_archived_at` (`archived_at`)'
+            );
+        }
+
+        if (self::bookingArchivedColumnExists($table)) {
+            update_option('yatra_booking_archived_at_v1', '1', false);
+        }
+    }
+
+    private static function bookingArchivedColumnExists(string $table): bool
+    {
+        global $wpdb;
+
+        return (bool) $wpdb->get_var(
+            $wpdb->prepare(
+                "SELECT COUNT(*) FROM INFORMATION_SCHEMA.COLUMNS
+                 WHERE TABLE_SCHEMA = %s AND TABLE_NAME = %s AND COLUMN_NAME = %s",
+                DB_NAME,
+                $table,
+                'archived_at'
+            )
+        );
+    }
+
+    /**
      * Add the `duration_hours` column to the trips table for hour-based
      * (single-day) tours. Purely additive and nullable — existing trips get
      * NULL and behave exactly as before (day-based via `duration_days`). Only

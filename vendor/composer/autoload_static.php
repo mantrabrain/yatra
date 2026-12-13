@@ -603,6 +603,7 @@ class ComposerStaticInit2644eb7ce44b7b2615237db55150e0c3
         'Yatra\\Services\\SettingsService' => __DIR__ . '/../..' . '/app/Services/SettingsService.php',
         'Yatra\\Services\\SetupService' => __DIR__ . '/../..' . '/app/Services/SetupService.php',
         'Yatra\\Services\\SetupWizardService' => __DIR__ . '/../..' . '/app/Services/SetupWizardService.php',
+        'Yatra\\Services\\SocialLoginService' => __DIR__ . '/../..' . '/app/Services/SocialLoginService.php',
         'Yatra\\Services\\StatsUsage' => __DIR__ . '/../..' . '/app/Services/StatsUsage.php',
         'Yatra\\Services\\TaxService' => __DIR__ . '/../..' . '/app/Services/TaxService.php',
         'Yatra\\Services\\TaxValidationService' => __DIR__ . '/../..' . '/app/Services/TaxValidationService.php',

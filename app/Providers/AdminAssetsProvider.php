@@ -62,6 +62,8 @@ class AdminAssetsProvider
             'currentUserLogin' => $current_user->user_login,
             'currentUserAvatar' => get_avatar($current_user->ID, 96),
             'siteUrl' => home_url(),
+            // Settings → Customer → Social login: whether Nextend Social Login is active.
+            'socialLoginNextend' => class_exists('\\Yatra\\Services\\SocialLoginService') && \Yatra\Services\SocialLoginService::nextendActive(),
             'adminUrl' => admin_url('admin.php'),
             'pluginUrl' => YATRA_PLUGIN_URL,
             // Public URL of the Yatra sitemap (handles plain vs pretty

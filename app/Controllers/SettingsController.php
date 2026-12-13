@@ -224,6 +224,10 @@ class SettingsController extends BaseController
 
         // Customer Settings
         'customer_registration' => true,
+        // Social login buttons on Yatra's login/register/checkout forms
+        // (SocialLoginService). Off by default; the shortcode is optional.
+        'social_login_enabled' => false,
+        'social_login_shortcode' => '',
         'customer_fields' => [],
         'require_email_verification' => false,
         // Per-booking verification for guest checkouts. Distinct from the

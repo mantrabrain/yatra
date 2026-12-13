@@ -4506,6 +4506,15 @@ echo esc_html(sprintf(__('Traveler %1$d: %2$s', 'yatra'), $i + 1, $traveler_name
             $this->renderVerifyEmailErrorPage('booking_not_found');
         }
 
+        // The link proves the booking email. An account with that email that is
+        // still waiting for its own verification is verified when it made this
+        // booking, otherwise its own verification link is sent (also when the
+        // link is clicked again after the booking was verified).
+        $accountState = AuthController::settleAccountForProvenEmail(
+            (string) ($booking->contact_email ?? ''),
+            (int) ($booking->user_id ?? 0)
+        );
+
         // Re-entrant: if the booking has already been verified, show the
         // same success page (idempotent) — pre-3.0.5 silently redirected
         // and the customer was left wondering whether anything happened.
@@ -4569,7 +4578,8 @@ echo esc_html(sprintf(__('Traveler %1$d: %2$s', 'yatra'), $i + 1, $traveler_name
         $this->renderVerifyEmailSuccessPage(
             (int) $booking->id,
             (string) ($booking->reference ?? ''),
-            $alreadyVerified
+            $alreadyVerified,
+            $accountState === 'link_sent'
         );
     }
 
@@ -4670,7 +4680,7 @@ echo esc_html(sprintf(__('Traveler %1$d: %2$s', 'yatra'), $i + 1, $traveler_name
      *
      * @return never
      */
-    private function renderVerifyEmailSuccessPage(int $bookingId, string $reference, bool $alreadyVerified): void
+    private function renderVerifyEmailSuccessPage(int $bookingId, string $reference, bool $alreadyVerified, bool $accountLinkSent = false): void
     {
         // Booking is already persisted at this point and (for a fresh verify)
         // the status flip + booking-created fan-out have just fired. The
@@ -4714,6 +4724,9 @@ echo esc_html(sprintf(__('Traveler %1$d: %2$s', 'yatra'), $i + 1, $traveler_name
         $message = $alreadyVerified
             ? __('Your booking email is already verified. You can view your booking confirmation, head to your account, or return to the homepage.', 'yatra')
             : __('Thanks! Your booking email has been verified and your booking is confirmed. View the full confirmation below.', 'yatra');
+        if ($accountLinkSent) {
+            $message .= ' ' . __('Your account with this email still needs its own verification: we have emailed you a link to activate it.', 'yatra');
+        }
 
         $primaryLabel = __('View Booking Confirmation', 'yatra');
         $homeLabel = __('Go to Homepage', 'yatra');

@@ -7,6 +7,8 @@
 import React, { useEffect, useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import {
+  Archive,
+  ArchiveRestore,
   ArrowDownLeft,
   CircleDollarSign,
   Clock,
@@ -193,6 +195,8 @@ interface PaymentLinkRow {
   created_at: string;
   expires_at: string;
   paid_at: string;
+  reminded_at?: string;
+  reminders?: number;
 }
 
 /**
@@ -268,6 +272,17 @@ export const PaymentLinkButton: React.FC<{
       queryClient.invalidateQueries({ queryKey: ["booking-activity", bookingId] });
     },
     onError: (e: any) => showToast(errorMessage(e, __("The link could not be cancelled.", "yatra")), "error"),
+  });
+
+  const remind = useMutation({
+    mutationFn: async (id: string) => apiClient.post(`/bookings/${bookingId}/payment-links/${id}/remind`, {}),
+    onSuccess: (res: any) => {
+      setCreated(String(res?.url || ""));
+      showToast(__("Reminder emailed with a new link.", "yatra"), "success");
+      queryClient.invalidateQueries({ queryKey: ["booking-payment-links", bookingId] });
+      queryClient.invalidateQueries({ queryKey: ["booking-activity", bookingId] });
+    },
+    onError: (e: any) => showToast(errorMessage(e, __("The reminder could not be sent.", "yatra")), "error"),
   });
 
   const n = Number(amount);
@@ -393,15 +408,35 @@ export const PaymentLinkButton: React.FC<{
                   <li key={l.id} className="flex items-center justify-between gap-2 text-sm">
                     <span>
                       {money(l.amount, currency)} · <span className="text-gray-500">{statusLabel(l.status)}</span>
+                      {(l.reminders || 0) > 0 && (
+                        <span className="text-gray-400">
+                          {" "}
+                          · {sprintf(__("reminded %d×", "yatra"), Number(l.reminders))}
+                        </span>
+                      )}
                     </span>
-                    {l.status === "open" && (
-                      <button
-                        type="button"
-                        className="text-xs text-red-600 hover:underline"
-                        onClick={() => cancel.mutate(l.id)}
-                      >
-                        {__("Cancel", "yatra")}
-                      </button>
+                    {(l.status === "open" || l.status === "expired") && (
+                      <span className="flex items-center gap-3">
+                        <button
+                          type="button"
+                          className="text-xs text-blue-600 hover:underline disabled:opacity-50"
+                          disabled={remind.isPending || !canPayOnline}
+                          onClick={() => remind.mutate(l.id)}
+                          title={__("Email the customer this request again with a new link, valid for 14 more days. The earlier link stops working.", "yatra")}
+                          data-testid="payment-link-remind"
+                        >
+                          {__("Send reminder", "yatra")}
+                        </button>
+                        {l.status === "open" && (
+                          <button
+                            type="button"
+                            className="text-xs text-red-600 hover:underline"
+                            onClick={() => cancel.mutate(l.id)}
+                          >
+                            {__("Cancel", "yatra")}
+                          </button>
+                        )}
+                      </span>
                     )}
                   </li>
                 ))}
@@ -411,6 +446,59 @@ export const PaymentLinkButton: React.FC<{
         </div>
       </Modal>
     </>
+  );
+};
+
+// ---------------------------------------------------------------------------
+// Archive
+// ---------------------------------------------------------------------------
+
+/**
+ * Archive a booking: it leaves the bookings list (Bookings → Archived shows
+ * it) and nothing else changes — status, payments, emails, reports and the
+ * customer's view stay as they are. Restore puts it back.
+ */
+export const ArchiveBookingButton: React.FC<{
+  bookingId: number;
+  archivedAt?: string | null;
+}> = ({ bookingId, archivedAt }) => {
+  const { showToast } = useToast();
+  const queryClient = useQueryClient();
+  const archived = !!archivedAt;
+  const mutation = useMutation({
+    mutationFn: async () => {
+      const res: any = await apiClient.put(`/bookings/${bookingId}/archive`, { archived: !archived });
+      if (res && res.success === false) {
+        throw new Error(res.message);
+      }
+      return res;
+    },
+    onSuccess: (res: any) => {
+      showToast(res?.message || (archived ? __("Booking restored.", "yatra") : __("Booking archived.", "yatra")), "success");
+      queryClient.invalidateQueries({ queryKey: ["booking", bookingId] });
+      queryClient.invalidateQueries({ queryKey: ["bookings"] });
+      queryClient.invalidateQueries({ queryKey: ["bookings-stats"] });
+      queryClient.invalidateQueries({ queryKey: ["booking-activity", bookingId] });
+    },
+    onError: (e: any) => showToast(errorMessage(e, __("The booking could not be updated.", "yatra")), "error"),
+  });
+
+  return (
+    <Button
+      variant="outline"
+      onClick={() => mutation.mutate()}
+      disabled={mutation.isPending}
+      className="flex items-center gap-2"
+      data-testid={archived ? "booking-unarchive" : "booking-archive"}
+      title={
+        archived
+          ? __("Show this booking in the bookings list again", "yatra")
+          : __("Hide this booking from the bookings list. Nothing else changes.", "yatra")
+      }
+    >
+      {archived ? <ArchiveRestore className="w-4 h-4" /> : <Archive className="w-4 h-4" />}
+      {archived ? __("Restore", "yatra") : __("Archive", "yatra")}
+    </Button>
   );
 };
 

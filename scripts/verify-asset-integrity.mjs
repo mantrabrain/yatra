@@ -57,7 +57,17 @@ if (files.length === 0) {
 }
 
 const missing = [];
+const entryImports = [];
 let refsChecked = 0;
+
+// Entry files keep a fixed name and WordPress loads them as `name.js?ver=…`.
+// A chunk importing one by its bare URL makes the browser run a second copy —
+// after an update, the previous version from its cache — which broke admin
+// pages in 3.3.2 ("useListPreference is not a function", 404s on old chunks).
+const FIXED_NAME_ENTRIES = [
+  join(pluginRoot, 'assets/admin/dist/js/app.js'),
+  join(pluginRoot, 'assets/dist/js/account-page.js'),
+];
 
 for (const file of files) {
   const src = readFileSync(file, 'utf8');
@@ -68,6 +78,9 @@ for (const file of files) {
     // Only validate references that point inside our built asset tree.
     if (!target.startsWith(join(pluginRoot, 'assets'))) continue;
     refsChecked++;
+    if (FIXED_NAME_ENTRIES.includes(target) && target !== file) {
+      entryImports.push({ from: relative(pluginRoot, file), spec });
+    }
     if (!existsSync(target)) {
       missing.push({
         from: relative(pluginRoot, file),
@@ -89,6 +102,18 @@ if (missing.length > 0) {
     'This is the "Settings page 404 after update" class of bug: an entry (app.js)\n' +
     'references a hashed chunk that is not present. Rebuild cleanly (`npm run build:release`)\n' +
     'and commit ALL changed files under assets/dist and assets/admin/dist together.\n'
+  );
+  process.exit(1);
+}
+
+if (entryImports.length > 0) {
+  console.error('\n[verify-asset-integrity] FAILED — chunks import a fixed-name entry file:\n');
+  for (const m of entryImports) {
+    console.error(`  ${m.from}\n    imports: ${m.spec}\n`);
+  }
+  console.error(
+    'Shared code must live in content-hashed chunks (see resources/js/bootstrap.tsx\n' +
+    'and the vite-runtime manualChunk in vite.config.ts).\n'
   );
   process.exit(1);
 }

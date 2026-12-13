@@ -100,6 +100,15 @@ class BookingRepository extends BaseRepository
             $where_values[] = (int)$filters['trip_id'];
         }
 
+        // Archived bookings (Bookings → Archived). Only when asked: reports,
+        // exports and every other caller keep seeing all bookings.
+        $archived = (string) ($filters['archived'] ?? '');
+        if ($archived === 'exclude' && self::archiveReady()) {
+            $where_clauses[] = 'b.archived_at IS NULL';
+        } elseif ($archived === 'only') {
+            $where_clauses[] = self::archiveReady() ? 'b.archived_at IS NOT NULL' : '1=0';
+        }
+
         if (!empty($filters['search'])) {
             $search_like = '%' . $this->wpdb->esc_like(sanitize_text_field($filters['search'])) . '%';
             $where_clauses[] = '(b.reference LIKE %s OR b.contact_email LIKE %s OR b.contact_first_name LIKE %s OR b.contact_last_name LIKE %s OR b.contact_phone LIKE %s)';
@@ -630,17 +639,63 @@ class BookingRepository extends BaseRepository
     }
 
     /**
+     * Whether bookings can be archived here: the `archived_at` column exists
+     * (InstallerService::maybeAddBookingArchivedColumn() sets the flag once it
+     * does). Until then archive filters are ignored instead of failing SQL.
+     */
+    public static function archiveReady(): bool
+    {
+        return (bool) get_option('yatra_booking_archived_at_v1');
+    }
+
+    /**
+     * Archive (hide from the bookings list) or restore one booking. Nothing
+     * else changes: status, payments, emails, reports and the customer's view
+     * stay as they are.
+     *
+     * @return bool True when the booking exists and is now in the asked state.
+     */
+    public function setArchived(int $id, bool $archived): bool
+    {
+        if ($id <= 0 || !self::archiveReady()) {
+            return false;
+        }
+        $table = $this->getTableName();
+        $exists = (int) $this->wpdb->get_var($this->wpdb->prepare("SELECT COUNT(*) FROM {$table} WHERE id = %d", $id)) === 1;
+        if (!$exists) {
+            return false;
+        }
+        if ($archived) {
+            // Keep the first archive date when archived again.
+            $this->wpdb->query($this->wpdb->prepare(
+                "UPDATE {$table} SET archived_at = %s WHERE id = %d AND archived_at IS NULL",
+                current_time('mysql'),
+                $id
+            ));
+        } else {
+            $this->wpdb->query($this->wpdb->prepare("UPDATE {$table} SET archived_at = NULL WHERE id = %d", $id));
+        }
+        $now = $this->wpdb->get_var($this->wpdb->prepare("SELECT archived_at FROM {$table} WHERE id = %d", $id));
+
+        return $exists && ($archived ? $now !== null : $now === null);
+    }
+
+    /**
      * Get booking statistics
      *
      * @return array
      */
-    public function getStats(): array
+    public function getStats(bool $excludeArchived = false): array
     {
         $table = $this->getTableName();
+        // The bookings list hides archived bookings, so its counts do too
+        // (asked for explicitly; the dashboard and reports count everything).
+        $excludeArchived = $excludeArchived && self::archiveReady();
+        $notArchived = $excludeArchived ? ' WHERE archived_at IS NULL' : '';
 
         // Total bookings by status
         $statusStatsRaw = $this->wpdb->get_results(
-            "SELECT status, COUNT(*) as count FROM {$table} GROUP BY status",
+            "SELECT status, COUNT(*) as count FROM {$table}{$notArchived} GROUP BY status",
             OBJECT_K
         );
 
@@ -713,6 +768,9 @@ class BookingRepository extends BaseRepository
             'cancelled' => (int) ($byStatus['cancelled']->count ?? 0),
             'completed' => (int) ($byStatus['completed']->count ?? 0),
             'by_status' => $byStatusForApi,
+            'archived' => self::archiveReady()
+                ? (int) $this->wpdb->get_var("SELECT COUNT(*) FROM {$table} WHERE archived_at IS NOT NULL")
+                : 0,
             'total_revenue' => $totalRevenue,
             'total_collected' => $totalCollected,
             'this_month' => (int) $thisMonth,

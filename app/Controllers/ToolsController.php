@@ -427,6 +427,29 @@ class ToolsController extends BaseController
             ],
         ];
 
+        // Read-only: are all of Yatra's database tables there? Yatra Pro adds
+        // the tables of its enabled modules through the filter.
+        $tables = (array) apply_filters(
+            'yatra_required_database_tables',
+            \Yatra\Services\InstallerService::getRequiredTables()
+        );
+        $tables = array_values(array_unique(array_filter($tables, 'is_string')));
+        $missing = [];
+        foreach ($tables as $table) {
+            if (!\Yatra\Services\InstallerService::databaseTableExists($table)) {
+                $missing[] = $table;
+            }
+        }
+        $requirements['database_tables'] = [
+            /* translators: %d: number of database tables. */
+            'required' => sprintf(__('%d Yatra tables', 'yatra'), count($tables)),
+            'current' => $missing === []
+                ? __('All present', 'yatra')
+                /* translators: %s: comma-separated table names. */
+                : sprintf(__('Missing: %s', 'yatra'), implode(', ', $missing)),
+            'status' => $missing === [] ? 'pass' : 'fail',
+        ];
+
         return $requirements;
     }
 

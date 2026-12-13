@@ -4,7 +4,7 @@ Tags: tour-booking, travel-booking, tour-operator, travel, travel-agency
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.3.2
+Stable tag: 3.3.3
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -283,6 +283,19 @@ Three plans — Starter, Growth and Scale — each yearly or lifetime (pay once)
 9. Run offers without spreadsheets — coupon codes with usage limits, expiry dates and live status
 
 == Changelog ==
+
+= 3.3.3 — 12 December 2026 =
+* New - Archive bookings: hide old bookings from the bookings list without deleting them (row menu, bulk action or the booking screen). Bookings → Archived shows them and restores them. Status, payments, emails and reports are not affected.
+* New - Payment links: "Send reminder" emails an unpaid (or expired, unpaid) link to the customer again with a fresh 14 days. For security the reminder carries a new link and the earlier one stops working. If the email cannot be sent, nothing changes and the earlier link keeps working.
+* New - Social login buttons ("Continue with Google …") on Yatra's login, registration and checkout sign-in forms, using your social login plugin: Nextend Social Login works without setup, other plugins through their shortcode (Settings → Customer). Off by default.
+* Fix - Admin pages could crash after updating Yatra (Payments → Scheduled with "useListPreference is not a function", a 404 on a page script, "removeChild" errors), or show the previous version of a screen (e.g. no "I am travelling too" option in Settings → Booking). Page scripts loaded the admin app a second time by its plain address, which a browser or cache could answer with the copy from before the update. Nothing loads it that way any more, so an update no longer needs a cache clear.
+* Fix - A customer who verified the booking email could not log in while their account was waiting for its own verification ("Please verify your email address"). Verifying the booking email now also verifies the account when that account made the booking. For a guest booking the account's own verification link is emailed again and the page says so: the booking link alone does not activate an account someone else may have registered with that email.
+* Fix - Scheduled Payments (Yatra Pro): a Stripe deposit recorded when the customer came back to the confirmation page (the usual case since 3.3.2, as it is often faster than Stripe's webhook) scheduled the balance as a payment link, although Stripe had saved the card. The saved card is now handed on, so the balance is charged automatically as before.
+* Fix - Guides & Resources: "Choose photo" opened the media library behind the guide form.
+* Fix - Settings → Labels now also matches the text as your site shows it (for example a Loco Translate translation), not only Yatra's English original. A label still wins over the translation.
+* Fix - Editing a difficulty level failed ("Unknown column 'preserve_slug'").
+* New - Tools → System Status → Requirements Check now says whether all of Yatra's database tables exist (read-only; Yatra Pro 3.3.3 adds its Scheduled Payments table to the check).
+* Fix - Google Calendar (Yatra Pro): when Google refused the connection, the page came back without saying so. The reason is now shown at the top of the Google Calendar page.
 
 = 3.3.2 — 11 December 2026 =
 * Fix - Stripe: after a successful card payment, a site that answered with an error page instead of the expected reply showed "Unexpected token '<' … is not valid JSON" and left the customer on the checkout, though the money had been taken. The customer now goes to the booking confirmation page, which checks the payment with Stripe and records it (once). This also records payments made after a 3-D Secure redirect when Stripe's webhook isn't set up. The payment must be the one made for that booking, in its currency.
@@ -680,6 +693,9 @@ _With thanks to [Vista-Tours](https://vista-tours.de) for extensive beta testing
 **Older versions:** the full history is in [changelog.txt](https://plugins.svn.wordpress.org/yatra/trunk/changelog.txt).
 
 == Upgrade Notice ==
+
+= 3.3.3 =
+Fixes Scheduled Payments scheduling a Stripe deposit's balance as a payment link instead of Auto-Charge, admin screens that crashed or showed an old version after an update, and login after booking-email verification. Adds archiving bookings, payment-link reminders and social login buttons. Safe to update; update Yatra Pro to 3.3.3 too.
 
 = 3.3.2 =
 Fixes customer login with passwords containing ' " or \, currency shown as $ on several screens, Stripe payments that failed to confirm behind a proxy, and gateway order at checkout. Adds an "I am also travelling" option and multiple customer requests. Safe to update; update Yatra Pro to 3.3.2 too.

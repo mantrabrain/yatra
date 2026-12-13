@@ -122,6 +122,82 @@ final class PaymentLinkService
     }
 
     /**
+     * Remind the customer about a link that is still unpaid (open, or expired
+     * unpaid): email it again with a fresh 14 days. Only a keyed hash of the
+     * secret is stored, so the reminder carries a NEW secret; the earlier URL
+     * stops working (whoever opens it is told the link is no longer valid).
+     *
+     * @since 3.3.3
+     * @return array{success: bool, message?: string, link?: array<string, mixed>, url?: string}
+     */
+    public static function remind(int $bookingId, string $linkId): array
+    {
+        $booking = (new BookingRepository())->find($bookingId);
+        if (!$booking) {
+            return ['success' => false, 'message' => __('Booking not found.', 'yatra')];
+        }
+        if (in_array((string) ($booking->status ?? ''), ['cancelled', 'refunded', 'failed'], true)) {
+            return ['success' => false, 'message' => __('This booking is cancelled.', 'yatra')];
+        }
+        if (!self::canPayOnline()) {
+            return ['success' => false, 'message' => __('No online payment method is turned on, so the customer could not pay this link. Turn on a card or PayPal payment method first.', 'yatra')];
+        }
+        if (trim((string) ($booking->contact_email ?? '')) === '') {
+            return ['success' => false, 'message' => __('No customer email address on this booking.', 'yatra')];
+        }
+
+        $links = self::links($booking);
+        $found = null;
+        foreach ($links as $i => $link) {
+            if (($link['id'] ?? '') === $linkId) {
+                $found = $i;
+            }
+        }
+        if ($found === null || ($links[$found]['status'] ?? 'open') !== 'open') {
+            return ['success' => false, 'message' => __('Only an unpaid link can be sent again.', 'yatra')];
+        }
+        // The balance may have dropped since (a payment recorded by hand).
+        $due = self::balance($booking);
+        $amount = (float) ($links[$found]['amount'] ?? 0);
+        if ($amount > $due + 0.009) {
+            return ['success' => false, 'message' => sprintf(
+                /* translators: %s: balance due. */
+                __('This link asks for more than the balance due now (%s). Cancel it and create a new one.', 'yatra'),
+                yatra_format_price($due, (string) ($booking->currency ?: SettingsService::getCurrency()), false)
+            )];
+        }
+
+        // An expired link sent again must not push the open links past the
+        // balance (one may have been created after it expired).
+        $requested = 0.0;
+        foreach ($links as $i => $other) {
+            if ($i !== $found && self::publicLink($other)['status'] === 'open') {
+                $requested += (float) ($other['amount'] ?? 0);
+            }
+        }
+        if ($requested > 0 && $requested + $amount > $due + 0.009) {
+            return ['success' => false, 'message' => __('Other open payment links already ask for the rest of the balance. Cancel this link instead.', 'yatra')];
+        }
+
+        $secret = wp_generate_password(32, false, false);
+        $links[$found]['hash'] = self::hash($secret);
+        $links[$found]['expires_at'] = gmdate('Y-m-d H:i:s', time() + self::LIFETIME_DAYS * DAY_IN_SECONDS);
+        $links[$found]['reminded_at'] = current_time('mysql');
+        $links[$found]['reminders'] = (int) ($links[$found]['reminders'] ?? 0) + 1;
+
+        $url = add_query_arg(self::QUERY_ARG, $bookingId . '.' . $links[$found]['id'] . '.' . $secret, home_url('/'));
+        // Saved only once the email went out: if it could not be sent, the
+        // customer's earlier link keeps working (nothing new reached them).
+        if (!self::email($booking, $links[$found], $url, true)) {
+            return ['success' => false, 'message' => __('The reminder email could not be sent, so the link was not changed. Check the customer email address and your email settings.', 'yatra')];
+        }
+        self::save($bookingId, $links);
+        do_action('yatra_payment_link_reminded', $bookingId, self::publicLink($links[$found]), $url);
+
+        return ['success' => true, 'link' => self::publicLink($links[$found]), 'url' => $url];
+    }
+
+    /**
      * Links as the booking screen shows them (no secrets).
      *
      * @return array<int, array<string, mixed>>
@@ -427,6 +503,8 @@ final class PaymentLinkService
             'created_at' => (string) ($link['created_at'] ?? ''),
             'expires_at' => (string) ($link['expires_at'] ?? ''),
             'paid_at' => (string) ($link['paid_at'] ?? ''),
+            'reminded_at' => (string) ($link['reminded_at'] ?? ''),
+            'reminders' => (int) ($link['reminders'] ?? 0),
         ];
     }
 
@@ -438,7 +516,10 @@ final class PaymentLinkService
     /**
      * @param array<string, mixed> $link
      */
-    private static function email(object $booking, array $link, string $url): void
+    /**
+     * @return bool True when the email was handed to at least one recipient.
+     */
+    private static function email(object $booking, array $link, string $url, bool $reminder = false): bool
     {
         /** This filter is documented in TransactionalEmailTemplateService::sendIfEnabled(). */
         $to = apply_filters('yatra_transactional_email_recipients', (string) ($booking->contact_email ?? ''), 'payment_link', ['booking_id' => (string) $booking->id]);
@@ -451,7 +532,7 @@ final class PaymentLinkService
             }
         }
         if ($recipients === []) {
-            return;
+            return false;
         }
         $currency = (string) ($booking->currency ?: SettingsService::getCurrency());
         $amount = yatra_format_price((float) $link['amount'], $currency, false);
@@ -475,14 +556,24 @@ final class PaymentLinkService
                 self::LIFETIME_DAYS
             )) . '</p>';
         $html = EmailTemplateLayout::customer('', __('Payment request', 'yatra'), $inner, (string) get_bloginfo('name'));
-        $subject = sprintf(
-            /* translators: 1: amount, 2: booking reference. */
-            __('Payment request: %1$s for booking %2$s', 'yatra'),
-            $amount,
-            (string) $booking->reference
-        );
+        $subject = $reminder
+            ? sprintf(
+                /* translators: 1: amount, 2: booking reference. */
+                __('Reminder: please pay %1$s for booking %2$s', 'yatra'),
+                $amount,
+                (string) $booking->reference
+            )
+            : sprintf(
+                /* translators: 1: amount, 2: booking reference. */
+                __('Payment request: %1$s for booking %2$s', 'yatra'),
+                $amount,
+                (string) $booking->reference
+            );
+        $sent = false;
         foreach ($recipients as $address) {
-            EmailService::send($address, $subject, $html, ['Content-Type: text/html; charset=UTF-8']);
+            $sent = EmailService::send($address, $subject, $html, ['Content-Type: text/html; charset=UTF-8']) || $sent;
         }
+
+        return $sent;
     }
 }

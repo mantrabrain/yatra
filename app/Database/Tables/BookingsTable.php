@@ -101,6 +101,7 @@ CREATE TABLE IF NOT EXISTS `{$tableName}` (
     `updated_by` bigint(20) unsigned DEFAULT NULL COMMENT 'User ID who last updated this booking',
     `confirmed_at` datetime DEFAULT NULL,
     `completed_at` datetime DEFAULT NULL,
+    `archived_at` datetime DEFAULT NULL COMMENT 'Set when an admin archives the booking (kept, hidden from the bookings list)',
     `meta` longtext DEFAULT NULL COMMENT 'Optional JSON for integrations — use typed columns for core fields',
     
     PRIMARY KEY (`id`),
@@ -116,7 +117,8 @@ CREATE TABLE IF NOT EXISTS `{$tableName}` (
     KEY `idx_start_date` (`start_date`),
     KEY `idx_end_date` (`end_date`),
     KEY `idx_availability_id` (`availability_id`),
-    KEY `idx_created` (`created_at`)
+    KEY `idx_created` (`created_at`),
+    KEY `idx_archived_at` (`archived_at`)
 ) {$charsetCollate} COMMENT='Trip bookings';
 SQL;
     }

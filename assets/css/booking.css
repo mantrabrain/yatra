@@ -3246,3 +3246,29 @@
     color: #7c3aed;
     font-weight: 600;
 }
+
+/* Social login buttons on Yatra's sign-in forms (SocialLoginService, 3.3.3). */
+.yatra-social-login {
+    margin-top: 16px;
+}
+.yatra-social-login-divider {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+    color: #6b7280;
+    font-size: 13px;
+}
+.yatra-social-login-divider::before,
+.yatra-social-login-divider::after {
+    content: "";
+    flex: 1;
+    height: 1px;
+    background: #e5e7eb;
+}
+.yatra-social-login-buttons {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+}

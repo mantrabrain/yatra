@@ -536,7 +536,12 @@ export const apiService = {
     apiClient.put(API_ENDPOINTS.BOOKING_STATUS(id), { status }),
   deleteBooking: (id: string | number) =>
     apiClient.delete(API_ENDPOINTS.BOOKING_DELETE(id)),
-  getBookingsStats: () => apiClient.get(API_ENDPOINTS.BOOKINGS_STATS),
+  getBookingsStats: (params?: Record<string, any>) =>
+    apiClient.get(API_ENDPOINTS.BOOKINGS_STATS, params ? { params } : undefined),
+
+  // Archive (hide from the bookings list, keep everything) or restore.
+  setBookingArchived: (id: string | number, archived: boolean) =>
+    apiClient.put(`/bookings/${id}/archive`, { archived }),
 
   // Customers
   getCustomers: (params?: Record<string, any>) =>

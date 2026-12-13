@@ -132,6 +132,13 @@ $auth_action_nonce = wp_create_nonce('yatra_login_action');
                 <input type="hidden" name="form_id" value="<?php echo esc_attr($form_id); ?>">
             </form>
 
+            <?php
+            // Social login buttons (Settings → Customer), returning here after sign-in.
+            if (class_exists('\\Yatra\\Services\\SocialLoginService')) {
+                echo \Yatra\Services\SocialLoginService::render('login', (string) $redirect_url); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built and escaped in SocialLoginService::render().
+            }
+            ?>
+
             <?php if ($atts['show_forgot_password'] === 'yes'): ?>
                 <div class="yatra-forgot-password">
                     <?php // href kept as a no-JS fallback; JS intercepts to open the inline reset panel. ?>
@@ -220,6 +227,11 @@ $auth_action_nonce = wp_create_nonce('yatra_login_action');
                     </button>
                 </div>
             </form>
+            <?php
+            if (class_exists('\\Yatra\\Services\\SocialLoginService')) {
+                echo \Yatra\Services\SocialLoginService::render('register', (string) $redirect_url); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- built and escaped in SocialLoginService::render().
+            }
+            ?>
             <div class="yatra-register-prompt">
                 <p>
                     <?php esc_html_e('Already have an account?', 'yatra'); ?>
