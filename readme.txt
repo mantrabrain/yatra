@@ -284,7 +284,7 @@ Three plans — Starter, Growth and Scale — each yearly or lifetime (pay once)
 
 == Changelog ==
 
-= 3.3.3 — 12 December 2026 =
+= 3.3.3 — 13 December 2026 =
 * New - Archive bookings: hide old bookings from the bookings list without deleting them (row menu, bulk action or the booking screen). Bookings → Archived shows them and restores them. Status, payments, emails and reports are not affected.
 * New - Payment links: "Send reminder" emails an unpaid (or expired, unpaid) link to the customer again with a fresh 14 days. For security the reminder carries a new link and the earlier one stops working. If the email cannot be sent, nothing changes and the earlier link keeps working.
 * New - Social login buttons ("Continue with Google …") on Yatra's login, registration and checkout sign-in forms, using your social login plugin: Nextend Social Login works without setup, other plugins through their shortcode (Settings → Customer). Off by default.
