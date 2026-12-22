@@ -3,6 +3,7 @@
  * Displays bookings with pending payments
  */
 
+import { paymentMethodLabel } from "../../lib/payment-labels";
 import React from "react";
 import { __ } from "../../lib/i18n";
 import { toDateValue } from "../../lib/dateFormat";
@@ -125,7 +126,8 @@ export const PendingPayments: React.FC<PendingPaymentsProps> = ({
                     </p>
                     {payment.payment_method && (
                       <p className="text-xs text-gray-500 dark:text-gray-400">
-                        {payment.payment_method_label || payment.payment_method}
+                        {payment.payment_method_label ||
+                          paymentMethodLabel(payment.payment_method)}
                       </p>
                     )}
                   </div>

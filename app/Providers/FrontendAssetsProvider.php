@@ -654,6 +654,7 @@ class FrontendAssetsProvider
                 ? yatra_get_currency_symbol(\Yatra\Services\SettingsService::getCurrency())
                 : '$',
             'availabilityDates' => [],
+            'bookableDates' => [],
             'groupDiscountsUrl' => rest_url('yatra/v1/discounts/group-discounts'),
             'dynamicPricingDisplay' => apply_filters('yatra_get_dynamic_pricing_display_settings', [
                 'show_original_price' => true,
@@ -682,6 +683,18 @@ class FrontendAssetsProvider
 
                     return null;
                 }, $trip->getAvailabilityDates())));
+
+                // The dates the calendar lets a visitor pick: the ones the availability
+                // list shows, so without those whose booking cutoff has passed.
+                $bookable = [];
+                foreach ($trip->getAvailabilityDates() as $avail) {
+                    if (is_object($avail) && !empty($avail->departure_date)
+                        && !\Yatra\Services\AvailabilityResolutionService::isPastBookingCutoff($avail)) {
+                        $bookable[substr((string) $avail->departure_date, 0, 10)] = true;
+                    }
+                }
+                ksort($bookable);
+                $tripData['bookableDates'] = array_keys($bookable);
             }
             if (function_exists('yatra_single_trip_get_client_booking_payload')) {
                 $bookingPayload = yatra_single_trip_get_client_booking_payload($trip);

@@ -2,7 +2,7 @@
 if (!defined('ABSPATH')) {
     exit;
 }
-$booking_disabled = isset($trip) && method_exists($trip, 'isBookingDisabled') && $trip->isBookingDisabled();
+$booking_disabled = isset($trip) && yatra_trip_booking_closed_reason($trip) === 'enquiry_only';
 $yatra_hero_dp_flags = function_exists('yatra_get_dynamic_pricing_display_flags') ? yatra_get_dynamic_pricing_display_flags() : [
     'show_savings_badge' => true,
 ];

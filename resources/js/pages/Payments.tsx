@@ -27,6 +27,12 @@ import {
 import { __, sprintf } from "../lib/i18n";
 import { getErrorContext } from "../lib/errors";
 import { apiService } from "../lib/api-client";
+import {
+  AgencyLink,
+  CustomerLink,
+  searchFromUrl,
+} from "../components/common/EntityLinks";
+import { paymentMethodLabel } from "../lib/payment-labels";
 import { usePermissions } from "../hooks/usePermissions";
 import { useToast } from "../components/ui/toast";
 import { Button } from "../components/ui/button";
@@ -58,6 +64,9 @@ interface Payment {
   payment_method: string;
   /** Resolved display label; falls back to payment_method when absent */
   payment_method_label?: string;
+  customer_id?: number | null;
+  agency_id?: number;
+  agency_name?: string;
   payment_status:
     | "pending"
     | "completed"
@@ -86,7 +95,7 @@ interface Payment {
 }
 
 const Payments: React.FC = () => {
-  const [searchTerm, setSearchTerm] = useState("");
+  const [searchTerm, setSearchTerm] = useState(searchFromUrl);
   const [statusFilter, setStatusFilter] = useListPreference<string>(
     "payments",
     "statusFilter",
@@ -631,11 +640,20 @@ const Payments: React.FC = () => {
       render: (payment: Payment) => (
         <div>
           <div className="text-sm font-medium text-gray-900 dark:text-white">
-            {payment.customer_name}
+            <CustomerLink id={payment.customer_id}>
+              {payment.customer_name}
+            </CustomerLink>
           </div>
           <div className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
             {payment.customer_email}
           </div>
+          {payment.agency_name ? (
+            <div className="text-xs mt-0.5">
+              <AgencyLink id={payment.agency_id}>
+                {payment.agency_name}
+              </AgencyLink>
+            </div>
+          ) : null}
         </div>
       ),
     },
@@ -682,7 +700,8 @@ const Payments: React.FC = () => {
       visible: visibleColumns.method,
       render: (payment: Payment) => (
         <span className="text-gray-600 dark:text-gray-400">
-          {payment.payment_method_label || payment.payment_method}
+          {payment.payment_method_label ||
+            paymentMethodLabel(payment.payment_method)}
         </span>
       ),
     },

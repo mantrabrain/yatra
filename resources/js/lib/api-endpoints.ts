@@ -123,6 +123,8 @@ export const API_ENDPOINTS = {
   SCHEDULED_PAYMENT_CANCEL: (id: string | number) =>
     `/scheduled-payments/${id}/cancel`,
   SCHEDULED_PAYMENTS_OUTSTANDING: "/scheduled-payments/outstanding",
+  SCHEDULED_PAYMENT_REMINDERS: (bookingId: string | number) =>
+    `/scheduled-payments/bookings/${bookingId}/reminders`,
   SCHEDULED_PAYMENT_SEND_LINK: (bookingId: string | number) =>
     `/scheduled-payments/outstanding/${bookingId}/send-link`,
 

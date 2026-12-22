@@ -44,6 +44,11 @@ import {
 } from "../components/ui/table";
 import { Skeleton } from "../components/ui/skeleton";
 import { formatYatraMoney } from "../lib/currency-display";
+import {
+  AgencyLink,
+  BookingLink,
+  paymentsUrl,
+} from "../components/common/EntityLinks";
 
 interface Customer {
   id: number;
@@ -95,6 +100,8 @@ interface Booking {
   status: string;
   payment_status: string;
   created_at: string;
+  agency_id?: number;
+  agency_name?: string;
 }
 
 const ViewCustomer: React.FC = () => {
@@ -241,6 +248,39 @@ const ViewCustomer: React.FC = () => {
         className={`inline-flex items-center px-2 py-1 rounded-md text-xs font-medium ${statusInfo.className}`}
       >
         {statusInfo.label}
+      </span>
+    );
+  };
+
+  const getPaymentStatusBadge = (status?: string) => {
+    const map: Record<string, [string, string]> = {
+      paid: [
+        "bg-green-100 text-green-700 dark:bg-green-900/20 dark:text-green-400",
+        __("Paid", "yatra"),
+      ],
+      partial: [
+        "bg-orange-100 text-orange-700 dark:bg-orange-900/20 dark:text-orange-400",
+        __("Partial", "yatra"),
+      ],
+      pending: [
+        "bg-yellow-100 text-yellow-700 dark:bg-yellow-900/20 dark:text-yellow-400",
+        __("Pending", "yatra"),
+      ],
+      refunded: [
+        "bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-400",
+        __("Refunded", "yatra"),
+      ],
+    };
+    if (!status) return <span className="text-gray-400">—</span>;
+    const [className, label] = map[status] || [
+      "bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-400",
+      status,
+    ];
+    return (
+      <span
+        className={`inline-flex items-center px-2 py-1 rounded-md text-xs font-medium ${className}`}
+      >
+        {label}
       </span>
     );
   };
@@ -587,9 +627,19 @@ const ViewCustomer: React.FC = () => {
             {/* Recent Bookings */}
             <Card>
               <CardHeader className="pb-2">
-                <CardTitle className="text-base">
-                  {__("Booking History", "yatra")}
-                </CardTitle>
+                <div className="flex items-center justify-between gap-2">
+                  <CardTitle className="text-base">
+                    {__("Booking History", "yatra")}
+                  </CardTitle>
+                  {customer.email && can("yatra_view_financial_reports") ? (
+                    <a
+                      href={paymentsUrl(customer.email)}
+                      className="text-sm text-blue-600 dark:text-blue-400 hover:underline"
+                    >
+                      {__("View payments", "yatra")}
+                    </a>
+                  ) : null}
+                </div>
               </CardHeader>
               <CardContent className="p-0">
                 {isLoadingBookings ? (
@@ -615,7 +665,8 @@ const ViewCustomer: React.FC = () => {
                         <TableHead>{__("Trip", "yatra")}</TableHead>
                         <TableHead>{__("Travel Date", "yatra")}</TableHead>
                         <TableHead>{__("Amount", "yatra")}</TableHead>
-                        <TableHead>{__("Status", "yatra")}</TableHead>
+                        <TableHead>{__("Booking Status", "yatra")}</TableHead>
+                        <TableHead>{__("Payment Status", "yatra")}</TableHead>
                         <TableHead className="text-right">
                           {__("Actions", "yatra")}
                         </TableHead>
@@ -625,7 +676,16 @@ const ViewCustomer: React.FC = () => {
                       {bookings.map((booking) => (
                         <TableRow key={booking.id}>
                           <TableCell className="font-medium text-gray-900 dark:text-white">
-                            {booking.reference}
+                            <BookingLink id={booking.id}>
+                              {booking.reference}
+                            </BookingLink>
+                            {booking.agency_name ? (
+                              <div className="text-xs font-normal">
+                                <AgencyLink id={booking.agency_id}>
+                                  {booking.agency_name}
+                                </AgencyLink>
+                              </div>
+                            ) : null}
                           </TableCell>
                           <TableCell className="text-gray-900 dark:text-white">
                             {booking.trip_title}
@@ -641,6 +701,9 @@ const ViewCustomer: React.FC = () => {
                           </TableCell>
                           <TableCell>
                             {getBookingStatusBadge(booking.status)}
+                          </TableCell>
+                          <TableCell>
+                            {getPaymentStatusBadge(booking.payment_status)}
                           </TableCell>
                           <TableCell className="text-right">
                             <Button

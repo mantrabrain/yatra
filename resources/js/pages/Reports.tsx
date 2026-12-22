@@ -9,6 +9,7 @@ import { useQuery } from "@tanstack/react-query";
 import { __ } from "../lib/i18n";
 import { formatDateForInput } from "../lib/dateFormat";
 import { apiClient, apiService } from "../lib/api-client";
+import { paymentMethodLabel } from "../lib/payment-labels";
 import { unwrapApiPayload } from "../lib/unwrap-api-payload";
 import { useToast } from "../components/ui/toast";
 import {
@@ -2183,6 +2184,22 @@ const TravelBookingReports: React.FC = () => {
   }
 
   // Travel Business KPIs
+  // The chart draws {label, count, amount}; the report sends bookings and
+  // revenue as two {date, label, value} series.
+  const overviewTrend = useMemo(() => {
+    const bookings: any[] = reportData?.booking_trend || [];
+    const revenue: any[] = reportData?.revenue_trend || [];
+    const keyOf = (p: any) => String(p?.date || p?.label || "");
+    const countByDay = new Map(
+      bookings.map((p) => [keyOf(p), Number(p?.value) || 0]),
+    );
+    return revenue.map((p) => ({
+      label: String(p?.label || p?.date || ""),
+      count: countByDay.get(keyOf(p)) ?? 0,
+      amount: Number(p?.value) || 0,
+    }));
+  }, [reportData]);
+
   const travelKPIs = useMemo(() => {
     if (!reportData)
       return {
@@ -2262,7 +2279,11 @@ const TravelBookingReports: React.FC = () => {
     if (pm.length) {
       rows.push(["Payment method", "Count", "Revenue"]);
       pm.forEach((m: any) => {
-        rows.push([m.method, m.count, m.revenue]);
+        rows.push([
+          m.label || paymentMethodLabel(m.method),
+          m.count,
+          m.revenue,
+        ]);
       });
       rows.push([]);
     }
@@ -2606,7 +2627,7 @@ const TravelBookingReports: React.FC = () => {
                       </CardHeader>
                       <CardContent>
                         <BookingsOverviewChart
-                          data={reportData?.revenue_trend || []}
+                          data={overviewTrend}
                           currency={globalCurrency}
                         />
                       </CardContent>
@@ -2836,7 +2857,7 @@ const TravelBookingReports: React.FC = () => {
                           className="rounded-lg border border-gray-100 bg-white p-3 dark:border-gray-700 dark:bg-gray-800"
                         >
                           <p className="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">
-                            {m.method}
+                            {m.label || paymentMethodLabel(m.method)}
                           </p>
                           <p className="mt-1 text-lg font-semibold tabular-nums text-emerald-600 dark:text-emerald-400">
                             {formatCurrencyAmount(m.revenue)}

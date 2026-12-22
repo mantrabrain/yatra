@@ -14,6 +14,9 @@ export interface DatePickerProps {
   maxDate?: Date;
   className?: string;
   error?: boolean;
+  /** date-fns pattern for the shown value, e.g. "MMMM yyyy". */
+  displayFormat?: string;
+  id?: string;
 }
 
 export const DatePicker: React.FC<DatePickerProps> = ({
@@ -25,6 +28,8 @@ export const DatePicker: React.FC<DatePickerProps> = ({
   maxDate,
   className = "",
   error = false,
+  displayFormat = "MMM dd, yyyy",
+  id,
 }) => {
   const [open, setOpen] = React.useState(false);
 
@@ -54,7 +59,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
   let displayValue = "";
   if (selectedDate && !isNaN(selectedDate.getTime())) {
     try {
-      displayValue = format(selectedDate, "MMM dd, yyyy");
+      displayValue = format(selectedDate, displayFormat);
     } catch (e) {
       displayValue = "";
     }
@@ -64,6 +69,7 @@ export const DatePicker: React.FC<DatePickerProps> = ({
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
         <Button
+          id={id}
           type="button"
           variant="outline"
           disabled={disabled}

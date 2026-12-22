@@ -816,6 +816,9 @@ video {
 .-mt-0\.5 {
   margin-top: -0.125rem;
 }
+.-mt-2 {
+  margin-top: -0.5rem;
+}
 .-mt-32 {
   margin-top: -8rem;
 }

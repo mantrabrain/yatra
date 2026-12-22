@@ -250,8 +250,10 @@ class AvailabilityResolutionService
         }
 
         // Step 3: Fallback to trip_default if no specific availability configured
-        // This generates availability for flexible booking trips
-        if (empty($dateMap)) {
+        // This generates availability for flexible booking trips. A trip whose own
+        // dates are all over is not flexible: opening every day of the coming year
+        // would offer departures the operator never scheduled.
+        if (empty($dateMap) && !$this->hasOnlyPastDates($tripId)) {
             $dateMap = $this->generateDefaultAvailability($trip, $fromDate, $toDate);
         }
 
@@ -327,6 +329,63 @@ class AvailabilityResolutionService
             'has_dates' => $hasSpecificDates,
             'has_rules' => $hasRecurringRules,
         ];
+    }
+
+    /**
+     * Whether the trip had its own departures (dates or recurring rules) and none is left.
+     * Such a trip takes enquiries only, until a new date or rule is added. A trip that
+     * never had departures (flexible booking) is not affected, also not when single
+     * days were blocked on it.
+     *
+     * @since 3.3.4
+     */
+    public function hasOnlyPastDates(int $tripId): bool
+    {
+        if ($tripId <= 0) {
+            return false;
+        }
+
+        global $wpdb;
+        $today = date('Y-m-d');
+        $availTable = \Yatra\Database\Tables\TripAvailabilityDatesTable::getTableName();
+        $rulesTable = \Yatra\Database\Tables\TripAvailabilityRulesTable::getTableName();
+
+        // Upcoming: any status counts, a blocked or sold-out date is not a past one.
+        // Past: a day the operator closed on a flexible trip was never a departure.
+        $dates = $wpdb->get_row($wpdb->prepare(
+            "SELECT SUM(departure_date >= %s) AS upcoming,
+                    SUM(departure_date < %s AND status NOT IN ('blocked', 'closed', 'cancelled', 'unavailable')) AS past
+             FROM {$availTable} WHERE trip_id = %d",
+            $today,
+            $today,
+            $tripId
+        ));
+        // A failed query must not close a trip.
+        if (!$dates || $wpdb->last_error !== '' || (int) $dates->upcoming > 0) {
+            return false;
+        }
+
+        $soon = date('Y-m-d', strtotime('+31 days'));
+        $rules = $wpdb->get_row($wpdb->prepare(
+            "SELECT COUNT(*) AS total,
+                    SUM(end_date IS NULL OR end_date > %s) AS running,
+                    SUM(end_date BETWEEN %s AND %s) AS ending
+             FROM {$rulesTable} WHERE trip_id = %d AND status = 'active'",
+            $soon,
+            $today,
+            $soon,
+            $tripId
+        ));
+        if (!$rules || $wpdb->last_error !== '' || (int) $rules->running > 0) {
+            return false;
+        }
+        if ((int) $dates->past === 0 && (int) $rules->total === 0) {
+            return false;
+        }
+
+        // A rule about to end may have no departure left before its last day.
+        return (int) $rules->ending === 0
+            || $this->recurringAvailabilityService->generateDatesForTrip($tripId, $today, $soon) === [];
     }
 
     /**

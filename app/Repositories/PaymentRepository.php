@@ -188,6 +188,7 @@ class PaymentRepository extends BaseRepository
                          b.contact_email,
                          b.contact_first_name,
                          b.contact_last_name,
+                         b.customer_id as booking_customer_id,
                          t.title as trip_title
                   FROM {$table} p
                   LEFT JOIN {$bookings_table} b ON p.booking_id = b.id

@@ -8,6 +8,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Save, Loader2, Info } from "lucide-react";
 import { __ } from "../lib/i18n";
 import { apiService } from "../lib/api-client";
+import { paymentMethodLabel } from "../lib/payment-labels";
 import { todayYmd } from "../lib/dateFormat";
 import { usePermissions } from "../hooks/usePermissions";
 import { Button } from "../components/ui/button";
@@ -377,13 +378,34 @@ const PaymentForm: React.FC = () => {
                         <option value="Debit Card">
                           {__("Debit Card", "yatra")}
                         </option>
-                        <option value="PayPal">{__("PayPal", "yatra")}</option>
+                        <option value="PayPal">
+                          {paymentMethodLabel("paypal", __("PayPal", "yatra"))}
+                        </option>
                         <option value="Bank Transfer">
-                          {__("Bank Transfer", "yatra")}
+                          {paymentMethodLabel(
+                            "bank_transfer",
+                            __("Bank Transfer", "yatra"),
+                          )}
                         </option>
                         <option value="Cash">{__("Cash", "yatra")}</option>
                         <option value="Check">{__("Check", "yatra")}</option>
                         <option value="Other">{__("Other", "yatra")}</option>
+                        {/* A payment taken through a gateway ("stripe") keeps
+                            its own method instead of showing the first one. */}
+                        {formData.payment_method &&
+                        ![
+                          "Credit Card",
+                          "Debit Card",
+                          "PayPal",
+                          "Bank Transfer",
+                          "Cash",
+                          "Check",
+                          "Other",
+                        ].includes(formData.payment_method) ? (
+                          <option value={formData.payment_method}>
+                            {paymentMethodLabel(formData.payment_method)}
+                          </option>
+                        ) : null}
                       </Select>
                       {errors.payment_method && (
                         <p className="mt-1.5 text-sm text-red-600 dark:text-red-400 flex items-center gap-1">

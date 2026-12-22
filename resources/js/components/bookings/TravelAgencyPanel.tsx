@@ -9,12 +9,13 @@
 import React, { useEffect, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Briefcase } from "lucide-react";
-import { __ } from "../../lib/i18n";
+import { __, sprintf } from "../../lib/i18n";
 import { apiClient } from "../../lib/api-client";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 import { Button } from "../ui/button";
 import { Select } from "../ui/select";
 import { useToast } from "../ui/toast";
+import { AgencyLink } from "../common/EntityLinks";
 
 interface Props {
   bookingId: number;
@@ -34,7 +35,14 @@ export const TravelAgencyPanel: React.FC<Props> = ({ bookingId, canEdit }) => {
     enabled: bookingId > 0,
   });
   const agency = (data as any)?.data?.agency ?? null;
-  const agencies: { id: number; name: string }[] = (data as any)?.data?.agencies ?? [];
+  const agencies: { id: number; name: string; discount?: string }[] = (data as any)?.data?.agencies ?? [];
+
+  // The agency discount already in this booking's price (Yatra Pro 3.3.4+).
+  const given: { label: string; agency_id?: number } | null =
+    (data as any)?.data?.agency_discount ?? null;
+  const discountOf = (id: number): string =>
+    given ? "" : agencies.find((a) => a.id === id)?.discount || "";
+  const [applyDiscount, setApplyDiscount] = useState(true);
 
   useEffect(() => {
     setChoice(agency ? String(agency.id) : "0");
@@ -61,11 +69,22 @@ export const TravelAgencyPanel: React.FC<Props> = ({ bookingId, canEdit }) => {
     );
   }
 
-  const save = async () => {
+  const save = async (agencyId: number, withDiscount: boolean) => {
     setSaving(true);
     try {
-      await apiClient.post(`/bookings/${bookingId}/travel-agency`, { agency_id: Number(choice) });
-      showToast(__("Saved.", "yatra"), "success");
+      const res: any = await apiClient.post(`/bookings/${bookingId}/travel-agency`, {
+        agency_id: agencyId,
+        ...(withDiscount ? { apply_discount: true } : {}),
+      });
+      if (res?.discount_applied === false) {
+        // The link is saved, but the price stayed as it was: say why.
+        showToast(res?.message || __("The discount could not be applied.", "yatra"), "warning", 10000);
+      } else {
+        showToast(res?.message || __("Saved.", "yatra"), "success");
+      }
+      // Price, and whether the balance is settled on the agency's statement.
+      queryClient.invalidateQueries({ queryKey: ["booking", String(bookingId)] });
+      queryClient.invalidateQueries({ queryKey: ["booking", bookingId] });
       setEditing(false);
       queryClient.invalidateQueries({ queryKey: ["booking-travel-agency", bookingId] });
       queryClient.invalidateQueries({ queryKey: ["booking-activity", bookingId] });
@@ -89,7 +108,9 @@ export const TravelAgencyPanel: React.FC<Props> = ({ bookingId, canEdit }) => {
           <>
             {agency ? (
               <div>
-                <div className="font-medium text-gray-900 dark:text-white">{agency.name}</div>
+                <div className="font-medium">
+                  <AgencyLink id={agency.id}>{agency.name}</AgencyLink>
+                </div>
                 <div className="text-gray-600 dark:text-gray-300">
                   {agency.contact_name ? `${agency.contact_name} · ` : ""}
                   {agency.email}
@@ -99,6 +120,32 @@ export const TravelAgencyPanel: React.FC<Props> = ({ bookingId, canEdit }) => {
                     {__("Billing:", "yatra")} {agency.billing_email}
                   </div>
                 ) : null}
+                {given ? (
+                  <div className="text-gray-600 dark:text-gray-300">
+                    {sprintf(
+                      given.agency_id && Number(given.agency_id) !== Number(agency.id)
+                        ? /* translators: %s: name of the discount, e.g. "Agency discount (10%)". */
+                          __("%s of an earlier agency is still included in the price.", "yatra")
+                        : /* translators: %s: name of the discount, e.g. "Agency discount (10%)". */
+                          __("%s is included in the price.", "yatra"),
+                      given.label,
+                    )}
+                  </div>
+                ) : canEdit && discountOf(agency.id) ? (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="mt-2"
+                    disabled={saving}
+                    onClick={() => save(agency.id, true)}
+                  >
+                    {sprintf(
+                      /* translators: %s: name of the discount, e.g. "Agency discount (10%)". */
+                      __("Apply %s", "yatra"),
+                      discountOf(agency.id),
+                    )}
+                  </Button>
+                ) : null}
                 <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">
                   {__("The contact details on this booking are the guest's.", "yatra")}
                 </div>
@@ -106,6 +153,15 @@ export const TravelAgencyPanel: React.FC<Props> = ({ bookingId, canEdit }) => {
             ) : (
               <div className="text-gray-500 dark:text-gray-400">
                 {__("Not booked through an agency.", "yatra")}
+                {given ? (
+                  <div className="text-gray-600 dark:text-gray-300">
+                    {sprintf(
+                      /* translators: %s: name of the discount, e.g. "Agency discount (10%)". */
+                      __("%s of an earlier agency is still included in the price.", "yatra"),
+                      given.label,
+                    )}
+                  </div>
+                ) : null}
               </div>
             )}
             {canEdit && agencies.length > 0 ? (
@@ -128,8 +184,31 @@ export const TravelAgencyPanel: React.FC<Props> = ({ bookingId, canEdit }) => {
                 </option>
               ))}
             </Select>
+            {discountOf(Number(choice)) ? (
+              <label className="flex items-center gap-2 text-sm text-gray-700 dark:text-gray-300">
+                <input
+                  type="checkbox"
+                  checked={applyDiscount}
+                  onChange={(e) => setApplyDiscount(e.target.checked)}
+                />
+                {sprintf(
+                  /* translators: %s: name of the discount, e.g. "Agency discount (10%)". */
+                  __("Apply %s", "yatra"),
+                  discountOf(Number(choice)),
+                )}
+              </label>
+            ) : null}
             <div className="flex gap-2">
-              <Button size="sm" onClick={save} disabled={saving}>
+              <Button
+                size="sm"
+                onClick={() =>
+                  save(
+                    Number(choice),
+                    applyDiscount && discountOf(Number(choice)) !== "",
+                  )
+                }
+                disabled={saving}
+              >
                 {saving ? __("Saving…", "yatra") : __("Save", "yatra")}
               </Button>
               <Button size="sm" variant="ghost" onClick={() => setEditing(false)}>

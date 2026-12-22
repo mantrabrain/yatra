@@ -839,6 +839,10 @@ class ReportsController extends BaseController
         uasort($methodBuckets, static function (array $a, array $b): int {
             return $b['revenue'] <=> $a['revenue'];
         });
+        // The Gateway Title operators know ("Pay on invoice"), not its stored id.
+        foreach ($methodBuckets as $method => $bucket) {
+            $methodBuckets[$method]['label'] = \Yatra\Services\BookingActivityService::paymentMethodLabel((string) $method);
+        }
         $paymentMethodBreakdown = array_values($methodBuckets);
 
         // ------------------------------------------------------------------

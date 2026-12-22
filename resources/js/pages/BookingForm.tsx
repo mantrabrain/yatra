@@ -27,7 +27,9 @@ import {
 } from "../lib/dateFormat";
 import { getCountrySelectOptions } from "../lib/countries";
 import { SearchableSelect } from "../components/ui/searchable-select";
-import { apiService } from "../lib/api-client";
+import { apiClient, apiService } from "../lib/api-client";
+import { isModuleActive } from "../lib/plugin-utils";
+import { paymentMethodLabel } from "../lib/payment-labels";
 import { usePermissions } from "../hooks/usePermissions";
 import { getCurrencySymbol } from "../data/currencies";
 import { Button } from "../components/ui/button";
@@ -261,13 +263,43 @@ const BookingForm: React.FC = () => {
             .filter((gw: any) => gw.enabled)
             .map((gw: any) => ({
               id: gw.id,
-              title: gw.title || gw.name,
+              title: gw.display_title || gw.title || gw.name,
             })),
         };
       }
       return { data: [] };
     },
   });
+
+  // "Pay by invoice" is offered at checkout only to the agency itself, so the
+  // gateway list above never has it here. Any booking linked to a travel
+  // agency may be put on its invoice, whenever the link was made.
+  const { data: bookingAgencyData } = useQuery({
+    queryKey: ["booking-travel-agency", bookingId],
+    queryFn: async () =>
+      await apiClient.get(`/bookings/${bookingId}/travel-agency`),
+    enabled:
+      isEditMode && isModuleActive("travel_agency") && can("yatra_view_bookings"),
+    retry: 1,
+  });
+  const paymentMethodOptions = useMemo(() => {
+    const options: { id: string; title: string }[] = [
+      ...(gatewaysData?.data ?? []),
+    ];
+    const add = (id: string) => {
+      if (id && !options.some((o) => o.id === id)) {
+        options.push({ id, title: paymentMethodLabel(id) });
+      }
+    };
+    if ((bookingAgencyData as any)?.data?.agency) {
+      add("agency_invoice");
+    }
+    // The booking's own method stays visible even when it is switched off.
+    if (options.length > 0) {
+      add(formData.payment_method);
+    }
+    return options;
+  }, [gatewaysData, bookingAgencyData, formData.payment_method]);
 
   // Fetch trips for dropdown - get all trips regardless of status
   const { data: tripsData, isLoading: isLoadingTrips } = useQuery({
@@ -2121,14 +2153,13 @@ const BookingForm: React.FC = () => {
                       <option value="">
                         {__("Select payment method", "yatra")}
                       </option>
-                      {gatewaysData?.data?.map((gw: any) => (
+                      {paymentMethodOptions.map((gw) => (
                         <option key={gw.id} value={gw.id}>
                           {gw.title}
                         </option>
                       ))}
                       {/* Fallback options if no gateways loaded */}
-                      {(!gatewaysData?.data ||
-                        gatewaysData.data.length === 0) && (
+                      {paymentMethodOptions.length === 0 && (
                         <>
                           <option value="pay_later">
                             {__("Pay Later", "yatra")}

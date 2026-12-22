@@ -150,6 +150,8 @@ class PaymentGatewayRegistry
             $definitions[$id] = [
                 'id' => $id,
                 'title' => $gateway->getTitle(),
+                // What customers see: the operator's Gateway Title when set.
+                'display_title' => $this->resolveGatewayTitle((string) $id),
                 'description' => $gateway->getDescription(),
                 'icon' => $gateway->getIcon(),
                 'sandbox_url' => $gateway->getSandboxUrl(),

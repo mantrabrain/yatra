@@ -876,6 +876,12 @@ class CustomerController extends BaseController
         $limit = (int) ($request->get_param('limit') ?: 10);
 
         $bookings = $this->customerService->getCustomerBookings($id, $limit);
+        foreach ($bookings as $booking) {
+            // The travel agency it was booked by, when Yatra Pro knows one.
+            $agency = \Yatra\Services\BookingService::agencyOf((int) ($booking->id ?? 0));
+            $booking->agency_id = $agency['agency_id'];
+            $booking->agency_name = $agency['agency_name'];
+        }
 
         return new WP_REST_Response([
             'success' => true,

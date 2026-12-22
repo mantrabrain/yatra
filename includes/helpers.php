@@ -1141,6 +1141,34 @@ function yatra_payment_gateway_label(?string $gatewayId, string $fallback = ''):
     return ucwords(str_replace(['_', '-'], ' ', $id));
 }
 
+if (!function_exists('yatra_booking_payment_reminders_enabled')) {
+    /**
+     * May Yatra remind someone by itself that this booking still owes money?
+     *
+     * Not when the booking is paid by invoice (it is settled on the travel
+     * agency's monthly statement), nor when staff switched the reminders off
+     * for this one booking.
+     *
+     * @param object $booking Booking row (id, payment_gateway, meta).
+     * @since 3.3.4
+     */
+    function yatra_booking_payment_reminders_enabled(object $booking): bool
+    {
+        $meta = json_decode((string) ($booking->meta ?? ''), true);
+        $enabled = !\Yatra\Services\BookingService::isByInvoice($booking)
+            && !(is_array($meta) && !empty($meta['payment_reminders_off']));
+
+        /**
+         * Filter whether automatic payment reminders are sent for a booking.
+         *
+         * @param bool   $enabled
+         * @param object $booking
+         * @since 3.3.4
+         */
+        return (bool) apply_filters('yatra_booking_payment_reminders_enabled', $enabled, $booking);
+    }
+}
+
 if (!function_exists('yatra_is_deferred_payment_gateway')) {
     /**
      * Is this a "pay later" kind of payment method — the customer is not
@@ -3545,7 +3573,7 @@ if (!function_exists('yatra_usage_track_event')) {
 if (!function_exists('yatra_trip_booking_closed_reason')) {
     /**
      * Why a trip can't be booked through Yatra's own checkout, or '' when it can:
-     * 'enquiry_only' (Pro "Disable Booking Calendar") or 'external' (a custom
+     * 'enquiry_only' (Pro "Disable Booking Calendar", or all its dates are over) or 'external' (a custom
      * booking link to another site). Admin-created bookings are not affected.
      *
      * @since 3.3.0
@@ -3565,6 +3593,10 @@ if (!function_exists('yatra_trip_booking_closed_reason')) {
         }
         if ($model->getExternalBookingUrl() !== '') {
             return 'external';
+        }
+        // All of the trip's own dates are over: enquiries only until a new one is added.
+        if ((new \Yatra\Services\AvailabilityResolutionService())->hasOnlyPastDates((int) $model->getId())) {
+            return 'enquiry_only';
         }
 
         return '';

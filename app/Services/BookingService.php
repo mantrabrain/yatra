@@ -156,7 +156,18 @@ class BookingService
 
         // Check total amount is positive
         $totalAmount = (float) ($data['total_amount'] ?? 0);
-        if ($totalAmount <= 0) {
+        /**
+         * Whether a booking whose total is exactly zero may be created, for
+         * example when an agreed discount covers the whole price. Refused by
+         * default: a zero total is otherwise a trip without a price.
+         *
+         * @since 3.3.4
+         *
+         * @param bool  $allowed Default false.
+         * @param array $data    Booking data.
+         */
+        $zeroAllowed = $totalAmount === 0.0 && (bool) apply_filters('yatra_allow_zero_total_booking', false, $data);
+        if ($totalAmount <= 0 && !$zeroAllowed) {
             return [
                 'success' => false,
                 'message' => __('Total amount must be greater than zero.', 'yatra')
@@ -1260,6 +1271,37 @@ class BookingService
     }
 
     /**
+     * The travel agency a booking was made by, as Yatra Pro answers it for the
+     * bookings list; id 0 and an empty name without one.
+     *
+     * @return array{agency_id: int, agency_name: string}
+     * @since 3.3.4
+     */
+    public static function agencyOf(int $bookingId): array
+    {
+        $item = $bookingId > 0
+            ? (array) apply_filters('yatra_admin_booking_list_item', ['id' => $bookingId], (object) ['id' => $bookingId])
+            : [];
+
+        return [
+            'agency_id' => (int) ($item['agency_id'] ?? 0),
+            'agency_name' => (string) ($item['agency_name'] ?? ''),
+        ];
+    }
+
+    /**
+     * Is this booking settled on its travel agency's monthly statement? Not
+     * when it has no agency (any more): then nobody would collect it.
+     *
+     * @since 3.3.4
+     */
+    public static function isByInvoice(object $booking): bool
+    {
+        return (string) ($booking->payment_gateway ?? '') === 'agency_invoice'
+            && self::agencyOf((int) ($booking->id ?? 0))['agency_id'] > 0;
+    }
+
+    /**
      * Format booking with all details for single view
      * 
      * @param object $booking Raw booking data
@@ -1279,6 +1321,10 @@ class BookingService
         $formatted['price_adjustments'] = is_array($bookingMeta) && isset($bookingMeta['price_adjustments']) && is_array($bookingMeta['price_adjustments'])
             ? array_values($bookingMeta['price_adjustments'])
             : [];
+
+        // Staff switched automatic payment reminders off for this booking.
+        $formatted['payment_by_invoice'] = self::isByInvoice($booking);
+        $formatted['payment_reminders_off'] = is_array($bookingMeta) && !empty($bookingMeta['payment_reminders_off']);
 
         // The gateway's name ("Book Now, Pay Later") for the booking screen,
         // which showed the stored key ("pay_later"). '' when unknown.

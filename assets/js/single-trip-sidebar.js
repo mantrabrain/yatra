@@ -141,7 +141,11 @@ function initializeMobileBookingForm() {
             // Get availability dates from global trip data with fallback
             let availabilityDates = [];
             try {
-                if (window.yatraTripData && Array.isArray(window.yatraTripData.availabilityDates)) {
+                // bookableDates: without dates whose booking cutoff has passed (same list as trip.js).
+                // Past ones are left out because the page may be cached.
+                if (window.yatraTripData && Array.isArray(window.yatraTripData.bookableDates) && window.yatraTripData.bookableDates.length) {
+                    availabilityDates = window.yatraTripData.bookableDates.filter(function (d) { return d >= todayStr; });
+                } else if (window.yatraTripData && Array.isArray(window.yatraTripData.availabilityDates)) {
                     availabilityDates = window.yatraTripData.availabilityDates;
                 }
             } catch (e) {

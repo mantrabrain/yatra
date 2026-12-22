@@ -48,6 +48,8 @@ class AdminAssetsProvider
                 ? (string) wp_timezone_string()
                 : 'UTC',
             'timezone' => \Yatra\Services\SettingsService::getString('timezone', 'UTC'),
+            // Gateway id => Gateway Title, so every screen names a method the same way.
+            'paymentMethodLabels' => self::paymentMethodLabels(),
             'apiUrl' => rest_url('yatra/v1'),
             'licenseStatus' => (function () {
                 $all = get_option('yatra_license', []);
@@ -182,6 +184,25 @@ class AdminAssetsProvider
             'geocodingNonce' => wp_create_nonce('yatra_geocoding_nonce'),
             'ajaxUrl' => admin_url('admin-ajax.php'),
         ]);
+    }
+
+    /** @return array<string, string> */
+    private static function paymentMethodLabels(): array
+    {
+        $labels = [];
+        try {
+            $registry = \Yatra\PaymentGateways\PaymentGatewayRegistry::getInstance();
+            foreach (array_keys($registry->getAll()) as $id) {
+                $title = $registry->resolveGatewayTitle((string) $id);
+                if ($title !== '') {
+                    $labels[(string) $id] = $title;
+                }
+            }
+        } catch (\Throwable $e) {
+            // The screens fall back to the stored id.
+        }
+
+        return $labels;
     }
 
     /**

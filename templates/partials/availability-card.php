@@ -58,7 +58,7 @@ $yatra_card_date_norm = static function ($v): string {
 $sel_norm = $yatra_card_date_norm($selected_date_filter ?? '');
 $card_date_norm = $yatra_card_date_norm($card['data_date'] ?? '');
 $is_selected_card = ($sel_norm !== '' && $card_date_norm !== '' && $sel_norm === $card_date_norm);
-$should_be_open = $is_selected_card || $index === 0;
+$should_be_open = $is_selected_card || ($index === 0 && ($open_first_card ?? true));
 
 // Apply Yatra date format to availability header dates when the controller returns ISO.
 $yatra_format_card_date_for_display = static function ($value): string {
@@ -201,11 +201,20 @@ $initial_total_price = $display_sale_price;
                         <div class="yatra-card-header-location"><?php echo esc_html($card['to_location'] ?? ''); ?></div>
                     </div>
                     
-                    <!-- Seats -->
+                    <!-- Seats (flexible dates: the group size limit per booking, which bookings don't reduce) -->
                     <div class="yatra-card-header-item">
+                        <?php if (!empty($card['is_flexible'])): ?>
+                        <div class="yatra-card-header-label"><?php esc_html_e('Group size', 'yatra'); ?></div>
+                        <div class="yatra-card-header-seats"><?php
+                            /* translators: %d: most travelers one booking can have. */
+                            echo esc_html(sprintf(__('Up to %d', 'yatra'), $seats_available));
+                        ?></div>
+                        <div class="yatra-card-header-sub"><?php esc_html_e('per booking', 'yatra'); ?></div>
+                        <?php else: ?>
                         <div class="yatra-card-header-label"><?php esc_html_e('Seats remaining', 'yatra'); ?></div>
                         <div class="yatra-card-header-seats <?php echo $is_limited ? 'limited' : ''; ?>"><?php echo esc_html($card['seats'] ?? '0'); ?></div>
                         <div class="yatra-card-header-sub"><?php esc_html_e('per departure', 'yatra'); ?></div>
+                        <?php endif; ?>
                     </div>
                     
                     <!-- Price (sale only; struck original + % badge sit in .yatra-card-badges-container with status) -->
@@ -263,11 +272,19 @@ $initial_total_price = $display_sale_price;
                                 <?php echo yatra_svg_icon('users', 'yatra-icon-sm'); ?>
                             </div>
                             <div class="yatra-card-info-content">
+                                <?php if (!empty($card['is_flexible'])): ?>
+                                <div class="yatra-card-info-label"><?php esc_html_e('Group size', 'yatra'); ?></div>
+                                <div class="yatra-card-info-value"><?php
+                                    /* translators: %d: most travelers one booking can have. */
+                                    echo esc_html(sprintf(_n('Up to %d traveler per booking', 'Up to %d travelers per booking', $seats_available, 'yatra'), $seats_available));
+                                ?></div>
+                                <?php else: ?>
                                 <div class="yatra-card-info-label"><?php esc_html_e('Seats left', 'yatra'); ?></div>
                                 <div class="yatra-card-info-value"><?php
                                     /* translators: %d: number of seats remaining. */
                                     echo esc_html(sprintf(_n('%d seat', '%d seats', $seats_available, 'yatra'), $seats_available));
                                 ?></div>
+                                <?php endif; ?>
                             </div>
                         </div>
                         

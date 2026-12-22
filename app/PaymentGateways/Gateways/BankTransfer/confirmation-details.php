@@ -84,7 +84,7 @@ if (!defined('ABSPATH')) {
             <div class="yatra-bank-info-item yatra-bank-amount">
                 <span class="yatra-bank-label"><?php esc_html_e('Amount to Transfer:', 'yatra'); ?></span>
                 <span class="yatra-bank-value yatra-bank-amount-value">
-                    <strong><?php echo esc_html(yatra_format_price($amount_due)); ?></strong>
+                    <strong><?php echo esc_html(yatra_format_price((float) $amount_due, null, false)); ?></strong>
                 </span>
             </div>
         </div>

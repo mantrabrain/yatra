@@ -26,6 +26,7 @@ import {
 import { apiClient } from "../../lib/api-client";
 import { __, sprintf } from "../../lib/i18n";
 import { formatYatraMoney } from "../../lib/currency-display";
+import { paymentMethodLabel } from "../../lib/payment-labels";
 import { Button } from "../ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "../ui/card";
 import { Modal } from "../ui/modal";
@@ -65,7 +66,7 @@ const useRefresh = (bookingId: number) => {
 // ---------------------------------------------------------------------------
 
 const METHODS: { value: string; label: () => string }[] = [
-  { value: "bank_transfer", label: () => __("Bank transfer", "yatra") },
+  { value: "bank_transfer", label: () => paymentMethodLabel("bank_transfer", __("Bank transfer", "yatra")) },
   { value: "cash", label: () => __("Cash", "yatra") },
   { value: "card_terminal", label: () => __("Card (terminal)", "yatra") },
   { value: "cheque", label: () => __("Cheque", "yatra") },

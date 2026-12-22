@@ -41,6 +41,12 @@ import { ResendEmailMenu } from "../components/bookings/ResendEmailMenu";
 import { TravelAgencyPanel } from "../components/bookings/TravelAgencyPanel";
 import { isModuleActive } from "../lib/plugin-utils";
 import {
+  CustomerLink,
+  scheduledPaymentsUrl,
+} from "../components/common/EntityLinks";
+import { PaymentRemindersSwitch } from "../components/bookings/PaymentRemindersSwitch";
+import { paymentMethodLabel } from "../lib/payment-labels";
+import {
   AdjustPriceButton,
   BookingActivityCard,
   CustomerRequestsCard,
@@ -147,6 +153,10 @@ const ViewBooking: React.FC = () => {
         return {
           id: data.id,
           booking_number: data.reference,
+          customer_id: Number((data as any).customer_id) || 0,
+          payment_gateway_id: String(data.payment_gateway || ""),
+          payment_reminders_off: !!(data as any).payment_reminders_off,
+          payment_by_invoice: !!(data as any).payment_by_invoice,
           customer_name:
             data.customer_name ||
             (data.contact?.first_name && data.contact?.last_name
@@ -201,7 +211,9 @@ const ViewBooking: React.FC = () => {
           payment_status: data.payment_status,
           booking_status: data.status,
           archived_at: (data as any).archived_at || null,
-          payment_method: data.payment_gateway_label || data.payment_gateway,
+          payment_method:
+            data.payment_gateway_label ||
+            paymentMethodLabel(data.payment_gateway),
           payment_date: data.payment_date,
           notes: data.special_requests,
           pickup_point: (data as any).pickup_point || null,
@@ -1162,6 +1174,29 @@ const ViewBooking: React.FC = () => {
                             </div>
                           );
                         })()}
+
+                        {isModuleActive("scheduled_payments") && (
+                          <div className="mt-3 pt-3 border-t border-gray-100 dark:border-gray-700 space-y-2">
+                            <a
+                              href={scheduledPaymentsUrl(
+                                String(booking.booking_number || ""),
+                              )}
+                              className="text-sm text-blue-600 dark:text-blue-400 hover:underline"
+                            >
+                              {__("Scheduled payments of this booking", "yatra")}
+                            </a>
+                            {Number(amountDue) > 0.009 ? (
+                              <PaymentRemindersSwitch
+                                bookingId={Number(booking.id)}
+                                off={!!(booking as any).payment_reminders_off}
+                                byInvoice={
+                                  !!(booking as any).payment_by_invoice
+                                }
+                                canEdit={can("yatra_edit_bookings")}
+                              />
+                            ) : null}
+                          </div>
+                        )}
                       </div>
                     );
                   })()}
@@ -1226,8 +1261,7 @@ const ViewBooking: React.FC = () => {
                               )}
                               <span className="ml-2 font-normal text-gray-500 dark:text-gray-400">
                                 {payment.payment_method_label ||
-                                  payment.gateway ||
-                                  ""}
+                                  paymentMethodLabel(payment.gateway)}
                               </span>
                             </div>
                             <div className="text-xs text-gray-500 dark:text-gray-400 truncate">
@@ -1305,7 +1339,9 @@ const ViewBooking: React.FC = () => {
               <CardContent className="space-y-3">
                 <div>
                   <div className="text-sm font-medium text-gray-900 dark:text-white mb-1">
-                    {booking.customer_name}
+                    <CustomerLink id={(booking as any).customer_id}>
+                      {booking.customer_name}
+                    </CustomerLink>
                   </div>
                   <div className="flex items-center gap-4 text-sm text-gray-600 dark:text-gray-400">
                     <div className="flex items-center gap-1.5">
@@ -1921,7 +1957,9 @@ const ViewBooking: React.FC = () => {
                       {booking.discount_code?.toLowerCase().includes("group") ||
                       booking.discount_code?.includes("GROUP")
                         ? __("Group Discount", "yatra")
-                        : __("Coupon Discount", "yatra")}
+                        : booking.discount_code
+                          ? __("Coupon Discount", "yatra")
+                          : __("Discount", "yatra")}
                     </div>
                   </div>
                   {booking.discount_code && (

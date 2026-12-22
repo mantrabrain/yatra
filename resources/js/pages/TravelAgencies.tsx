@@ -26,6 +26,7 @@ import {
   Copy,
   Sparkles,
   ArrowRight,
+  ArrowLeft,
 } from "lucide-react";
 import { __, sprintf } from "../lib/i18n";
 import { apiClient } from "../lib/api-client";
@@ -42,7 +43,14 @@ import { Modal } from "../components/ui/modal";
 import { ConfirmationDialog } from "../components/ui/confirmation-dialog";
 import { Card, CardContent } from "../components/ui/card";
 import { PageHeader } from "../components/common/PageHeader";
+import { DatePicker } from "../components/ui/date-picker";
+import {
+  BookingLink,
+  CustomerLink,
+  agencyUrl,
+} from "../components/common/EntityLinks";
 import { isModuleActive } from "../lib/plugin-utils";
+import { paymentMethodLabel } from "../lib/payment-labels";
 
 interface AgencyUser {
   id: number;
@@ -68,6 +76,22 @@ interface Agency {
   notes: string;
   status: string;
   bookings_count: number;
+  discount_type?: "" | "percentage" | "fixed";
+  discount_value?: number;
+}
+
+interface AgencyBooking {
+  id: number;
+  reference: string;
+  guest: string;
+  customer_id: number;
+  trip: string;
+  travel_date: string;
+  status: string;
+  payment_status: string;
+  currency: string;
+  total: number;
+  due: number;
 }
 
 interface StatementRow {
@@ -75,6 +99,7 @@ interface StatementRow {
   reference: string;
   travel_date: string;
   guest: string;
+  customer_id?: number;
   trip: string;
   travelers: number;
   status: string;
@@ -92,6 +117,7 @@ interface Statement {
 }
 
 type Tab = "agencies" | "statements" | "emails";
+type StatementSwitch = "notify_admin" | "attach_admin" | "send_agency";
 type Routing = Record<"booking" | "payment" | "trip", "agency" | "guest" | "both">;
 
 const EMPTY_FORM = {
@@ -105,6 +131,38 @@ const EMPTY_FORM = {
   payment_terms: "invoice" as "invoice" | "standard",
   users: "",
   notes: "",
+  discount_type: "" as "" | "percentage" | "fixed",
+  discount_value: "",
+};
+
+const AGENCY_BOOKINGS_PER_PAGE = 20;
+
+/** What a link opened this screen on (an agency, or one of its statements). */
+const fromUrl = () => {
+  const p = new URLSearchParams(window.location.search);
+  const month = p.get("month") || "";
+  const tab = p.get("tab");
+  return {
+    agency: Number(p.get("agency")) || 0,
+    month: /^\d{4}-\d{2}$/.test(month) ? month : "",
+    tab: (tab === "statements" || tab === "emails" ? tab : "agencies") as Tab,
+  };
+};
+
+const statementUrl = (agencyId: number) =>
+  `?page=yatra&subpage=travel-agencies&tab=statements&agency=${agencyId}`;
+
+const statusLabel = (status: string): string => {
+  const labels: Record<string, string> = {
+    confirmed: __("Confirmed", "yatra"),
+    completed: __("Completed", "yatra"),
+    pending: __("Pending", "yatra"),
+    cancelled: __("Cancelled", "yatra"),
+    refunded: __("Refunded", "yatra"),
+    paid: __("Paid", "yatra"),
+    partial: __("Partial", "yatra"),
+  };
+  return labels[status] || status || "—";
 };
 
 const thisMonth = (): string => {
@@ -167,7 +225,13 @@ const TravelAgencies: React.FC = () => {
     };
   }, []);
 
-  const [tab, setTab] = useState<Tab>("agencies");
+  const [opened] = useState(fromUrl);
+  const [tab, setTab] = useState<Tab>(opened.tab);
+  // The agency whose details are open (Agencies tab).
+  const [viewId, setViewId] = useState<number>(
+    opened.tab === "agencies" ? opened.agency : 0,
+  );
+  const [bookingsPage, setBookingsPage] = useState(1);
   const [showArchived, setShowArchived] = useState(false);
 
   // Agency form
@@ -180,14 +244,17 @@ const TravelAgencies: React.FC = () => {
   const [toRotate, setToRotate] = useState<Agency | null>(null);
 
   // Statements
-  const [stAgency, setStAgency] = useState<number>(0);
-  const [stMonth, setStMonth] = useState<string>(thisMonth());
+  const [stAgency, setStAgency] = useState<number>(
+    opened.tab === "statements" ? opened.agency : 0,
+  );
+  const [stMonth, setStMonth] = useState<string>(opened.month || thisMonth());
   const [payOpen, setPayOpen] = useState(false);
   const [pay, setPay] = useState({ amount: "", method: "bank_transfer", reference: "", date: "" });
   const [busy, setBusy] = useState<string>("");
 
   // Routing
   const [routing, setRouting] = useState<Routing | null>(null);
+  const [notices, setNotices] = useState<Record<StatementSwitch, boolean> | null>(null);
 
   const agenciesQuery = useQuery({
     queryKey: ["travel-agencies", showArchived],
@@ -196,6 +263,28 @@ const TravelAgencies: React.FC = () => {
     enabled: moduleAvailable,
   });
   const agencies: Agency[] = (agenciesQuery.data as any)?.data ?? [];
+  // Yatra Pro updates separately: show only what this version can do.
+  const features: string[] = (agenciesQuery.data as any)?.features ?? [];
+  const hasDiscount = features.includes("discount");
+
+  const agencyQuery = useQuery({
+    queryKey: ["travel-agencies", "one", viewId],
+    queryFn: async () => await apiClient.get(`/travel-agencies/${viewId}`),
+    enabled: moduleAvailable && viewId > 0,
+    retry: false,
+  });
+  const viewed: Agency | null = (agencyQuery.data as any)?.data ?? null;
+  const agencyBookingsQuery = useQuery({
+    queryKey: ["travel-agency-bookings", viewId, bookingsPage],
+    queryFn: async () =>
+      await apiClient.get(`/travel-agencies/${viewId}/bookings`, {
+        params: { page: bookingsPage, per_page: AGENCY_BOOKINGS_PER_PAGE },
+      }),
+    enabled: moduleAvailable && viewId > 0 && features.includes("bookings"),
+  });
+  const agencyBookings: AgencyBooking[] =
+    (agencyBookingsQuery.data as any)?.data ?? [];
+  const agencyBookingsMeta = (agencyBookingsQuery.data as any)?.meta ?? {};
   const activeAgencies = useMemo(() => agencies.filter((a) => a.status === "active"), [agencies]);
 
   useEffect(() => {
@@ -220,6 +309,8 @@ const TravelAgencies: React.FC = () => {
   useEffect(() => {
     const r = (settingsQuery.data as any)?.data?.routing;
     if (r) setRouting(r);
+    const n = (settingsQuery.data as any)?.data?.statements;
+    if (n) setNotices(n);
   }, [settingsQuery.data]);
 
   if (!moduleAvailable) {
@@ -248,6 +339,8 @@ const TravelAgencies: React.FC = () => {
       payment_terms: a.payment_terms,
       users: (a.users ?? []).map((u) => u.login).join(", "),
       notes: a.notes,
+      discount_type: a.discount_type || "",
+      discount_value: a.discount_value ? String(a.discount_value) : "",
     });
     setFormOpen(true);
   };
@@ -255,9 +348,18 @@ const TravelAgencies: React.FC = () => {
   const saveAgency = async () => {
     setSaving(true);
     try {
+      // An older Yatra Pro has no discount fields.
+      const { discount_type, discount_value, ...rest } = form;
+      const payload = hasDiscount
+        ? {
+            ...rest,
+            discount_type,
+            discount_value: discount_type ? Number(discount_value) || 0 : 0,
+          }
+        : rest;
       const res: any = editing
-        ? await apiClient.post(`/travel-agencies/${editing.id}`, form)
-        : await apiClient.post("/travel-agencies", form);
+        ? await apiClient.post(`/travel-agencies/${editing.id}`, payload)
+        : await apiClient.post("/travel-agencies", payload);
       setFormOpen(false);
       if (!editing && res?.code) {
         setNewCode({ agency: res.data?.name ?? form.name, code: res.code });
@@ -360,7 +462,10 @@ const TravelAgencies: React.FC = () => {
     if (!routing) return;
     setBusy("routing");
     try {
-      await apiClient.post("/travel-agencies/settings", { routing });
+      await apiClient.post("/travel-agencies/settings", {
+        routing,
+        ...(notices ? { statements: notices } : {}),
+      });
       showToast(__("Email settings saved.", "yatra"), "success");
       queryClient.invalidateQueries({ queryKey: ["travel-agency-settings"] });
     } catch (e) {
@@ -382,10 +487,219 @@ const TravelAgencies: React.FC = () => {
     </div>
   );
 
+  const discountText = (a: Agency): string => {
+    const value = Number(a.discount_value) || 0;
+    if (!a.discount_type || value <= 0) return "";
+    return a.discount_type === "percentage"
+      ? `${value}%`
+      : sprintf(
+          /* translators: %s: discount amount. */
+          __("%s per booking", "yatra"),
+          money(value, ""),
+        );
+  };
+
+  const openTab = (key: Tab) => {
+    setTab(key);
+    setViewId(0);
+    // Keep the address in step, so reloading stays on this tab.
+    const url = `?page=yatra&subpage=travel-agencies${key === "agencies" ? "" : `&tab=${key}`}`;
+    window.history.replaceState({}, "", url);
+  };
+
+  const noticeRow = (key: StatementSwitch, title: string, help: string) => (
+    <label className="flex items-start gap-3 py-3 border-b border-gray-100 dark:border-gray-700 last:border-0">
+      <input
+        type="checkbox"
+        className="mt-1"
+        checked={!!notices?.[key]}
+        disabled={!canEdit || !notices}
+        onChange={(e) =>
+          notices && setNotices({ ...notices, [key]: e.target.checked })
+        }
+      />
+      <span>
+        <span className="block font-medium text-gray-900 dark:text-white">
+          {title}
+        </span>
+        <span className="block text-sm text-gray-500 dark:text-gray-400">
+          {help}
+        </span>
+      </span>
+    </label>
+  );
+
+  const detail = (label: string, value: React.ReactNode) =>
+    value ? (
+      <div>
+        <div className="text-xs uppercase tracking-wide text-gray-500 dark:text-gray-400">
+          {label}
+        </div>
+        <div className="text-sm text-gray-900 dark:text-white whitespace-pre-line">
+          {value}
+        </div>
+      </div>
+    ) : null;
+
+  const agencyDetails = () => (
+    <div className="space-y-4" data-testid="travel-agency-details">
+      <a
+        href="?page=yatra&subpage=travel-agencies"
+        className="inline-flex items-center gap-1 text-sm text-blue-600 dark:text-blue-400 hover:underline"
+      >
+        <ArrowLeft className="w-4 h-4" />
+        {__("All agencies", "yatra")}
+      </a>
+      {agencyQuery.isLoading ? (
+        <div className="text-sm text-gray-500">{__("Loading…", "yatra")}</div>
+      ) : !viewed ? (
+        <p className="text-sm text-gray-600 dark:text-gray-300">
+          {__("This agency could not be found.", "yatra")}
+        </p>
+      ) : (
+        <>
+          <Card>
+            <CardContent className="p-6 space-y-5">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 className="text-lg font-semibold text-gray-900 dark:text-white">
+                  {viewed.name}
+                  {viewed.status !== "active" ? (
+                    <Badge className="ml-2 bg-gray-100 text-gray-600 text-xs">
+                      {__("Archived", "yatra")}
+                    </Badge>
+                  ) : null}
+                </h2>
+                <div className="flex gap-2">
+                  <Button
+                    variant="outline"
+                    onClick={() => {
+                      window.location.href = statementUrl(viewed.id);
+                    }}
+                  >
+                    <FileText className="w-4 h-4 mr-1" />
+                    {__("Statements", "yatra")}
+                  </Button>
+                  {canEdit && viewed.status === "active" ? (
+                    <Button onClick={() => openEdit(viewed)}>
+                      <Pencil className="w-4 h-4 mr-1" />
+                      {__("Edit", "yatra")}
+                    </Button>
+                  ) : null}
+                </div>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                {detail(__("Contact person", "yatra"), viewed.contact_name)}
+                {detail(__("Email", "yatra"), viewed.email)}
+                {detail(__("Billing email", "yatra"), viewed.billing_email)}
+                {detail(__("Phone", "yatra"), viewed.phone)}
+                {detail(__("VAT / tax number", "yatra"), viewed.vat_number)}
+                {detail(
+                  __("Payment terms", "yatra"),
+                  viewed.payment_terms === "invoice"
+                    ? paymentMethodLabel("agency_invoice", __("Pay by invoice", "yatra"))
+                    : __("Pays at checkout", "yatra"),
+                )}
+                {detail(__("Discount", "yatra"), discountText(viewed))}
+                {detail(__("Billing address", "yatra"), viewed.billing_address)}
+                {detail(
+                  __("WordPress users who book for this agency", "yatra"),
+                  (viewed.users ?? []).map((u) => u.login).join(", "),
+                )}
+                {detail(__("Internal notes", "yatra"), viewed.notes)}
+              </div>
+            </CardContent>
+          </Card>
+
+          {features.includes("bookings") ? (
+            <Card>
+              <CardContent className="p-0">
+                <h3 className="px-4 py-3 font-medium text-gray-900 dark:text-white border-b border-gray-100 dark:border-gray-700">
+                  {__("Bookings", "yatra")}
+                  {agencyBookingsMeta.total ? ` (${agencyBookingsMeta.total})` : ""}
+                </h3>
+                {agencyBookingsQuery.isLoading ? (
+                  <div className="p-6 text-sm text-gray-500">{__("Loading…", "yatra")}</div>
+                ) : agencyBookingsQuery.isError ? (
+                  <div className="p-6 text-sm text-red-600">
+                    {__("The bookings could not be loaded.", "yatra")}
+                  </div>
+                ) : agencyBookings.length === 0 ? (
+                  <div className="p-6 text-sm text-gray-600 dark:text-gray-300">
+                    {__("No bookings yet", "yatra")}
+                  </div>
+                ) : (
+                  <div className="overflow-x-auto">
+                    <table className="w-full text-sm">
+                      <thead className="bg-gray-50 dark:bg-gray-800 text-left text-xs uppercase text-gray-500 dark:text-gray-400">
+                        <tr>
+                          <th className="px-4 py-3">{__("Booking", "yatra")}</th>
+                          <th className="px-4 py-3">{__("Travel Date", "yatra")}</th>
+                          <th className="px-4 py-3">{__("Guest", "yatra")}</th>
+                          <th className="px-4 py-3">{__("Tour", "yatra")}</th>
+                          <th className="px-4 py-3">{__("Booking Status", "yatra")}</th>
+                          <th className="px-4 py-3">{__("Payment Status", "yatra")}</th>
+                          <th className="px-4 py-3 text-right">{__("Total", "yatra")}</th>
+                          <th className="px-4 py-3 text-right">{__("Due", "yatra")}</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
+                        {agencyBookings.map((b) => (
+                          <tr key={b.id}>
+                            <td className="px-4 py-3">
+                              <BookingLink id={b.id}>{b.reference}</BookingLink>
+                            </td>
+                            <td className="px-4 py-3 whitespace-nowrap">
+                              {b.travel_date ? formatDate(b.travel_date) : "—"}
+                            </td>
+                            <td className="px-4 py-3">
+                              <CustomerLink id={b.customer_id}>{b.guest || "—"}</CustomerLink>
+                            </td>
+                            <td className="px-4 py-3">{b.trip}</td>
+                            <td className="px-4 py-3">{statusLabel(b.status)}</td>
+                            <td className="px-4 py-3">{statusLabel(b.payment_status)}</td>
+                            <td className="px-4 py-3 text-right whitespace-nowrap">{money(b.total, b.currency)}</td>
+                            <td className="px-4 py-3 text-right whitespace-nowrap">{money(b.due, b.currency)}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+                {Number(agencyBookingsMeta.total_pages) > 1 ? (
+                  <div className="flex items-center justify-end gap-3 px-4 py-3 text-sm">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={bookingsPage <= 1}
+                      onClick={() => setBookingsPage(bookingsPage - 1)}
+                    >
+                      {__("Previous", "yatra")}
+                    </Button>
+                    <span>
+                      {bookingsPage} / {agencyBookingsMeta.total_pages}
+                    </span>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      disabled={bookingsPage >= Number(agencyBookingsMeta.total_pages)}
+                      onClick={() => setBookingsPage(bookingsPage + 1)}
+                    >
+                      {__("Next", "yatra")}
+                    </Button>
+                  </div>
+                ) : null}
+              </CardContent>
+            </Card>
+          ) : null}
+        </>
+      )}
+    </div>
+  );
+
   const tabButton = (key: Tab, label: string, Icon: any) => (
     <button
       type="button"
-      onClick={() => setTab(key)}
+      onClick={() => openTab(key)}
       className={`inline-flex items-center gap-2 px-4 py-2 text-sm font-medium border-b-2 -mb-px ${
         tab === key
           ? "border-blue-600 text-blue-600 dark:text-blue-400 dark:border-blue-400"
@@ -432,7 +746,7 @@ const TravelAgencies: React.FC = () => {
           "yatra",
         )}
         actions={
-          canEdit && tab === "agencies" ? (
+          canEdit && tab === "agencies" && viewId === 0 ? (
             <Button onClick={openCreate}>
               <Plus className="w-4 h-4 mr-1" />
               {__("Add agency", "yatra")}
@@ -447,7 +761,9 @@ const TravelAgencies: React.FC = () => {
         {tabButton("emails", __("Emails", "yatra"), Mail)}
       </div>
 
-      {tab === "agencies" && (
+      {tab === "agencies" && viewId > 0 && agencyDetails()}
+
+      {tab === "agencies" && viewId === 0 && (
         <Card>
           <CardContent className="p-0">
             <div className="flex items-center justify-end px-4 py-3 border-b border-gray-100 dark:border-gray-700">
@@ -486,7 +802,12 @@ const TravelAgencies: React.FC = () => {
                     {agencies.map((a) => (
                       <tr key={a.id} className={a.status !== "active" ? "opacity-60" : ""}>
                         <td className="px-4 py-3">
-                          <div className="font-medium text-gray-900 dark:text-white">{a.name}</div>
+                          <a
+                            href={agencyUrl(a.id)}
+                            className="font-medium text-blue-600 dark:text-blue-400 hover:underline"
+                          >
+                            {a.name}
+                          </a>
                           <div className="text-xs text-gray-500 dark:text-gray-400">
                             {[a.contact_name, a.email, a.phone].filter(Boolean).join(" · ")}
                           </div>
@@ -511,13 +832,18 @@ const TravelAgencies: React.FC = () => {
                         <td className="px-4 py-3">
                           {a.payment_terms === "invoice" ? (
                             <Badge className="bg-blue-100 text-blue-700 dark:bg-blue-900/20 dark:text-blue-300 text-xs">
-                              {__("Pay by invoice", "yatra")}
+                              {paymentMethodLabel("agency_invoice", __("Pay by invoice", "yatra"))}
                             </Badge>
                           ) : (
                             <Badge className="bg-gray-100 text-gray-700 dark:bg-gray-700 dark:text-gray-300 text-xs">
                               {__("Pays at checkout", "yatra")}
                             </Badge>
                           )}
+                          {discountText(a) ? (
+                            <div className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+                              {__("Discount", "yatra")}: {discountText(a)}
+                            </div>
+                          ) : null}
                           {a.status !== "active" ? (
                             <Badge className="ml-1 bg-gray-100 text-gray-600 text-xs">
                               {__("Archived", "yatra")}
@@ -527,7 +853,14 @@ const TravelAgencies: React.FC = () => {
                         <td className="px-4 py-3 font-mono text-xs text-gray-600 dark:text-gray-300">
                           {a.has_code ? `AG-····-${a.code_hint}` : "—"}
                         </td>
-                        <td className="px-4 py-3 text-right">{a.bookings_count}</td>
+                        <td className="px-4 py-3 text-right">
+                          <a
+                            href={agencyUrl(a.id)}
+                            className="text-blue-600 dark:text-blue-400 hover:underline"
+                          >
+                            {a.bookings_count}
+                          </a>
+                        </td>
                         <td className="px-4 py-3">
                           {canEdit && a.status === "active" ? (
                             <div className="flex justify-end gap-1">
@@ -556,7 +889,7 @@ const TravelAgencies: React.FC = () => {
       {tab === "statements" && (
         <Card>
           <CardContent className="p-6 space-y-5">
-            {activeAgencies.length === 0 && agencies.length === 0 ? (
+            {activeAgencies.length === 0 && agencies.length === 0 && !stAgency ? (
               <p className="text-sm text-gray-600 dark:text-gray-300">
                 {__("Add an agency first.", "yatra")}
               </p>
@@ -570,6 +903,12 @@ const TravelAgencies: React.FC = () => {
                       value={String(stAgency)}
                       onChange={(e) => setStAgency(Number(e.target.value))}
                     >
+                      {/* Opened from a link to an archived agency. */}
+                      {stAgency > 0 && !agencies.some((a) => a.id === stAgency) ? (
+                        <option value={stAgency}>
+                          {(statement as any)?.agency?.name || `#${stAgency}`}
+                        </option>
+                      ) : null}
                       {agencies.map((a) => (
                         <option key={a.id} value={a.id}>
                           {a.name}
@@ -579,11 +918,12 @@ const TravelAgencies: React.FC = () => {
                   </div>
                   <div className="md:w-48">
                     <Label htmlFor="ta-st-month">{__("Month travelled", "yatra")}</Label>
-                    <Input
+                    {/* A statement covers a whole month: any day picked selects its month. */}
+                    <DatePicker
                       id="ta-st-month"
-                      type="month"
-                      value={stMonth}
-                      onChange={(e) => e.target.value && setStMonth(e.target.value)}
+                      value={`${stMonth}-01`}
+                      displayFormat="MMMM yyyy"
+                      onChange={(date) => date && setStMonth(date.slice(0, 7))}
                     />
                   </div>
                   <div className="flex flex-wrap gap-2 md:ml-auto">
@@ -650,7 +990,7 @@ const TravelAgencies: React.FC = () => {
                               </a>
                             </td>
                             <td className="px-3 py-2">
-                              {r.guest}
+                              <CustomerLink id={r.customer_id}>{r.guest}</CustomerLink>
                               {r.travelers > 1 ? <span className="text-gray-500"> ×{r.travelers}</span> : null}
                             </td>
                             <td className="px-3 py-2">{r.trip}</td>
@@ -704,6 +1044,34 @@ const TravelAgencies: React.FC = () => {
               __("Tour emails", "yatra"),
               __("Pickup reminder before the tour, consent forms, review request.", "yatra"),
             )}
+            {notices ? (
+              <div className="pt-6" data-testid="statement-notices">
+                <h3 className="font-medium text-gray-900 dark:text-white">
+                  {__("Monthly statement", "yatra")}
+                </h3>
+                <p className="text-sm text-gray-500 dark:text-gray-400">
+                  {__(
+                    "When a month has ended, Yatra prepares the statement of each agency with tours in that month. Choose what happens then, starting with the current month.",
+                    "yatra",
+                  )}
+                </p>
+                {noticeRow(
+                  "notify_admin",
+                  __("Notify me", "yatra"),
+                  __("Email with a link to view or download the statement.", "yatra"),
+                )}
+                {noticeRow(
+                  "attach_admin",
+                  __("Send me the statement", "yatra"),
+                  __("Email with the statement attached as a PDF.", "yatra"),
+                )}
+                {noticeRow(
+                  "send_agency",
+                  __("Send the statement to the agency", "yatra"),
+                  __("Sent automatically, as a PDF attachment, to the agency's billing email.", "yatra"),
+                )}
+              </div>
+            ) : null}
             {canEdit ? (
               <div className="pt-4">
                 <Button onClick={saveRouting} disabled={!routing || busy !== ""}>
@@ -762,6 +1130,46 @@ const TravelAgencies: React.FC = () => {
           {field("users", __("WordPress users who book for this agency", "yatra"), {
             placeholder: __("usernames or emails, comma separated", "yatra"),
           })}
+          {hasDiscount ? (
+            <>
+              <div>
+                <Label htmlFor="ta-discount-type">{__("Agency discount", "yatra")}</Label>
+                <Select
+                  id="ta-discount-type"
+                  value={form.discount_type}
+                  onChange={(e) =>
+                    setForm({ ...form, discount_type: e.target.value as typeof form.discount_type })
+                  }
+                >
+                  <option value="">{__("No discount", "yatra")}</option>
+                  <option value="percentage">{__("Percentage", "yatra")}</option>
+                  <option value="fixed">{__("Fixed amount per booking", "yatra")}</option>
+                </Select>
+              </div>
+              {form.discount_type ? (
+                field(
+                  "discount_value",
+                  form.discount_type === "percentage"
+                    ? __("Discount (%)", "yatra")
+                    : __("Discount amount", "yatra"),
+                  {
+                    type: "number",
+                    min: "0",
+                    step: "0.01",
+                    ...(form.discount_type === "percentage" ? { max: "100" } : {}),
+                  },
+                )
+              ) : (
+                <div />
+              )}
+              <p className="md:col-span-2 -mt-2 text-xs text-gray-500 dark:text-gray-400">
+                {__(
+                  "Taken off automatically when the agency books at checkout. When you link a booking yourself, you are asked whether to apply it.",
+                  "yatra",
+                )}
+              </p>
+            </>
+          ) : null}
           <div className="md:col-span-2">
             <Label htmlFor="ta-notes">{__("Internal notes", "yatra")}</Label>
             <textarea
@@ -867,10 +1275,22 @@ const TravelAgencies: React.FC = () => {
               value={pay.method}
               onChange={(e) => setPay({ ...pay, method: e.target.value })}
             >
-              <option value="bank_transfer">{__("Bank transfer", "yatra")}</option>
+              <option value="bank_transfer">
+                {paymentMethodLabel("bank_transfer", __("Bank transfer", "yatra"))}
+              </option>
               <option value="cash">{__("Cash", "yatra")}</option>
               <option value="credit_card">{__("Card", "yatra")}</option>
             </Select>
+          </div>
+          <div>
+            <Label htmlFor="ta-pay-date">{__("Payment Date", "yatra")}</Label>
+            <DatePicker
+              id="ta-pay-date"
+              value={pay.date}
+              placeholder={__("Today", "yatra")}
+              maxDate={new Date()}
+              onChange={(date) => setPay({ ...pay, date })}
+            />
           </div>
           <div>
             <Label htmlFor="ta-pay-ref">{__("Reference", "yatra")}</Label>

@@ -44,6 +44,7 @@ import { ConditionalRender } from "../components/ui/conditional-render";
 import { ConfirmationDialog } from "../components/ui/confirmation-dialog";
 import { formatYatraMoney } from "../lib/currency-display";
 import { apiService, apiClient } from "../lib/api-client";
+import { AgencyLink, CustomerLink } from "../components/common/EntityLinks";
 import { formatDate as formatDateUtil } from "../lib/dateFormat";
 import { getErrorContext } from "../lib/errors";
 import { usePermissions } from "../hooks/usePermissions";
@@ -64,6 +65,8 @@ interface Booking {
   customer_email: string;
   /** Pro Travel Agencies: the agency that made the booking, if any. */
   agency_name?: string;
+  agency_id?: number;
+  customer_id?: number | null;
   trip_title: string;
   trip_id: number;
   trip_slug?: string;
@@ -773,20 +776,20 @@ const Bookings: React.FC = () => {
       visible: visibleColumns.customer,
       render: (booking: Booking) => (
         <div className="flex flex-col">
-          <span className="font-medium">
+          <CustomerLink id={booking.customer_id} className="font-medium">
             {booking.customer_name || __("Guest")}
-          </span>
+          </CustomerLink>
           <span className="text-xs text-muted-foreground">
             {booking.customer_email}
           </span>
           {booking.agency_name ? (
-            <span className="text-xs text-blue-700 dark:text-blue-300">
+            <AgencyLink id={booking.agency_id} className="text-xs">
               {sprintf(
                 /* translators: %s: travel agency name. */
                 __("via %s"),
                 booking.agency_name,
               )}
-            </span>
+            </AgencyLink>
           ) : null}
         </div>
       ),

@@ -1441,6 +1441,49 @@ class PaymentGatewayController extends BaseController
     }
 
     /**
+     * May the requester download this booking's documents (voucher, itinerary)?
+     *
+     * Staff; the booking's owner, as My Account lists bookings; a valid signed
+     * invoice_token for this booking or payment; or the guest's own checkout
+     * booking_token. A guest booking (no user) has no owner, so a logged-in
+     * stranger is refused: it used to skip the check and hand out the PDF.
+     *
+     * @since 3.3.4
+     */
+    public static function canAccessBookingDocuments(int $bookingId, WP_REST_Request $request, int $paymentId = 0): bool
+    {
+        if (current_user_can('manage_options') || current_user_can('yatra_view_bookings')) {
+            return true;
+        }
+
+        $booking = $bookingId > 0 ? (new BookingRepository())->find($bookingId) : null;
+        if (!$booking) {
+            return false;
+        }
+
+        $currentUserId = (int) get_current_user_id();
+        if ($currentUserId > 0 && (new \Yatra\Services\CustomerService())->userOwnsBooking($currentUserId, $booking)) {
+            return true;
+        }
+
+        $invoiceToken = sanitize_text_field((string) ($request->get_param('invoice_token') ?? ''));
+        if ($invoiceToken !== '' && (self::verifyInvoiceToken($invoiceToken, 0, $bookingId)
+            || ($paymentId > 0 && self::verifyInvoiceToken($invoiceToken, $paymentId, $bookingId)))) {
+            return true;
+        }
+
+        $bookingToken = sanitize_text_field((string) ($request->get_param('booking_token') ?? ''));
+        if ($bookingToken !== '' && (bool) SettingsService::get('allow_guest_checkout', true)) {
+            $session = get_transient($bookingToken);
+            if (is_array($session) && (int) ($session['booking_id'] ?? 0) === $bookingId) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
      * Download travel voucher PDF for a booking
      */
     public function download_voucher(WP_REST_Request $request)
@@ -1460,18 +1503,11 @@ class PaymentGatewayController extends BaseController
             return new WP_Error('payment_not_found', __('Payment not found.', 'yatra'), ['status' => 404]);
         }
 
-        // Verify user is logged in and owns this payment (or is admin)
-        $currentUserId = get_current_user_id();
-        $bookingUserId = (int) ($payment->booking_user_id ?? $payment->user_id ?? 0);
-        
-        // Must be logged in
-        if (!$currentUserId) {
-            return new WP_Error('unauthorized', __('You must be logged in to download vouchers.', 'yatra'), ['status' => 401]);
-        }
-        
-        // Must own the booking or be admin
-        if ($bookingUserId && $currentUserId !== $bookingUserId && !current_user_can('manage_options')) {
-            return new WP_Error('forbidden', __('You do not have permission to access this voucher.', 'yatra'), ['status' => 403]);
+        // Staff, the booking's owner, or a token for this booking (guest bookings have no owner).
+        if (!self::canAccessBookingDocuments((int) ($payment->booking_id ?? 0), $request, (int) $payment->id)) {
+            return get_current_user_id()
+                ? new WP_Error('forbidden', __('You do not have permission to access this voucher.', 'yatra'), ['status' => 403])
+                : new WP_Error('unauthorized', __('You must be logged in to download vouchers.', 'yatra'), ['status' => 401]);
         }
 
         // Get trip details if available
@@ -1604,18 +1640,11 @@ class PaymentGatewayController extends BaseController
             return new WP_Error('payment_not_found', __('Payment not found.', 'yatra'), ['status' => 404]);
         }
 
-        // Verify user is logged in and owns this payment (or is admin)
-        $currentUserId = get_current_user_id();
-        $bookingUserId = (int) ($payment->booking_user_id ?? $payment->user_id ?? 0);
-        
-        // Must be logged in
-        if (!$currentUserId) {
-            return new WP_Error('unauthorized', __('You must be logged in to download itineraries.', 'yatra'), ['status' => 401]);
-        }
-        
-        // Must own the booking or be admin
-        if ($bookingUserId && $currentUserId !== $bookingUserId && !current_user_can('manage_options')) {
-            return new WP_Error('forbidden', __('You do not have permission to access this itinerary.', 'yatra'), ['status' => 403]);
+        // Staff, the booking's owner, or a token for this booking (guest bookings have no owner).
+        if (!self::canAccessBookingDocuments((int) ($payment->booking_id ?? 0), $request, (int) $payment->id)) {
+            return get_current_user_id()
+                ? new WP_Error('forbidden', __('You do not have permission to access this itinerary.', 'yatra'), ['status' => 403])
+                : new WP_Error('unauthorized', __('You must be logged in to download itineraries.', 'yatra'), ['status' => 401]);
         }
 
         // Delegate all the template-data composition + PDF rendering to

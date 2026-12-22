@@ -920,6 +920,38 @@ class CustomerService
         return $booking;
     }
 
+    /**
+     * Is this booking the user's own, as My Account lists them: booked by the
+     * user, for the user's customer record, or with the user's email address.
+     *
+     * @param object $booking Booking row (user_id, customer_id, contact_email).
+     * @since 3.3.4
+     */
+    public function userOwnsBooking(int $userId, object $booking): bool
+    {
+        if ($userId <= 0) {
+            return false;
+        }
+
+        $bookingUserId = isset($booking->user_id) ? (int) $booking->user_id : 0;
+        if ($bookingUserId > 0 && $bookingUserId === $userId) {
+            return true;
+        }
+
+        $customer = $this->getCustomerByUserId($userId);
+        $customerId = $customer ? (int) ($customer['id'] ?? 0) : 0;
+        $bookingCustomerId = isset($booking->customer_id) ? (int) $booking->customer_id : 0;
+        if ($customerId > 0 && $bookingCustomerId > 0 && $bookingCustomerId === $customerId) {
+            return true;
+        }
+
+        $user = get_userdata($userId);
+        $userEmail = ($user && !empty($user->user_email)) ? (string) $user->user_email : '';
+        $bookingEmail = isset($booking->contact_email) ? (string) $booking->contact_email : '';
+
+        return $userEmail !== '' && $bookingEmail !== '' && strtolower($userEmail) === strtolower($bookingEmail);
+    }
+
     public function getBookingDetailsForUser(int $userId, int $bookingId): ?array
     {
         if ($userId <= 0 || $bookingId <= 0) {
@@ -931,28 +963,7 @@ class CustomerService
             return null;
         }
 
-        $user = get_userdata($userId);
-        $userEmail = ($user && !empty($user->user_email)) ? (string) $user->user_email : '';
-
-        $customer = $this->getCustomerByUserId($userId);
-        $customerId = $customer ? (int) ($customer['id'] ?? 0) : 0;
-
-        $bookingUserId = isset($booking->user_id) ? (int) $booking->user_id : 0;
-        $bookingCustomerId = isset($booking->customer_id) ? (int) $booking->customer_id : 0;
-        $bookingEmail = isset($booking->contact_email) ? (string) $booking->contact_email : '';
-
-        $allowed = false;
-        if ($bookingUserId > 0 && $bookingUserId === $userId) {
-            $allowed = true;
-        }
-        if (!$allowed && $customerId > 0 && $bookingCustomerId > 0 && $bookingCustomerId === $customerId) {
-            $allowed = true;
-        }
-        if (!$allowed && $userEmail !== '' && $bookingEmail !== '' && strtolower($userEmail) === strtolower($bookingEmail)) {
-            $allowed = true;
-        }
-
-        if (!$allowed) {
+        if (!$this->userOwnsBooking($userId, $booking)) {
             return null;
         }
 

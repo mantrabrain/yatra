@@ -1292,6 +1292,22 @@ class TransactionalEmailTemplateService
             ? mysql2date(get_option('date_format'), (string) $booking->travel_date)
             : '';
 
+        // A plain booking row has no trip title: some callers load one without
+        // the trip, and {{trip_name}} then arrived empty in the real email.
+        $tripTitle = (string) ($booking->trip_title ?? '');
+        $tripSlug = (string) ($booking->trip_slug ?? '');
+        if (($tripTitle === '' || $tripSlug === '') && (int) ($booking->trip_id ?? 0) > 0) {
+            try {
+                $trip = (new \Yatra\Repositories\TripRepository())->find((int) $booking->trip_id);
+                if ($trip) {
+                    $tripTitle = $tripTitle !== '' ? $tripTitle : (string) ($trip->title ?? '');
+                    $tripSlug = $tripSlug !== '' ? $tripSlug : (string) ($trip->slug ?? '');
+                }
+            } catch (\Throwable $e) {
+                // The email is still worth sending without the trip name.
+            }
+        }
+
         $bookingId = (int) ($booking->id ?? 0);
         $base = [
             'customer_name' => trim((string) (($booking->contact_first_name ?? '') . ' ' . ($booking->contact_last_name ?? ''))),
@@ -1305,10 +1321,10 @@ class TransactionalEmailTemplateService
             // Trip context for per-trip template selection (Pro overrides) and
             // for {{trip_id}}; "0" when the booking has no trip.
             'trip_id' => (string) (int) ($booking->trip_id ?? 0),
-            'trip_name' => (string) ($booking->trip_title ?? ''),
+            'trip_name' => $tripTitle,
             'trip_code' => self::tripCodeOf((int) ($booking->trip_id ?? 0)),
-            'trip_url' => !empty($booking->trip_slug)
-                ? home_url('/' . SettingsService::getTripBase() . '/' . rawurlencode((string) $booking->trip_slug) . '/')
+            'trip_url' => $tripSlug !== ''
+                ? home_url('/' . SettingsService::getTripBase() . '/' . rawurlencode($tripSlug) . '/')
                 : home_url('/'),
             'travel_date' => $travelDate,
             'travelers_count' => (string) (int) ($booking->travelers_count ?? 0),

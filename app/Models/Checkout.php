@@ -436,12 +436,13 @@ class Checkout
     
     public function getFormattedNetTotal(): string
     {
-        return $this->formatPrice($this->getNetTotal());
+        // A discount that covers the whole price leaves a real 0, not a missing price.
+        return yatra_format_price($this->getNetTotal(), $this->getCurrency(), $this->getSubtotal() <= 0);
     }
     
     public function getFormattedAmountDue(): string
     {
-        return $this->formatPrice($this->getAmountDue());
+        return yatra_format_price($this->getAmountDue(), $this->getCurrency(), $this->getSubtotal() <= 0);
     }
     
     public function getFormattedCouponDiscount(): string

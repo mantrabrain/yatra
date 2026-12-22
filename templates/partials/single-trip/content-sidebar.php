@@ -16,8 +16,8 @@ if (!defined('ABSPATH')) {
             : [];
     }
 
-    // Pro: check whether this trip has booking disabled (enquiry-only mode)
-    $booking_disabled = method_exists($trip, 'isBookingDisabled') && $trip->isBookingDisabled();
+    // Enquiry only: Pro's "Disable Booking Calendar", or all of the trip's dates are over
+    $booking_disabled = yatra_trip_booking_closed_reason($trip) === 'enquiry_only';
     // Custom booking link (3.3): the trip is booked on another site.
     $external_booking_url = method_exists($trip, 'getExternalBookingUrl') ? $trip->getExternalBookingUrl() : '';
 

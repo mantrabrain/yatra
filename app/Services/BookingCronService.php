@@ -302,7 +302,7 @@ class BookingCronService
 
         $amount_due = (float) ($booking->amount_due ?? 0);
         $extra = '';
-        if ($amount_due > 0) {
+        if ($amount_due > 0 && yatra_booking_payment_reminders_enabled($booking)) {
             $extra = '<p><strong>' . esc_html__('Payment reminder', 'yatra') . '</strong></p>'
                 . '<p>' . esc_html(sprintf(
                     /* translators: %s: formatted outstanding balance amount. */

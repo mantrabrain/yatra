@@ -40,6 +40,9 @@ $max_travelers = (int) ($trip_data->max_travelers ?? 20);
             </div>
         </div>
         <p class="yatra-availability-subtitle"><?php esc_html_e('Choose your preferred departure date and book your spot', 'yatra'); ?></p>
+        <?php if (!empty($availability_date_notice)): ?>
+        <p class="yatra-availability-date-notice" role="status"><?php echo esc_html($availability_date_notice); ?></p>
+        <?php endif; ?>
     </div>
 
     <?php if (!empty($month_filters)):
@@ -92,7 +95,7 @@ $max_travelers = (int) ($trip_data->max_travelers ?? 20);
             <?php echo yatra_svg_icon('calendar-check', 'yatra-icon-xl'); ?>
         </div>
         <h3><?php esc_html_e('Available on Request', 'yatra'); ?></h3>
-        <p><?php esc_html_e('This trip is available on request. No specific departure dates are set, so you can book this trip for your preferred dates.', 'yatra'); ?></p>
+        <p><?php esc_html_e('No departure dates are open for booking at the moment. Send us an enquiry and we will help you find a date.', 'yatra'); ?></p>
 
         <div class="yatra-availability-empty-info">
             <div class="yatra-availability-empty-info-item">
@@ -104,22 +107,10 @@ $max_travelers = (int) ($trip_data->max_travelers ?? 20);
                     <span class="yatra-availability-empty-info-value"><?php echo esc_html($trip_capacity_display); ?> <?php esc_html_e('travelers', 'yatra'); ?></span>
                 </div>
             </div>
-            <div class="yatra-availability-empty-info-item">
-                <div class="yatra-availability-empty-info-icon">
-                    <?php echo yatra_svg_icon('calendar', 'yatra-icon-md'); ?>
-                </div>
-                <div class="yatra-availability-empty-info-text">
-                    <span class="yatra-availability-empty-info-label"><?php esc_html_e('Booking', 'yatra'); ?></span>
-                    <span class="yatra-availability-empty-info-value"><?php esc_html_e('Flexible dates', 'yatra'); ?></span>
-                </div>
-            </div>
         </div>
 
         <div class="yatra-availability-empty-actions">
-            <button type="button" class="yatra-btn yatra-btn-primary yatra-btn-large" onclick="yatraBookNow()">
-                <?php esc_html_e('Book Now', 'yatra'); ?>
-            </button>
-            <button type="button" class="yatra-btn yatra-btn-outline yatra-btn-large" onclick="yatraMakeEnquiry()">
+            <button type="button" class="yatra-btn yatra-btn-primary yatra-btn-large" onclick="window.YatraEnquiry?.open?.(); return false;">
                 <?php esc_html_e('Make Enquiry', 'yatra'); ?>
             </button>
         </div>

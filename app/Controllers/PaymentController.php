@@ -241,6 +241,9 @@ class PaymentController extends BaseController
 
         $result = $this->paymentService->getPayments($filters);
         $result['data'] = $this->withBookingPaymentSchedule((array) $result['data']);
+        foreach ($result['data'] as $i => $payment) {
+            $result['data'][$i] = (array) $payment + \Yatra\Services\BookingService::agencyOf((int) ($payment['booking_id'] ?? 0));
+        }
 
         return new WP_REST_Response([
             'data' => $result['data'],
@@ -335,6 +338,7 @@ class PaymentController extends BaseController
         if (!$payment) {
             return new WP_Error('payment_not_found', 'Payment not found', ['status' => 404]);
         }
+        $payment += \Yatra\Services\BookingService::agencyOf((int) ($payment['booking_id'] ?? 0));
 
         return new WP_REST_Response($payment, 200);
     }

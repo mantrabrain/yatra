@@ -4,7 +4,7 @@ Tags: tour-booking, travel-booking, tour-operator, travel, travel-agency
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.3.3
+Stable tag: 3.3.4
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -283,6 +283,21 @@ Three plans — Starter, Growth and Scale — each yearly or lifetime (pay once)
 9. Run offers without spreadsheets — coupon codes with usage limits, expiry dates and live status
 
 == Changelog ==
+
+= 3.3.4 — 22 December 2026 =
+* Security - Travel vouchers and itineraries of guest bookings could be downloaded by any logged-in user, for example a subscriber. They now need the booking's owner, staff, or the guest's own booking link. Thanks to Zen for the responsible report.
+* Fix - The trip page no longer shows a departure that does not exist. When no date was open (all blocked, closed, or past their booking cutoff), the availability list showed a made-up one a week ahead, which visitors could book.
+* Fix - Trip page: checking availability could open the next day instead of the date picked. The calendar now offers only dates open for booking, starts on the first of them, and only the picked date opens. If a date has closed meanwhile, the page says so and names the closest one.
+* Fix - Trips without set dates (flexible booking) showed their Maximum Travelers as "Seats remaining", a number bookings never lowered. The availability list now shows it as the group size per booking.
+* Change - A trip whose own dates and recurring rules are all in the past now takes enquiries only, instead of opening every day of the coming year for booking. It can be booked again as soon as you add a new date. Trips that never had dates (flexible booking) are not affected.
+* Fix - Editing a booking linked to a travel agency (Yatra Pro): "Pay on Invoice" can now be chosen as the payment method, also when the agency was assigned after the booking was made.
+* Fix - Reports → Booking Overview: the Revenue Trend chart was empty.
+* Fix - Emails: {{trip_name}} and {{trip_url}} could be empty in payment emails, for example "Scheduled payment succeeded", although the preview showed them.
+* New - Admin screens show the Gateway Title you set in Settings → Payments wherever a payment method appears.
+* New - Customer details: the booking history links to each booking and shows its payment status next to the booking status.
+* New - Bookings, customers, payments, scheduled payments and travel agencies link to each other.
+* New - Travel agencies (with Yatra Pro 3.3.4): click an agency to see and edit its details and its bookings, set a discount per agency, choose monthly statement emails, and pick statement dates with the same date picker as bookings.
+* New - Booking screen (with Yatra Pro 3.3.4): switch automatic payment reminders off for a single booking.
 
 = 3.3.3 — 13 December 2026 =
 * New - Archive bookings: hide old bookings from the bookings list without deleting them (row menu, bulk action or the booking screen). Bookings → Archived shows them and restores them. Status, payments, emails and reports are not affected.
@@ -693,6 +708,9 @@ _With thanks to [Vista-Tours](https://vista-tours.de) for extensive beta testing
 **Older versions:** the full history is in [changelog.txt](https://plugins.svn.wordpress.org/yatra/trunk/changelog.txt).
 
 == Upgrade Notice ==
+
+= 3.3.4 =
+Security fix: guest bookings' travel vouchers and itineraries could be downloaded by any logged-in user. Also fixes the trip page opening the day after the date picked, a made-up departure on trips with no open date, an empty Revenue Trend chart and empty trip names in payment emails. Trips with only past dates now take enquiries only until you add a new date. Update Yatra Pro to 3.3.4 too; either can be updated first.
 
 = 3.3.3 =
 Fixes Scheduled Payments scheduling a Stripe deposit's balance as a payment link instead of Auto-Charge, admin screens that crashed or showed an old version after an update, and login after booking-email verification. Adds archiving bookings, payment-link reminders and social login buttons. Safe to update; update Yatra Pro to 3.3.3 too.

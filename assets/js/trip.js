@@ -1559,8 +1559,13 @@ if (typeof window.yatraNumOr !== 'function') {
           String(today.getMonth() + 1).padStart(2, '0') + '-' +
           String(today.getDate()).padStart(2, '0');
 
-      // Default to the next departure when the trip has fixed dates, otherwise today
-      const defaultDateStr = this.dateInput.dataset.firstDeparture || todayStr;
+      // Dates open for booking. Another day can't be picked: checking it would open
+      // a different date than the one chosen. (Past ones: the page may be cached.)
+      const listed = window.yatraTripData && window.yatraTripData.bookableDates;
+      const bookableDates = (Array.isArray(listed) ? listed : []).filter((d) => d >= todayStr);
+
+      // Default to the next bookable date, otherwise the next departure or today
+      const defaultDateStr = bookableDates[0] || this.dateInput.dataset.firstDeparture || todayStr;
       this.dateInput.value = defaultDateStr;
 
       // Enable button since we have a default date
@@ -1577,6 +1582,7 @@ if (typeof window.yatraNumOr !== 'function') {
       const altFormat = getTripAltDateFormat();
 
       this.datepickerInstance = flatpickr(this.dateInput, {
+        ...(bookableDates.length ? { enable: bookableDates } : {}),
         // Keep backend value stable (Y-m-d), only change display
         dateFormat: 'Y-m-d',
         altInput: true,

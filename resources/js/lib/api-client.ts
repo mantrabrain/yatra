@@ -728,6 +728,10 @@ export const apiService = {
     apiClient.post(API_ENDPOINTS.SCHEDULED_PAYMENT_CANCEL(id), {}),
   getOutstandingBalances: (params?: Record<string, any>) =>
     apiClient.get(API_ENDPOINTS.SCHEDULED_PAYMENTS_OUTSTANDING, { params }),
+  setBookingPaymentReminders: (bookingId: string | number, enabled: boolean) =>
+    apiClient.post(API_ENDPOINTS.SCHEDULED_PAYMENT_REMINDERS(bookingId), {
+      enabled,
+    }),
   sendBalancePaymentLink: (bookingId: string | number) =>
     apiClient.post(API_ENDPOINTS.SCHEDULED_PAYMENT_SEND_LINK(bookingId), {}),
 

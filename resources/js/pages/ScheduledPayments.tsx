@@ -17,6 +17,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   CalendarClock,
   Ban,
+  Bell,
+  BellOff,
   Link as LinkIcon,
   CreditCard,
   AlertCircle,
@@ -41,6 +43,12 @@ import {
   Table as SharedTable,
 } from "../components/shared";
 import { isModuleActive } from "../lib/plugin-utils";
+import {
+  AgencyLink,
+  CustomerLink,
+  searchFromUrl,
+} from "../components/common/EntityLinks";
+import { paymentMethodLabel } from "../lib/payment-labels";
 import PremiumUpgradeCard from "./premium-pages/ScheduledPayments";
 import { useListPreference } from "../hooks/useListPreference";
 
@@ -70,6 +78,13 @@ interface ScheduledPayment {
   /** The payment that settled a Paid row (Yatra Pro 3.3.2+). */
   payment_id?: number | null;
   payment_reference?: string;
+  gateway_label?: string;
+  customer_id?: number;
+  agency_id?: number;
+  agency_name?: string;
+  /** Undefined with a Yatra Pro that has no per-booking switch. */
+  reminders_off?: boolean;
+  by_invoice?: boolean;
 }
 
 /** A balance still owed on a live booking, with nothing scheduled to collect it. */
@@ -88,6 +103,12 @@ interface OutstandingBalance {
   payment_gateway: string;
   payment_method: string;
   not_scheduled_reason: string;
+  payment_gateway_label?: string;
+  customer_id?: number;
+  agency_id?: number;
+  agency_name?: string;
+  /** Undefined with a Yatra Pro that has no per-booking switch. */
+  reminders_off?: boolean;
 }
 
 const PER_PAGE = 20;
@@ -107,7 +128,7 @@ const bookingUrl = (id: number) =>
   `?page=yatra&subpage=bookings&action=view&id=${id}`;
 
 const ScheduledPayments: React.FC = () => {
-  const [searchTerm, setSearchTerm] = useState("");
+  const [searchTerm, setSearchTerm] = useState(searchFromUrl);
   const [statusFilter, setStatusFilter] = useListPreference<string>(
     "scheduled-payments",
     "statusFilter",
@@ -325,9 +346,18 @@ const ScheduledPayments: React.FC = () => {
             </span>
           )}
           {item.customer_name ? (
-            <span className="text-xs text-gray-500 dark:text-gray-400">
+            <CustomerLink id={item.customer_id} className="text-xs">
               {item.customer_name}
-            </span>
+            </CustomerLink>
+          ) : null}
+          {item.agency_name ? (
+            <AgencyLink id={item.agency_id} className="text-xs">
+              {sprintf(
+                /* translators: %s: travel agency name. */
+                __("via %s", "yatra"),
+                item.agency_name,
+              )}
+            </AgencyLink>
           ) : null}
           {!item.booking_exists ? (
             <span className="text-xs text-red-600 dark:text-red-400">
@@ -364,18 +394,31 @@ const ScheduledPayments: React.FC = () => {
       label: __("Collection", "yatra"),
       visible: true,
       sortable: true,
-      render: (item: ScheduledPayment) =>
-        item.collection_method === "auto" ? (
-          <span className="inline-flex items-center gap-1.5 text-sm">
-            <CreditCard className="w-3.5 h-3.5" />
-            {__("Auto-charge", "yatra")}
-          </span>
-        ) : (
-          <span className="inline-flex items-center gap-1.5 text-sm">
-            <LinkIcon className="w-3.5 h-3.5" />
-            {__("Payment link", "yatra")}
-          </span>
-        ),
+      render: (item: ScheduledPayment) => (
+        <div className="flex flex-col">
+          {item.collection_method === "auto" ? (
+            <span className="inline-flex items-center gap-1.5 text-sm">
+              <CreditCard className="w-3.5 h-3.5" />
+              {__("Auto-charge", "yatra")}
+            </span>
+          ) : (
+            <span className="inline-flex items-center gap-1.5 text-sm">
+              <LinkIcon className="w-3.5 h-3.5" />
+              {__("Payment link", "yatra")}
+            </span>
+          )}
+          {item.gateway ? (
+            <span className="text-xs text-gray-500 dark:text-gray-400">
+              {item.gateway_label || paymentMethodLabel(item.gateway)}
+            </span>
+          ) : null}
+          {item.reminders_off && item.status === "pending" ? (
+            <span className="text-xs text-gray-500 dark:text-gray-400">
+              {__("Automatic reminders are off", "yatra")}
+            </span>
+          ) : null}
+        </div>
+      ),
     },
     {
       key: "status",
@@ -385,6 +428,11 @@ const ScheduledPayments: React.FC = () => {
       render: (item: ScheduledPayment) => (
         <div className="flex flex-col gap-1">
           {getStatusBadge(item.status)}
+          {item.by_invoice && item.status === "pending" ? (
+            <span className="text-xs text-gray-500 dark:text-gray-400">
+              {__("On hold: the booking is paid by invoice", "yatra")}
+            </span>
+          ) : null}
           {item.status === "completed" && item.payment_id ? (
             <span className="text-xs text-gray-500 dark:text-gray-400">
               {__("Paid by", "yatra")}{" "}
@@ -419,6 +467,8 @@ const ScheduledPayments: React.FC = () => {
   /** Why nothing is collecting this balance — plain wording for operators. */
   const notScheduledLabel = (reason: string): string => {
     switch (reason) {
+      case "reminders_off":
+        return __("Automatic reminders are off for this booking", "yatra");
       case "no_payment_yet":
         return __("No payment received yet", "yatra");
       case "anchored_to_booking":
@@ -454,9 +504,18 @@ const ScheduledPayments: React.FC = () => {
             </span>
           )}
           {item.customer_name ? (
-            <span className="text-xs text-gray-500 dark:text-gray-400">
+            <CustomerLink id={item.customer_id} className="text-xs">
               {item.customer_name}
-            </span>
+            </CustomerLink>
+          ) : null}
+          {item.agency_name ? (
+            <AgencyLink id={item.agency_id} className="text-xs">
+              {sprintf(
+                /* translators: %s: travel agency name. */
+                __("via %s", "yatra"),
+                item.agency_name,
+              )}
+            </AgencyLink>
           ) : null}
         </div>
       ),
@@ -503,6 +562,18 @@ const ScheduledPayments: React.FC = () => {
       ),
     },
     {
+      key: "method",
+      label: __("Payment Method", "yatra"),
+      visible: true,
+      render: (item: OutstandingBalance) => (
+        <span className="text-sm text-gray-600 dark:text-gray-300">
+          {item.payment_gateway_label ||
+            paymentMethodLabel(item.payment_gateway) ||
+            "—"}
+        </span>
+      ),
+    },
+    {
       key: "reason",
       label: __("Not scheduled because", "yatra"),
       visible: true,
@@ -537,7 +608,51 @@ const ScheduledPayments: React.FC = () => {
     }
   };
 
+  const setReminders = async (
+    item: OutstandingBalance | ScheduledPayment,
+    enabled: boolean,
+  ) => {
+    try {
+      const res: any = await apiService.setBookingPaymentReminders(
+        item.booking_id,
+        enabled,
+      );
+      queryClient.invalidateQueries({
+        queryKey: ["scheduled-payments-outstanding"],
+      });
+      queryClient.invalidateQueries({ queryKey: ["scheduled-payments"] });
+      showToast(res?.message || __("Saved.", "yatra"), "success");
+    } catch (err: any) {
+      showToast(err?.message || __("Could not be saved.", "yatra"), "error");
+    }
+  };
+
+  /** Two menu entries of which one fits the booking's current setting. */
+  const reminderActions = [
+    {
+      key: "reminders_off",
+      label: __("Turn off automatic reminders", "yatra"),
+      icon: <BellOff className="w-4 h-4" />,
+      onClick: (item: any) => setReminders(item, false),
+      condition: (item: any) =>
+        can("yatra_edit_bookings") &&
+        item.reminders_off === false &&
+        (item.status === undefined || item.status === "pending"),
+    },
+    {
+      key: "reminders_on",
+      label: __("Turn on automatic reminders", "yatra"),
+      icon: <Bell className="w-4 h-4" />,
+      onClick: (item: any) => setReminders(item, true),
+      condition: (item: any) =>
+        can("yatra_edit_bookings") &&
+        item.reminders_off === true &&
+        (item.status === undefined || item.status === "pending"),
+    },
+  ];
+
   const outstandingActions = [
+    ...reminderActions,
     {
       key: "send_link",
       label: __("Send balance payment link", "yatra"),
@@ -563,6 +678,7 @@ const ScheduledPayments: React.FC = () => {
   ];
 
   const actions = [
+    ...reminderActions,
     {
       key: "view_booking",
       label: __("View booking", "yatra"),

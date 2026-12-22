@@ -731,7 +731,7 @@ do_action('yatra_booking_confirmation_header', $booking);
                             <!-- Net Amount -->
                             <div class="yatra-payment-row" style="border-top: 2px solid #111827; margin-top: 10px; padding-top: 10px;">
                                 <span style="font-size: 1.05em;"><strong><?php esc_html_e('Net Amount', 'yatra'); ?></strong></span>
-                                <span style="font-size: 1.05em;"><strong><?php echo esc_html(yatra_format_price($total_amount, $booking->currency)); ?></strong></span>
+                                <span style="font-size: 1.05em;"><strong><?php echo esc_html(yatra_format_price($total_amount, $booking->currency, $db_subtotal <= 0)); ?></strong></span>
                             </div>
 
                             <?php if ($has_tax && $tax_inclusive): ?>

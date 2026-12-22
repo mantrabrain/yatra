@@ -17,6 +17,13 @@ import {
 } from "lucide-react";
 import { __ } from "../lib/i18n";
 import { apiService } from "../lib/api-client";
+import {
+  AgencyLink,
+  CustomerLink,
+  scheduledPaymentsUrl,
+} from "../components/common/EntityLinks";
+import { paymentMethodLabel } from "../lib/payment-labels";
+import { isModuleActive } from "../lib/plugin-utils";
 import { downloadAdminInvoice } from "../lib/invoice-download";
 import { useToast } from "../components/ui/toast";
 import { usePermissions } from "../hooks/usePermissions";
@@ -57,6 +64,9 @@ interface ViewPaymentRow {
   currency?: string;
   payment_method: string;
   payment_method_label?: string;
+  customer_id: number;
+  agency_id: number;
+  agency_name: string;
   payment_status: string;
   transaction_id: string;
   payment_date: string;
@@ -114,6 +124,10 @@ const ViewPayment: React.FC = () => {
         // The payment's own currency; the site currency when not recorded.
         currency: paymentStr(data.currency),
         payment_method: paymentStr(data.gateway),
+        payment_method_label: paymentStr(data.payment_method_label),
+        customer_id: paymentNum(data.customer_id),
+        agency_id: paymentNum(data.agency_id),
+        agency_name: paymentStr(data.agency_name),
         payment_status: paymentStr(data.status, "pending"),
         transaction_id: paymentStr(data.transaction_id),
         payment_date: paymentStr(data.processed_at || data.created_at),
@@ -387,7 +401,8 @@ const ViewPayment: React.FC = () => {
                     <div className="mt-1 flex items-center gap-2">
                       <CreditCard className="w-4 h-4 text-gray-400" />
                       <p className="text-sm font-medium text-gray-900 dark:text-white">
-                        {payment.payment_method_label || payment.payment_method}
+                        {payment.payment_method_label ||
+                          paymentMethodLabel(payment.payment_method)}
                       </p>
                     </div>
                   </div>
@@ -463,6 +478,15 @@ const ViewPayment: React.FC = () => {
                         payment.booking_number
                       )}
                     </p>
+                    {payment.booking_id &&
+                    isModuleActive("scheduled_payments") ? (
+                      <a
+                        href={scheduledPaymentsUrl(payment.booking_number)}
+                        className="text-xs text-blue-600 dark:text-blue-400 hover:underline"
+                      >
+                        {__("Scheduled payments of this booking", "yatra")}
+                      </a>
+                    ) : null}
                   </div>
                   <div>
                     <label className="text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide">
@@ -489,8 +513,18 @@ const ViewPayment: React.FC = () => {
               <CardContent className="space-y-3">
                 <div>
                   <p className="text-sm font-medium text-gray-900 dark:text-white">
-                    {payment.customer_name}
+                    <CustomerLink id={payment.customer_id}>
+                      {payment.customer_name}
+                    </CustomerLink>
                   </p>
+                  {payment.agency_name ? (
+                    <p className="mt-1 text-sm text-gray-600 dark:text-gray-400">
+                      {__("Travel Agency", "yatra")}:{" "}
+                      <AgencyLink id={payment.agency_id}>
+                        {payment.agency_name}
+                      </AgencyLink>
+                    </p>
+                  ) : null}
                 </div>
                 <div className="flex items-center gap-2 text-sm text-gray-600 dark:text-gray-400">
                   <Mail className="w-4 h-4" />

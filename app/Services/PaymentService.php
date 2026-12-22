@@ -787,6 +787,8 @@ class PaymentService
             'contact_name' => $contactName,
             'customer_name' => $contactName,
             'customer_email' => $payment->contact_email ?? null,
+            // The booking's customer record, so the admin screens can link to it.
+            'customer_id' => ((int) ($payment->customer_id ?? 0) ?: (int) ($payment->booking_customer_id ?? 0)) ?: null,
             'trip_title' => $payment->trip_title ?? null,
             'transaction_id' => $payment->transaction_id,
             'gateway' => $payment->gateway,
@@ -903,12 +905,10 @@ class PaymentService
 
         if (class_exists(\Yatra\PaymentGateways\PaymentGatewayRegistry::class)) {
             try {
-                $registered = \Yatra\PaymentGateways\PaymentGatewayRegistry::getInstance()->get(self::gatewayKey($gateway));
-                if ($registered !== null) {
-                    $title = trim((string) $registered->getTitle());
-                    if ($title !== '') {
-                        return $title;
-                    }
+                // The operator's own Gateway Title when they set one, as at checkout.
+                $title = trim(\Yatra\PaymentGateways\PaymentGatewayRegistry::getInstance()->resolveGatewayTitle(self::gatewayKey($gateway)));
+                if ($title !== '') {
+                    return $title;
                 }
             } catch (\Throwable $e) {
                 // Registry unavailable (e.g. called before gateways register) —

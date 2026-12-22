@@ -1670,6 +1670,35 @@ class TripController extends BaseController
     }
 
     /**
+     * The picked date when one of the listed cards has it, otherwise the closest listed date.
+     * Empty when the list shows another month than the picked date, or nothing.
+     */
+    private static function closestOpenDate(array $cards, string $month_filter, string $date): string
+    {
+        $month_filter = strtolower($month_filter ?: 'all');
+        $wanted = strtotime($date);
+        if ($wanted === false || ($month_filter !== 'all' && $month_filter !== strtolower(date('M-Y', $wanted)))) {
+            return '';
+        }
+
+        $closest = '';
+        $min_diff = PHP_INT_MAX;
+        foreach ($cards as $card) {
+            if ($month_filter !== 'all' && (string) ($card['data_month'] ?? '') !== $month_filter) {
+                continue;
+            }
+            $card_date = self::normalizeAvailabilityDateString((string) ($card['data_date'] ?? ''));
+            $time = strtotime($card_date);
+            if ($time !== false && abs($time - $wanted) < $min_diff) {
+                $min_diff = abs($time - $wanted);
+                $closest = $card_date;
+            }
+        }
+
+        return $closest;
+    }
+
+    /**
      * Normalize departure date to Y-m-d for comparisons (handles datetime strings).
      */
     private static function normalizeAvailabilityDateString(?string $value): string
@@ -1761,7 +1790,7 @@ class TripController extends BaseController
         // Check if we have real availability data
         $has_availability = !empty($trip_data->availability_dates) && is_array($trip_data->availability_dates);
 
-        // Build cards from real availability data or use sample data
+        // Build cards from real availability data
         $availability_cards = [];
         $month_filters = [];
 
@@ -2124,7 +2153,10 @@ class TripController extends BaseController
                     'arrival_time' => $arrival_time,
                     'is_day_trip' => $is_single_day,
                     'status' => $avail->status ?? 'available',
-                    'is_limited' => $seats <= 5 && $seats > 0,
+                    // Flexible booking (no dates set): the number is the trip's group size
+                    // limit per booking, not seats left, so it never "runs low".
+                    'is_flexible' => ($avail->source ?? '') === 'trip_default',
+                    'is_limited' => $seats <= 5 && $seats > 0 && ($avail->source ?? '') !== 'trip_default',
                     'is_sold_out' => $is_sold_out,
                     // Card-specific pricing
                     'pricing_type' => $card_pricing_type,
@@ -2137,86 +2169,8 @@ class TripController extends BaseController
             }
         }
         
-        // Use sample data only if no real availability
-        if (empty($availability_cards)) {
-            $sample_original = (float) ($trip_data->original_price ?? $trip_data->price ?? 0);
-            $sample_sale = \Yatra\Services\TripPricingService::resolveRegularCurrentPrice($trip_data) ?: $sample_original;
-            $sample_date = date('Y-m-d', strtotime('+7 days'));
-            $sample_seats = 15;
-            
-            // Store base prices before dynamic pricing
-            $base_sample_original = $sample_original;
-            $base_sample_sale = $sample_sale;
-            
-            // Apply dynamic pricing to sample card (sale line only; list price unchanged for display)
-            if (apply_filters('yatra_dynamic_pricing_enabled', false)) {
-                $sample_sale = apply_filters('yatra_availability_price', $base_sample_sale, $trip_data->id, [
-                    'departure_date' => $sample_date,
-                    'spots_remaining' => $sample_seats,
-                    'availability_id' => 'sample-1',
-                    'original_price' => $base_sample_original,
-                    'discounted_price' => $base_sample_sale,
-                ]);
-            }
-            
-            $sample_discount_text = $this->computeAvailabilitySavingsBadgeText(
-                $base_sample_original,
-                $base_sample_sale,
-                $sample_sale,
-                (bool) apply_filters('yatra_dynamic_pricing_enabled', false)
-            );
-
-            if (is_array($dp_display_settings) && !filter_var($dp_display_settings['show_savings_badge'] ?? true, FILTER_VALIDATE_BOOLEAN)) {
-                $sample_discount_text = '';
-            }
-
-            $sample_dp_fields = $this->buildAvailabilityDynamicPricingCardFields(
-                $dp_display_settings,
-                (int) $trip_data->id,
-                [
-                    'departure_date' => $sample_date,
-                    'spots_remaining' => $sample_seats,
-                    'availability_id' => 'sample-1',
-                    'base_sale_price' => $base_sample_sale,
-                    'base_original_price' => $base_sample_original,
-                    'sale_price' => $sample_sale,
-                    'original_price' => $sample_original,
-                ]
-            );
-            
-            $availability_cards = [
-                [
-                    'id' => 'sample-1',
-                    'from_label' => __('Departure', 'yatra'),
-                    'from_date' => date_i18n('j M Y', strtotime('+7 days')),
-                    'from_location' => $trip_data->starting_location ?: __('Starting Point', 'yatra'),
-                    'to_label' => __('Return', 'yatra'),
-                    'to_date' => date_i18n('j M Y', strtotime('+' . (7 + ($trip_data->duration_days ?? 5) - 1) . ' days')),
-                    'to_location' => $trip_data->ending_location ?: ($trip_data->starting_location ?: __('Ending Point', 'yatra')),
-                    'seats' => '10+',
-                    'seats_available' => $sample_seats,
-                    'discount_text' => $sample_discount_text,
-                    'original_price' => $sample_original,
-                    'sale_price' => $sample_sale,
-                    'title' => $trip_data->title,
-                    'type' => __('Group Departure', 'yatra'),
-                    'start_date' => date_i18n('j M Y', strtotime('+7 days')),
-                    'end_date' => date_i18n('j M Y', strtotime('+' . (7 + ($trip_data->duration_days ?? 5) - 1) . ' days')),
-                    'start_location' => $trip_data->starting_location ?: __('Starting Point', 'yatra'),
-                    'end_location' => $trip_data->ending_location ?: ($trip_data->starting_location ?: __('Ending Point', 'yatra')),
-                    'data_month' => strtolower(date('M-Y', strtotime('+7 days'))),
-                    'data_date' => date('Y-m-d', strtotime('+7 days')),
-                    'status' => 'available',
-                    'is_limited' => false,
-                    // Use trip-level pricing for sample data
-                    'pricing_type' => $trip_data->pricing_type ?? 'regular',
-                    'traveler_pricing' => $trip_data->price_types ?? [],
-                    'is_recurring' => false,
-                    'rule_id' => null,
-                ] + $sample_dp_fields,
-            ];
-            $month_filters[strtolower(date('M-Y', strtotime('+7 days')))] = date_i18n('M Y', strtotime('+7 days'));
-        }
+        // Nothing open (every date blocked, closed, past its cutoff …): the section says so.
+        // This used to invent a departure a week from today, which visitors could book.
 
         $sorted_cards = $this->sortAvailabilityCards($availability_cards, $sort_key);
 
@@ -2226,6 +2180,20 @@ class TripController extends BaseController
             if ($pin_candidate !== '' && preg_match('/^\d{4}-\d{2}-\d{2}$/', $pin_candidate)) {
                 $pin_date = $pin_candidate;
             }
+        }
+
+        // The date picked may not be open (no departure, or bookings closed). Point to
+        // the closest open one and say so, instead of silently opening another day.
+        $availability_date_notice = '';
+        $closest_date = $pin_date !== '' ? self::closestOpenDate($sorted_cards, $month_filter, $pin_date) : '';
+        if ($closest_date !== '' && $closest_date !== $pin_date) {
+            $availability_date_notice = sprintf(
+                /* translators: 1: the date the visitor picked, 2: the closest date open for booking. */
+                __('%1$s is not open for booking. The closest available date is %2$s.', 'yatra'),
+                \Yatra\Helpers\FormatHelper::formatDate($pin_date),
+                \Yatra\Helpers\FormatHelper::formatDate($closest_date)
+            );
+            $pin_date = $closest_date;
         }
 
         $slice = $this->computeAvailabilityPage($sorted_cards, $month_filter, $page, $per_page, $pin_date);
@@ -2240,6 +2208,20 @@ class TripController extends BaseController
 
         $selected_month_filter = strtolower($month_filter ?: 'all');
         $selected_date_filter = !empty($selected_date) ? $selected_date : $auto_selected_date;
+        if ($availability_date_notice !== '') {
+            $selected_date_filter = $closest_date;
+        }
+
+        // Only the picked date opens; the first card does when that date is not listed here.
+        $open_first_card = true;
+        if (!$fragment_cards_only && $pin_date !== '') {
+            foreach ($slice['items'] as $item) {
+                if (self::normalizeAvailabilityDateString((string) ($item['data_date'] ?? '')) === $pin_date) {
+                    $open_first_card = false;
+                    break;
+                }
+            }
+        }
 
         if ($fragment_cards_only) {
             foreach ($slice['items'] as $index => $card) {

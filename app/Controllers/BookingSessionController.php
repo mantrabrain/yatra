@@ -5488,9 +5488,9 @@ echo esc_html(sprintf(__('Traveler %1$d: %2$s', 'yatra'), $i + 1, $traveler_name
                 'itinerary_costs_total' => round($itinerary_costs_total, 2),
                 'itinerary_costs_total_formatted' => yatra_format_price($itinerary_costs_total),
                 'total_amount' => round($total_amount, 2),
-                'total_amount_formatted' => yatra_format_price($total_amount),
+                'total_amount_formatted' => yatra_format_price((float) $total_amount, null, $subtotal <= 0),
                 'amount_due' => round($amount_due, 2),
-                'amount_due_formatted' => yatra_format_price($amount_due),
+                'amount_due_formatted' => yatra_format_price((float) $amount_due, null, $subtotal <= 0),
                 'deposit_percentage' => $deposit_percentage,
                 'partial_percentage' => $partial_percentage,
                 // HTML for the pricing section
