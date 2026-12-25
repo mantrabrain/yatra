@@ -12,7 +12,7 @@ WordPress travel booking plugin for tour operators. Trips, departures, payments,
 
 == Description ==
 
-**✈️ Yatra** is the **WordPress travel booking plugin** built for **tour operators, activity providers, travel agencies and adventure businesses** that need real trip inventory — not a generic shop. The free version is a full booking office: trips, availability, checkout, customer records, transactional emails and a customer account area. **[Yatra Pro](https://wpyatra.com/pricing/)** unlocks [premium payment gateways](https://wpyatra.com/pricing/) plus a suite of [20 Pro modules](https://wpyatra.com/features/) you switch on as your business grows — from [Channel Manager (GetYourGuide)](https://wpyatra.com/features/channel-manager/) and a [Multi-Trip Cart](https://wpyatra.com/pricing/) to [AI Assistant](https://wpyatra.com/features/ai-assistant/), [White Label](https://wpyatra.com/features/white-label/) and [WhatsApp Notifications](https://wpyatra.com/features/whatsapp/).
+**✈️ Yatra** is the **WordPress travel booking plugin** built for **tour operators, activity providers, travel agencies and adventure businesses** that need real trip inventory — not a generic shop. The free version is a full booking office: trips, availability, checkout, customer records, transactional emails and a customer account area. **[Yatra Pro](https://wpyatra.com/pricing/)** unlocks [premium payment gateways](https://wpyatra.com/pricing/) plus a suite of [27 Pro modules](https://wpyatra.com/features/) you switch on as your business grows — from [Channel Manager (GetYourGuide and Viator)](https://wpyatra.com/features/channel-manager/) and a [Multi-Trip Cart](https://wpyatra.com/pricing/) to [AI Assistant](https://wpyatra.com/features/ai-assistant/), [White Label](https://wpyatra.com/features/white-label/) and [WhatsApp Notifications](https://wpyatra.com/features/whatsapp/).
 
 **Official site:** 🌐 [wpyatra.com](https://wpyatra.com/) · 📖 [docs.wpyatra.com](https://docs.wpyatra.com) · 💳 [Pricing](https://wpyatra.com/pricing/) · ✨ [All features](https://wpyatra.com/features/) · 🎯 [Live demo](https://demo.wpyatra.com/) · 💬 [Support forum](https://wordpress.org/support/plugin/yatra/)
 
@@ -86,7 +86,7 @@ WordPress travel booking plugin for tour operators. Trips, departures, payments,
 
 **Scale** · 1-site or 15-site license · everything in Growth, plus
 
-* [Channel Manager](https://wpyatra.com/features/channel-manager/) — sell on GetYourGuide from your WordPress dashboard: GetYourGuide reads your live availability and sends reservations and bookings straight into Yatra, and is told when places change. Built on GetYourGuide's Supplier API; complete GetYourGuide's connection tests when you connect. Viator: in development.
+* [Channel Manager](https://wpyatra.com/features/channel-manager/) — sell on GetYourGuide from your WordPress dashboard: GetYourGuide reads your live availability and sends reservations and bookings straight into Yatra, and is told when places change. Built on GetYourGuide's Supplier API; complete GetYourGuide's connection tests when you connect. Viator: built on Viator's Reservation System API (Yatra Pro 3.3.5+); Viator tests and approves each supplier connection before it goes live.
 * [White Label](https://wpyatra.com/features/white-label/) — rebrand the admin, emails, PDFs and frontend. Full agency theming.
 * [Team & Access](https://wpyatra.com/features/team-access/) — granular roles + capability-based access for multi-staff agencies. 8 built-in roles, custom role builder, magic-link invitations, time-windowed access for contractors, scope filtering (per-destination / per-trip), append-only audit log. Defense-in-depth: every action gated on the server, UI mirrors via cap-aware controls.
 * [Webhooks](https://wpyatra.com/features/webhooks/) — outbound HTTP delivery on booking / payment / enquiry events. HMAC-signed payloads, retry queue with exponential backoff, dead-letter queue. Wire Yatra into Zapier, Make, n8n, or your own internal systems.
@@ -110,7 +110,7 @@ Each page covers the feature matrix, pricing math, migration steps and FAQ — w
 Yatra ships with bring-your-own-credential integrations — no proxy, no markup, no per-event fees. Full directory: **[All integrations on wpyatra.com](https://wpyatra.com/integrations/)**.
 
 * **Payments**: PayPal · Pay Later · Stripe · Razorpay · Mollie · Paystack · Square · Authorize.Net · Bank Transfer
-* **OTAs**: GetYourGuide (Supplier API) · Viator (in development)
+* **OTAs**: GetYourGuide (Supplier API) · Viator (Reservation System API, approved by Viator per supplier)
 * **Email & Messaging**: Mailchimp · WhatsApp Cloud API
 * **Analytics & Marketing**: Google Analytics 4 · Meta / Facebook Pixel
 * **Calendars & Scheduling**: Google Calendar
@@ -205,11 +205,11 @@ Yatra works with most well-coded block themes, classic themes and major page bui
 
 = What is the best WordPress travel booking plugin for tour operators? =
 
-Yatra is the **WordPress travel booking plugin** built around the operational reality of selling tours — scheduled departures, capacity, traveler categories, OTA distribution, dynamic pricing and deposit handling. The free plugin covers the entire booking lifecycle (trips, availability, customer accounts, reviews, reports, PDFs, transactional emails, PayPal + Pay Later); [Yatra Pro](https://wpyatra.com/pricing/) adds 20 modules across Starter, Growth and Scale tiers. Read the [head-to-head comparison vs WP Travel Engine](https://wpyatra.com/yatra-vs-wp-travel-engine/) or [vs Rezdy SaaS](https://wpyatra.com/yatra-vs-rezdy/).
+Yatra is the **WordPress travel booking plugin** built around the operational reality of selling tours — scheduled departures, capacity, traveler categories, OTA distribution, dynamic pricing and deposit handling. The free plugin covers the entire booking lifecycle (trips, availability, customer accounts, reviews, reports, PDFs, transactional emails, PayPal + Pay Later); [Yatra Pro](https://wpyatra.com/pricing/) adds 27 modules across Starter, Growth and Scale tiers. Read the [head-to-head comparison vs WP Travel Engine](https://wpyatra.com/yatra-vs-wp-travel-engine/) or [vs Rezdy SaaS](https://wpyatra.com/yatra-vs-rezdy/).
 
 = Is Yatra free? =
 
-Yes. The plugin on WordPress.org is free and includes the core booking stack for many tour operators. **[Yatra Pro](https://wpyatra.com/pricing/)** is a paid upgrade for [premium gateways](https://wpyatra.com/pricing/) and [20 Pro modules](https://wpyatra.com/features/).
+Yes. The plugin on WordPress.org is free and includes the core booking stack for many tour operators. **[Yatra Pro](https://wpyatra.com/pricing/)** is a paid upgrade for [premium gateways](https://wpyatra.com/pricing/) and [27 Pro modules](https://wpyatra.com/features/).
 
 = Do I need code skills to use Yatra? =
 
@@ -225,7 +225,7 @@ Yes. Use **Pay Later** for offline confirmation, invoices, or pay-on-arrival flo
 
 = Can I distribute my tours on Viator, GetYourGuide and other OTAs? =
 
-GetYourGuide, yes — the [Channel Manager module](https://wpyatra.com/features/channel-manager/) (Scale tier) connects Yatra to **GetYourGuide** through GetYourGuide's Supplier API: GetYourGuide reads your live availability and sends reservations and bookings into Yatra in real time, so direct bookings and GetYourGuide share one set of seats. You run GetYourGuide's connection tests when you connect. **Viator** is in development; other OTAs by request.
+GetYourGuide, yes — the [Channel Manager module](https://wpyatra.com/features/channel-manager/) (Scale tier) connects Yatra to **GetYourGuide** through GetYourGuide's Supplier API: GetYourGuide reads your live availability and sends reservations and bookings into Yatra in real time, so direct bookings and GetYourGuide share one set of seats. You run GetYourGuide's connection tests when you connect. **Viator** connects the same way through Viator's Reservation System API (Yatra Pro 3.3.5+): Viator asks Yatra for availability and prices and sends bookings and cancellations in real time; Viator tests and approves each supplier connection before it goes live. Other OTAs by request.
 
 = Does Yatra work with WooCommerce? =
 
@@ -301,7 +301,8 @@ Yes. **[Tourtify](https://tourtify.com/?utm_source=wordpress.org&utm_medium=read
 * Fix - Reports: cancelled, refunded and failed bookings were counted in revenue.
 * Fix - Coupon usage limits (total and per customer) could be bypassed when a group discount applied to the same booking. The booking now keeps the coupon's code.
 * Fix - The checkout scrolled sideways on phones with themes such as Twenty Twenty-Five.
-* Fix - Refunds made in the PayPal dashboard were not recorded on the booking, so it still showed as paid. PayPal's refund notification now records them once (refunds started in Yatra are not counted twice).
+* Change - Availability: a date set to "Sold out" by hand is treated as sold out even when it still shows free seats (it kept selling before), and a date's whole-day row now also answers bookings made for a departure time.
+* Fix - Refunds made in the PayPal dashboard were not recorded on the booking, so it still showed as paid. PayPal's refund notification now records them once (refunds started in Yatra are not counted twice, and a refund you already recorded by hand for the same amount is linked to PayPal's notice instead of being counted again).
 * Fix - Booking, checkout, account and login pages tell page caches (LiteSpeed Cache, WP Super Cache, W3 Total Cache and others) not to store them, so one customer's checkout or account page can no longer be served to another.
 * Fix - Extra protection against two bookings when the checkout is submitted twice at the same moment.
 * Fix - Booking passenger manifest: with Yatra Pro Trip Consent it shows whether each traveller has signed their consent forms.
@@ -321,7 +322,7 @@ Yes. **[Tourtify](https://tourtify.com/?utm_source=wordpress.org&utm_medium=read
 * Performance - Stripe's script and styles and the trip page script are no longer loaded on pages where no checkout can appear (My Account, trip pages and trip lists).
 * Change - Waitlists are offered only on saved departure dates. On recurring-rule dates a waiting customer could never be moved up when a place freed, so those dates now show as sold out.
 * Change - Trip editor: the "Booking Window (Days in Advance)" field is removed. It was never applied to bookings; the saved value is kept.
-* Change - Admin top bar: the "Cloud" link is now "Hosted version" and opens a short explanation of Tourtify (the hosted booking website by the team behind Yatra) with its free trial, instead of leaving the page. When Tools → System Status finds hosting problems (such as no HTTPS), it says they are usually a job for your hosting company and mentions the hosted version. The panel links to how switching works. Tools → Cron Jobs says so when scheduled jobs are more than an hour late or WP-Cron is off (reminders and booking expiry wait on them), and the Dashboard welcome card has one line about the hosted version. The top-bar button always stays the same: closing the panel ("Not now", ×, Escape) only closes it. "Not now" on the System Status and Cron Jobs notes hides them for 90 days. A new FAQ answers "Is there a hosted version?". They stay hidden on white-labelled dashboards.
+* Change - Admin top bar: the "Cloud" link is now "Hosted version" and opens a short explanation of Tourtify (the hosted booking website by the team behind Yatra) with its free trial, instead of leaving the page. When Tools → System Status finds hosting problems (such as no HTTPS), it says they are usually a job for your hosting company and mentions the hosted version. The panel links to how switching works. Tools → Cron Jobs says so when scheduled jobs are more than an hour late or WP-Cron is off (reminders and booking expiry wait on them), and the Dashboard welcome card has one line about the hosted version. The top-bar button always stays the same: closing the panel ("Not now", ×, Escape) only closes it. On phones it is in the menu drawer. "Not now" on the System Status and Cron Jobs notes closes them on that screen; they show again while the problem is still there. A new FAQ answers "Is there a hosted version?". They stay hidden on white-labelled dashboards.
 * Change - The admin notice asking for a review now appears once your site has 3 confirmed or completed bookings, instead of as soon as the first trip is published. Dismissing it works as before.
 * Change - The plugin is now called "Yatra - Tour & Travel Booking for Tour Operators & Travel Agencies" (same plugin, same settings).
 * Change - Setup wizard: sharing anonymous usage data is now unticked by default.

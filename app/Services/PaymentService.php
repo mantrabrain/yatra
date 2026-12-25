@@ -739,6 +739,40 @@ class PaymentService
             return ['success' => false, 'status' => 'currency_mismatch'];
         }
 
+        // The operator may already have typed this refund in by hand (Record
+        // refund, no provider id) after refunding in the provider's dashboard.
+        // Recording it again counted the money back twice, so the provider's
+        // notice claims that row instead: same booking and gateway, same
+        // amount, no provider id yet, made in the last 60 days. Only when the
+        // notice carries the provider's refund id (the claimed row then has it,
+        // so it is never claimed twice) and the booking has this one charge
+        // on the gateway (with several, the hand-typed row may belong to
+        // another charge, and a genuine second refund must not be absorbed).
+        $chargesOnGateway = $refundTxnId === '' ? 0 : (int) $wpdb->get_var($wpdb->prepare(
+            "SELECT COUNT(*) FROM {$table}
+             WHERE booking_id = %d AND gateway = %s AND status = 'completed'
+               AND COALESCE(payment_type, 'initial') <> 'refund'",
+            (int) $payment->booking_id,
+            (string) $payment->gateway
+        ));
+        $manual = $chargesOnGateway !== 1 ? 0 : (int) $wpdb->get_var($wpdb->prepare(
+            "SELECT id FROM {$table}
+             WHERE booking_id = %d AND payment_type = 'refund' AND status = 'completed'
+               AND gateway = %s AND ABS(ABS(amount) - %f) < 0.005
+               AND (transaction_id IS NULL OR transaction_id = '')
+               AND created_at >= %s
+             ORDER BY id DESC LIMIT 1",
+            (int) $payment->booking_id,
+            (string) $payment->gateway,
+            $amount,
+            gmdate('Y-m-d H:i:s', time() - 60 * DAY_IN_SECONDS)
+        ));
+        if ($manual > 0) {
+            $this->paymentRepository->update($manual, ['transaction_id' => $refundTxnId]);
+
+            return ['success' => true, 'status' => 'matched_manual', 'refund_id' => $manual];
+        }
+
         $result = $this->processRefund((int) $payment->id, $amount, $reason, false);
         if (empty($result['success'])) {
             return ['success' => false, 'status' => 'not_refundable'];

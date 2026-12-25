@@ -14,19 +14,14 @@ import React, { useEffect, useRef, useState } from "react";
 import { Cloud, Check, X } from "lucide-react";
 import { __, _n, sprintf } from "../../lib/i18n";
 
-const HIDE_KEY = "yatra_tourtify_promo_hidden_until";
 const UTM = "utm_source=yatra-plugin&utm_medium=admin-header&utm_campaign=yatra-cloud";
 
-const isHidden = (): boolean => {
-  try {
-    const until = Number(window.localStorage.getItem(HIDE_KEY) || 0);
-    return until > Date.now();
-  } catch (e) {
-    return false;
-  }
-};
-
-const TourtifyPromo: React.FC = () => {
+/**
+ * `inline` (the phone menu drawer): the panel opens below the button inside
+ * the drawer instead of as a dropdown, so it is never cut off on a narrow
+ * screen.
+ */
+const TourtifyPromo: React.FC<{ placement?: "dropdown" | "inline" }> = ({ placement = "dropdown" }) => {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -63,8 +58,8 @@ const TourtifyPromo: React.FC = () => {
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         aria-haspopup="dialog"
-        className="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/40 ring-1 ring-blue-200 dark:ring-blue-800 hover:bg-blue-100 dark:hover:bg-blue-900/50 rounded-lg transition-colors"
-        data-testid="tourtify-promo"
+        className={`${placement === "inline" ? "w-full flex" : "inline-flex"} items-center gap-2 px-3 py-1.5 text-sm font-medium text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/40 ring-1 ring-blue-200 dark:ring-blue-800 hover:bg-blue-100 dark:hover:bg-blue-900/50 rounded-lg transition-colors`}
+        data-testid={placement === "inline" ? "tourtify-promo-inline" : "tourtify-promo"}
       >
         <Cloud className="w-4 h-4 shrink-0" aria-hidden />
         {__("Hosted version", "yatra")}
@@ -73,8 +68,8 @@ const TourtifyPromo: React.FC = () => {
         <div
           role="dialog"
           aria-label={__("Tourtify, the hosted version", "yatra")}
-          className="absolute right-0 top-11 z-50 w-80 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-xl p-4 text-left"
-          data-testid="tourtify-promo-panel"
+          className={`${placement === "inline" ? "relative mt-2 w-full" : "absolute right-0 top-11 z-50 w-80"} rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-xl p-4 text-left`}
+          data-testid={placement === "inline" ? "tourtify-promo-panel-inline" : "tourtify-promo-panel"}
         >
           <div className="flex items-start justify-between gap-2">
             <div>
@@ -164,8 +159,8 @@ const TourtifyPromo: React.FC = () => {
  * warning requirements, no HTTPS; Cron Jobs: WP-Cron off or Yatra jobs late),
  * said plainly as a job for the hosting company, with the hosted version as
  * the way to stop worrying about it. Shown only when there is something to
- * fix. "Not now" hides these cards for 90 days in this browser; the top-bar
- * button is not affected. `message` and `utmContent` let each screen say
+ * fix. "Not now" closes the card on that screen only; it shows again on the
+ * next visit while the problem is still there. Nothing is stored. `message` and `utmContent` let each screen say
  * what is wrong there; without them it is the System Status wording.
  */
 export const TourtifyHostingHint: React.FC<{
@@ -173,16 +168,11 @@ export const TourtifyHostingHint: React.FC<{
   message?: string;
   utmContent?: string;
 }> = ({ problems, message, utmContent = "system-status" }) => {
-  const [hidden, setHidden] = useState<boolean>(isHidden);
+  const [hidden, setHidden] = useState(false);
   if (hidden || problems <= 0) return null;
-  const notNow = () => {
-    try {
-      window.localStorage.setItem(HIDE_KEY, String(Date.now() + 90 * 24 * 3600 * 1000));
-    } catch (e) {
-      // ignore
-    }
-    setHidden(true);
-  };
+  // Closes the card on this screen only: like the top-bar button, it is back
+  // next time while the problem is still there.
+  const notNow = () => setHidden(true);
   return (
     <div
       className="rounded-lg border border-blue-200 dark:border-blue-800 bg-blue-50 dark:bg-blue-950/30 p-4 flex flex-col sm:flex-row sm:items-center gap-3"

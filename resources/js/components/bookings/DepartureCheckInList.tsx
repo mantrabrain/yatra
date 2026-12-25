@@ -94,7 +94,7 @@ const DepartureCheckInList: React.FC<Props> = ({ bookings, queryKey }) => {
         <p className="text-sm font-medium text-gray-900 dark:text-white" data-testid="checkin-count">
           {sprintf(
             // translators: 1: travellers checked in, 2: travellers booked.
-            __("%1$d of %2$d travellers checked in", "yatra"),
+            _n("%1$d of %2$d traveller checked in", "%1$d of %2$d travellers checked in", people, "yatra"),
             arrived,
             people,
           )}

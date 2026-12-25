@@ -1212,6 +1212,13 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
             </div>
           </ConditionalRender>
 
+          {/* Phones: the top bar (and its "Hosted version" button) is hidden there. */}
+          {!uiChrome.hideJoinCommunity && (
+            <div className="md:hidden px-4 pt-3">
+              <TourtifyPromo placement="inline" />
+            </div>
+          )}
+
           {/* Sticky bottom back link */}
           {!uiChrome.hideBackToWp && (
             <div className="border-t border-gray-200 dark:border-gray-700 p-4">

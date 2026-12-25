@@ -637,9 +637,6 @@ class BookingsController extends BaseController
         return new WP_REST_Response($result);
     }
 
-    /**
-     * PUT /bookings/{id}/status - Update booking status
-     */
     /** PUT /bookings/{id}/check-in {checked_in: bool, force?: bool} */
     public function checkInBooking(WP_REST_Request $request): WP_REST_Response
     {
@@ -654,6 +651,9 @@ class BookingsController extends BaseController
         return new WP_REST_Response($result, $status);
     }
 
+    /**
+     * PUT /bookings/{id}/status - Update booking status
+     */
     public function updateBookingStatus(WP_REST_Request $request): WP_REST_Response
     {
         $id = (int) $request->get_param('id');

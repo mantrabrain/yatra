@@ -35,7 +35,7 @@ import {
   X,
 } from "lucide-react";
 import { apiClient } from "../lib/api-client";
-import { __, sprintf } from "../lib/i18n";
+import { __, _n, sprintf } from "../lib/i18n";
 import { PageHeader } from "../components/common/PageHeader";
 import {
   Card,
@@ -1453,7 +1453,12 @@ const ViatorSupplierCard: React.FC<{ info?: ViatorSupplierInfo }> = ({ info }) =
             {info?.notifications
               ? sprintf(
                   /* translators: %d: number of Viator product options */
-                  __("Viator is receiving change notifications for %d product option(s).", "yatra"),
+                  _n(
+                    "Viator is receiving change notifications for %d product option.",
+                    "Viator is receiving change notifications for %d product options.",
+                    info.notifications,
+                    "yatra",
+                  ),
                   info.notifications,
                 )
               : __("Viator hasn't asked for a calendar yet. Change notifications start after its first calendar request.", "yatra")}

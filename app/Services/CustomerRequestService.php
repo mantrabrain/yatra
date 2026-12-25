@@ -422,9 +422,6 @@ class CustomerRequestService
     }
 
     /**
-     * @param array<string, mixed> $request
-     */
-    /**
      * "Your cancellation policy allows a refund of …" for a cancellation
      * request, when refund tiers are set. Empty otherwise.
      */
@@ -459,6 +456,9 @@ class CustomerRequestService
         )) . '</strong></p>';
     }
 
+    /**
+     * @param array<string, mixed> $request
+     */
     private function notifyOperator(object $booking, array $request): void
     {
         if (!SettingsService::isEnabled('enable_admin_notifications')) {

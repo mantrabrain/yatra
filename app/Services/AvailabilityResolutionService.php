@@ -121,13 +121,13 @@ class AvailabilityResolutionService
 
         // A sold-out row only wins while it genuinely has no seats. Gating on the
         // seat count rather than the status alone means a stale `sold_out` row that
-        // has since freed up (cancellation before the hook recalculated it) keeps
-        // falling through as it does today, so this can never block a bookable date.
-        if (
-            $anyStatusRow
-            && ($anyStatusRow->status ?? '') === 'sold_out'
-            && (int) ($anyStatusRow->seats_available ?? 0) <= 0
-        ) {
+        // has since freed up (cancellation before the hook recalculated it) can
+        // never block a bookable date.
+        // `sold_out` is honoured whatever the seat count says. The inventory hook
+        // always writes seats and status together, so a sold-out row that still
+        // shows free seats is the operator choosing "Sold Out" by hand: before
+        // 3.3.5 that date fell through to the trip default and kept selling.
+        if ($anyStatusRow && ($anyStatusRow->status ?? '') === 'sold_out') {
             return $this->buildAvailabilityObject($trip, $anyStatusRow, 'availability_date');
         }
 
@@ -135,6 +135,25 @@ class AvailabilityResolutionService
         $availabilityDate = $this->availabilityRepository->findByTripIdAndDateTime($tripId, $date, $departureTime);
         if ($availabilityDate) {
             return $this->buildAvailabilityObject($trip, $availabilityDate, 'availability_date');
+        }
+
+        // Priority 1b: a time was asked for, but the operator's row for this date
+        // has no time ("whole day"). An exact time match misses it, and before
+        // 3.3.5 the date then fell through to the trip default and stayed
+        // bookable; now that unscheduled days of a scheduled trip are closed, the
+        // whole-day row must answer instead. A row with a different explicit time
+        // is not used: that slot is a different departure.
+        if (!empty($departureTime)) {
+            foreach ($this->availabilityRepository->findByTripAndDate($tripId, $date) as $row) {
+                $rowTime = (string) ($row->departure_time ?? '');
+                if ($rowTime !== '' && $rowTime !== '00:00:00') {
+                    continue;
+                }
+                // The whole-day row decides the day either way: bookable, or
+                // blocked / closed / sold out (it must not fall through to a
+                // recurring rule that would open the date again).
+                return $this->buildAvailabilityObject($trip, $row, 'availability_date');
+            }
         }
 
         // Priority 2: Recurring rules when no explicit row exists for this date/time
