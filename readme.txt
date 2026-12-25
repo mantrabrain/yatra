@@ -175,6 +175,7 @@ Yatra works with most well-coded block themes, classic themes and major page bui
 * 🎨 **[WordPress travel theme (Resa)](https://wpyatra.com/best-wordpress-travel-theme/)** — recommended pairing
 * 📖 **[Documentation](https://docs.wpyatra.com/)** — installation, blocks, shortcodes, operations
 * 🎯 **[Live demo](https://demo.wpyatra.com/)** — see Yatra on a real WordPress demo
+* ☁️ **[Tourtify](https://tourtify.com/?utm_source=wordpress.org&utm_medium=readme&utm_campaign=yatra-cloud&utm_content=quick-links)** — the hosted version, if you'd rather not run WordPress
 * 🆘 **[Support / contact](https://mantrabrain.com/contact)** — help and commercial support routing
 
 = 💙 Join the community =
@@ -270,6 +271,10 @@ Yes, in Yatra Pro (Multi-Trip Cart module, Growth plan): customers add several t
 
 Three plans — Starter, Growth and Scale — each yearly or lifetime (pay once). Every Pro plan includes a **14-day refund** window and there are no per-booking fees. Current prices and offers: **[wpyatra.com/pricing](https://wpyatra.com/pricing/)**.
 
+= Is there a hosted version, so I don't have to run WordPress? =
+
+Yes. **[Tourtify](https://tourtify.com/?utm_source=wordpress.org&utm_medium=readme&utm_campaign=yatra-cloud&utm_content=faq)** is a hosted booking website for tour operators, made by the team behind Yatra: no hosting, updates or backups to look after, and 0% commission on bookings. It has a free trial, and the Tourtify team can move your trips over for you ([how switching works](https://tourtify.com/switch-to-tourtify/?utm_source=wordpress.org&utm_medium=readme&utm_campaign=yatra-cloud&utm_content=faq-switch)). If you are happy on WordPress, keep using Yatra.
+
 == Screenshots ==
 
 1. Trip pages that sell themselves — gallery, duration, season and a sticky "Book Now" price button on any theme
@@ -316,6 +321,7 @@ Three plans — Starter, Growth and Scale — each yearly or lifetime (pay once)
 * Performance - Stripe's script and styles and the trip page script are no longer loaded on pages where no checkout can appear (My Account, trip pages and trip lists).
 * Change - Waitlists are offered only on saved departure dates. On recurring-rule dates a waiting customer could never be moved up when a place freed, so those dates now show as sold out.
 * Change - Trip editor: the "Booking Window (Days in Advance)" field is removed. It was never applied to bookings; the saved value is kept.
+* Change - Admin top bar: the "Cloud" link is now "Hosted version" and opens a short explanation of Tourtify (the hosted booking website by the team behind Yatra) with its free trial, instead of leaving the page. When Tools → System Status finds hosting problems (such as no HTTPS), it says they are usually a job for your hosting company and mentions the hosted version. The panel links to how switching works. Tools → Cron Jobs says so when scheduled jobs are more than an hour late or WP-Cron is off (reminders and booking expiry wait on them), and the Dashboard welcome card has one line about the hosted version. The top-bar button always stays the same: closing the panel ("Not now", ×, Escape) only closes it. "Not now" on the System Status and Cron Jobs notes hides them for 90 days. A new FAQ answers "Is there a hosted version?". They stay hidden on white-labelled dashboards.
 * Change - The admin notice asking for a review now appears once your site has 3 confirmed or completed bookings, instead of as soon as the first trip is published. Dismissing it works as before.
 * Change - The plugin is now called "Yatra - Tour & Travel Booking for Tour Operators & Travel Agencies" (same plugin, same settings).
 * Change - Setup wizard: sharing anonymous usage data is now unticked by default.

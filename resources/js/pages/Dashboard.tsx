@@ -40,6 +40,7 @@ import {
   X,
 } from "lucide-react";
 import { __ } from "../lib/i18n";
+import { readUiChrome } from "../lib/sidebar-menu-defaults";
 import { formatDateForInput, toDateValue } from "../lib/dateFormat";
 import { usePermissions } from "../hooks/usePermissions";
 import { TodaysBriefCard } from "../components/ai/TodaysBriefCard";
@@ -601,6 +602,22 @@ const Dashboard: React.FC = () => {
                       "yatra",
                     )}
                   </p>
+                  {/* 3.3.5: the one moment a new operator is still choosing
+                      how to run their site. One quiet line, gone with the card;
+                      never on white-labelled dashboards or for staff. */}
+                  {isWpAdmin && !readUiChrome().hideJoinCommunity && (
+                    <p className="mt-2 text-xs text-gray-500 dark:text-gray-400" data-testid="welcome-hosted-line">
+                      {__("Would you rather not look after WordPress hosting and updates?", "yatra")}{" "}
+                      <a
+                        href="https://tourtify.com/?utm_source=yatra-plugin&utm_medium=dashboard&utm_campaign=yatra-cloud&utm_content=dashboard-welcome"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-blue-600 hover:underline dark:text-blue-400"
+                      >
+                        {__("See Tourtify, the hosted version by the Yatra team", "yatra")}
+                      </a>
+                    </p>
+                  )}
                 </div>
               </div>
               <button

@@ -37,7 +37,6 @@ import {
   BadgePercent,
   Plane,
   MessageSquare,
-  Cloud,
   MessageCircle,
   Network,
   Webhook,
@@ -94,6 +93,7 @@ import { Card, CardContent } from "../components/ui/card";
 import { Badge } from "../components/ui/badge";
 import { isProPluginActive, isModuleActive } from "../lib/plugin-utils";
 import { navigateMenu } from "../hooks/useNavigate";
+import TourtifyPromo from "./common/TourtifyPromo";
 import { canCap } from "../hooks/useCapabilities";
 import {
   useNotificationCounts,
@@ -1330,20 +1330,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
                 {/* Tourtify — the hosted (cloud) edition. A MantraBrain promo, so
                     it is hidden together with Join Community on white-labelled
                     dashboards. */}
-                {!uiChrome.hideJoinCommunity && (
-                  <a
-                    href="https://tourtify.com/?utm_source=yatra-plugin&utm_medium=admin-header&utm_campaign=yatra-cloud&utm_content=dashboard-header"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-blue-700 dark:text-blue-300 bg-blue-50 dark:bg-blue-950/40 ring-1 ring-blue-200 dark:ring-blue-800 hover:bg-blue-100 dark:hover:bg-blue-900/50 rounded-lg transition-colors"
-                  >
-                    <Cloud className="w-4 h-4 shrink-0" aria-hidden />
-                    {__("Cloud", "yatra")}
-                    <span className="rounded-full bg-blue-600 px-1.5 py-0.5 text-[10px] font-semibold uppercase leading-none tracking-wide text-white">
-                      {__("New", "yatra")}
-                    </span>
-                  </a>
-                )}
+                {!uiChrome.hideJoinCommunity && <TourtifyPromo />}
 
                 {!uiChrome.hideJoinCommunity && (
                   <a

@@ -4,10 +4,12 @@ import { Card } from "./ui/card";
 import { Button } from "./ui/button";
 import { Badge } from "./ui/badge";
 import { Modal } from "./ui/modal";
-import { __ } from "../lib/i18n";
+import { __, _n, sprintf } from "../lib/i18n";
 import { todayYmd } from "../lib/dateFormat";
 import { apiService } from "../lib/api-client";
 import WteImport from "./tools/WteImport";
+import { TourtifyHostingHint } from "./common/TourtifyPromo";
+import { readUiChrome } from "../lib/sidebar-menu-defaults";
 import {
   Download,
   Upload,
@@ -1849,6 +1851,16 @@ const Tools: React.FC = () => {
                 ))}
               </div>
             ) : systemStatus ? (
+              <>
+              {!readUiChrome().hideJoinCommunity && (
+                <TourtifyHostingHint
+                  problems={
+                    Object.values(systemStatus.requirements || {}).filter(
+                      (r: any) => r && (r.status === "fail" || r.status === "warning"),
+                    ).length + (systemStatus.server && systemStatus.server.https === false ? 1 : 0)
+                  }
+                />
+              )}
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 {/* PHP Information */}
                 <Card className="p-6">
@@ -1982,6 +1994,7 @@ const Tools: React.FC = () => {
                   </div>
                 </Card>
               </div>
+              </>
             ) : (
               <Card className="p-6">
                 <div className="text-center">
@@ -2200,6 +2213,41 @@ const Tools: React.FC = () => {
                   </div>
                 </div>
               )}
+
+              {/* Hosting hint (3.3.5): only when scheduled jobs really are not
+                  running — WP-Cron off, or Yatra jobs more than an hour late
+                  (reminders, booking expiry and review requests wait on them). */}
+              {!isLoadingCronJobs && !readUiChrome().hideJoinCommunity && (() => {
+                const late = cronJobs.filter(
+                  (c) => c.next_run > 0 && c.next_run < Date.now() / 1000 - 3600,
+                ).length;
+                const problems = late + (cronInfo?.wp_cron_disabled ? 1 : 0);
+                return problems > 0 ? (
+                  <div className="p-4 border-b border-gray-100 dark:border-gray-800">
+                    <TourtifyHostingHint
+                      problems={problems}
+                      utmContent="cron-late"
+                      message={
+                        late > 0
+                          ? sprintf(
+                              // translators: %d: number of Yatra scheduled jobs running more than an hour late.
+                              _n(
+                                "%d scheduled job is more than an hour late, so balance reminders and booking expiry can go out late. A server cron from your hosting company fixes this.",
+                                "%d scheduled jobs are more than an hour late, so balance reminders and booking expiry can go out late. A server cron from your hosting company fixes this.",
+                                late,
+                                "yatra",
+                              ),
+                              late,
+                            )
+                          : __(
+                              "WP-Cron is off, so balance reminders and booking expiry only run if your hosting company has set up a server cron.",
+                              "yatra",
+                            )
+                      }
+                    />
+                  </div>
+                ) : null;
+              })()}
 
               {isLoadingCronJobs ? (
                 <div className="p-4 space-y-3">
