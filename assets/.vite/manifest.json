@@ -1,20 +1,20 @@
 {
-  "_ApplicableTripSelector-BUgt3-4R.js": {
-    "file": "dist/js/ApplicableTripSelector-BUgt3-4R.js",
+  "_ApplicableTripSelector-F8yvIrmC.js": {
+    "file": "dist/js/ApplicableTripSelector-F8yvIrmC.js",
     "name": "ApplicableTripSelector",
     "imports": [
       "_react-vendor-BFmwdSn_.js",
       "_ErrorBoundary-B59FAgS2.js",
-      "_bootstrap-DSI1FGZI.js"
+      "_bootstrap-CcuQ-jDD.js"
     ]
   },
-  "_BuildItineraryModal-WzArtI3x.js": {
-    "file": "dist/js/BuildItineraryModal-WzArtI3x.js",
+  "_BuildItineraryModal-BO-LIgN6.js": {
+    "file": "dist/js/BuildItineraryModal-BO-LIgN6.js",
     "name": "BuildItineraryModal",
     "imports": [
       "_react-vendor-BFmwdSn_.js",
       "_ErrorBoundary-B59FAgS2.js",
-      "_bootstrap-DSI1FGZI.js"
+      "_bootstrap-CcuQ-jDD.js"
     ]
   },
   "_ErrorBoundary-B59FAgS2.js": {
@@ -24,26 +24,26 @@
       "_react-vendor-BFmwdSn_.js"
     ]
   },
-  "_ProFeature-DqdEc0Mv.js": {
-    "file": "dist/js/ProFeature-DqdEc0Mv.js",
+  "_ProFeature-D9xU8BEZ.js": {
+    "file": "dist/js/ProFeature-D9xU8BEZ.js",
     "name": "ProFeature",
     "imports": [
       "_react-vendor-BFmwdSn_.js",
-      "_bootstrap-DSI1FGZI.js",
+      "_bootstrap-CcuQ-jDD.js",
       "_ErrorBoundary-B59FAgS2.js"
     ]
   },
-  "_RuleTypeSelectionModal-CxuMm-kP.js": {
-    "file": "dist/js/RuleTypeSelectionModal-CxuMm-kP.js",
+  "_RuleTypeSelectionModal-p4Mpgfu3.js": {
+    "file": "dist/js/RuleTypeSelectionModal-p4Mpgfu3.js",
     "name": "RuleTypeSelectionModal",
     "imports": [
       "_react-vendor-BFmwdSn_.js",
       "_ErrorBoundary-B59FAgS2.js",
-      "_bootstrap-DSI1FGZI.js"
+      "_bootstrap-CcuQ-jDD.js"
     ]
   },
-  "_bootstrap-DSI1FGZI.js": {
-    "file": "dist/js/bootstrap-DSI1FGZI.js",
+  "_bootstrap-CcuQ-jDD.js": {
+    "file": "dist/js/bootstrap-CcuQ-jDD.js",
     "name": "bootstrap",
     "isDynamicEntry": true,
     "imports": [
@@ -80,12 +80,12 @@
     "file": "admin/dist/css/index.css",
     "src": "_index-!~{004}~.js"
   },
-  "_module-skeleton-CATfrJsW.js": {
-    "file": "dist/js/module-skeleton-CATfrJsW.js",
+  "_module-skeleton-BmJf7QjU.js": {
+    "file": "dist/js/module-skeleton-BmJf7QjU.js",
     "name": "module-skeleton",
     "imports": [
       "_react-vendor-BFmwdSn_.js",
-      "_bootstrap-DSI1FGZI.js"
+      "_bootstrap-CcuQ-jDD.js"
     ]
   },
   "_react-vendor-!~{002}~.js": {
@@ -132,288 +132,288 @@
       "_vite-runtime-CQrtv1eE.js"
     ],
     "dynamicImports": [
-      "_bootstrap-DSI1FGZI.js"
+      "_bootstrap-CcuQ-jDD.js"
     ],
     "css": [
       "admin/dist/css/index.css"
     ]
   },
   "resources/js/pages/AbandonedRecovery.tsx": {
-    "file": "dist/js/AbandonedRecovery-VXjrzNF-.js",
+    "file": "dist/js/AbandonedRecovery-BydAg0cf.js",
     "name": "AbandonedRecovery",
     "src": "resources/js/pages/AbandonedRecovery.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_react-vendor-BFmwdSn_.js",
-      "_bootstrap-DSI1FGZI.js",
+      "_bootstrap-CcuQ-jDD.js",
       "_ErrorBoundary-B59FAgS2.js",
       "_toggle-6kVH3N8Q.js",
       "_vite-runtime-CQrtv1eE.js"
     ]
   },
   "resources/js/pages/AiAssistant.tsx": {
-    "file": "dist/js/AiAssistant-LPQFRe8I.js",
+    "file": "dist/js/AiAssistant-CMDXkdTL.js",
     "name": "AiAssistant",
     "src": "resources/js/pages/AiAssistant.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_react-vendor-BFmwdSn_.js",
       "_ErrorBoundary-B59FAgS2.js",
-      "_bootstrap-DSI1FGZI.js",
-      "_module-skeleton-CATfrJsW.js",
+      "_bootstrap-CcuQ-jDD.js",
+      "_module-skeleton-BmJf7QjU.js",
       "_vite-runtime-CQrtv1eE.js"
     ]
   },
   "resources/js/pages/AvailabilityForm.tsx": {
-    "file": "dist/js/AvailabilityForm-CdaTFvb7.js",
+    "file": "dist/js/AvailabilityForm-y-BCXgbZ.js",
     "name": "AvailabilityForm",
     "src": "resources/js/pages/AvailabilityForm.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_react-vendor-BFmwdSn_.js",
-      "_bootstrap-DSI1FGZI.js",
+      "_bootstrap-CcuQ-jDD.js",
       "_ErrorBoundary-B59FAgS2.js",
       "_vite-runtime-CQrtv1eE.js"
     ]
   },
   "resources/js/pages/BookingForm.tsx": {
-    "file": "dist/js/BookingForm-D2Sac4Ry.js",
+    "file": "dist/js/BookingForm-DdsgwoCC.js",
     "name": "BookingForm",
     "src": "resources/js/pages/BookingForm.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_react-vendor-BFmwdSn_.js",
       "_ErrorBoundary-B59FAgS2.js",
-      "_bootstrap-DSI1FGZI.js",
+      "_bootstrap-CcuQ-jDD.js",
       "_vite-runtime-CQrtv1eE.js"
     ]
   },
   "resources/js/pages/ChannelManager.tsx": {
-    "file": "dist/js/ChannelManager-Faq0xM1Y.js",
+    "file": "dist/js/ChannelManager-ChkGqr60.js",
     "name": "ChannelManager",
     "src": "resources/js/pages/ChannelManager.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_react-vendor-BFmwdSn_.js",
       "_ErrorBoundary-B59FAgS2.js",
-      "_bootstrap-DSI1FGZI.js",
-      "_module-skeleton-CATfrJsW.js",
+      "_bootstrap-CcuQ-jDD.js",
+      "_module-skeleton-BmJf7QjU.js",
       "_vite-runtime-CQrtv1eE.js"
     ]
   },
   "resources/js/pages/DiscountForm.tsx": {
-    "file": "dist/js/DiscountForm-DvEhy37-.js",
+    "file": "dist/js/DiscountForm-D2yiBRsH.js",
     "name": "DiscountForm",
     "src": "resources/js/pages/DiscountForm.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_react-vendor-BFmwdSn_.js",
       "_ErrorBoundary-B59FAgS2.js",
-      "_bootstrap-DSI1FGZI.js",
-      "_ApplicableTripSelector-BUgt3-4R.js",
+      "_bootstrap-CcuQ-jDD.js",
+      "_ApplicableTripSelector-F8yvIrmC.js",
       "_vite-runtime-CQrtv1eE.js"
     ]
   },
   "resources/js/pages/DynamicPricing.tsx": {
-    "file": "dist/js/DynamicPricing-CdIF7Ze8.js",
+    "file": "dist/js/DynamicPricing-DV_Kh2k3.js",
     "name": "DynamicPricing",
     "src": "resources/js/pages/DynamicPricing.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_react-vendor-BFmwdSn_.js",
-      "_bootstrap-DSI1FGZI.js",
-      "_RuleTypeSelectionModal-CxuMm-kP.js",
+      "_bootstrap-CcuQ-jDD.js",
+      "_RuleTypeSelectionModal-p4Mpgfu3.js",
       "_toggle-6kVH3N8Q.js",
       "_ErrorBoundary-B59FAgS2.js",
       "_vite-runtime-CQrtv1eE.js"
     ]
   },
   "resources/js/pages/DynamicPricingRuleForm.tsx": {
-    "file": "dist/js/DynamicPricingRuleForm-BBzPzyLF.js",
+    "file": "dist/js/DynamicPricingRuleForm-C5u5y99I.js",
     "name": "DynamicPricingRuleForm",
     "src": "resources/js/pages/DynamicPricingRuleForm.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_react-vendor-BFmwdSn_.js",
-      "_bootstrap-DSI1FGZI.js",
+      "_bootstrap-CcuQ-jDD.js",
       "_ErrorBoundary-B59FAgS2.js",
-      "_RuleTypeSelectionModal-CxuMm-kP.js",
+      "_RuleTypeSelectionModal-p4Mpgfu3.js",
       "_vite-runtime-CQrtv1eE.js"
     ]
   },
   "resources/js/pages/GuidesResources.tsx": {
-    "file": "dist/js/GuidesResources-CohKbwvr.js",
+    "file": "dist/js/GuidesResources-BB4814MM.js",
     "name": "GuidesResources",
     "src": "resources/js/pages/GuidesResources.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_react-vendor-BFmwdSn_.js",
       "_ErrorBoundary-B59FAgS2.js",
-      "_bootstrap-DSI1FGZI.js",
+      "_bootstrap-CcuQ-jDD.js",
       "_vite-runtime-CQrtv1eE.js"
     ]
   },
   "resources/js/pages/Itinerary.tsx": {
-    "file": "dist/js/Itinerary-Ci5dJ9-h.js",
+    "file": "dist/js/Itinerary-4XnVEWpa.js",
     "name": "Itinerary",
     "src": "resources/js/pages/Itinerary.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_react-vendor-BFmwdSn_.js",
       "_ErrorBoundary-B59FAgS2.js",
-      "_bootstrap-DSI1FGZI.js",
-      "_BuildItineraryModal-WzArtI3x.js",
+      "_bootstrap-CcuQ-jDD.js",
+      "_BuildItineraryModal-BO-LIgN6.js",
       "_vite-runtime-CQrtv1eE.js"
     ]
   },
   "resources/js/pages/RecurringRuleForm.tsx": {
-    "file": "dist/js/RecurringRuleForm-Zb1W4siw.js",
+    "file": "dist/js/RecurringRuleForm-DsBEVaIz.js",
     "name": "RecurringRuleForm",
     "src": "resources/js/pages/RecurringRuleForm.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_react-vendor-BFmwdSn_.js",
       "_ErrorBoundary-B59FAgS2.js",
-      "_bootstrap-DSI1FGZI.js",
+      "_bootstrap-CcuQ-jDD.js",
       "_vite-runtime-CQrtv1eE.js"
     ]
   },
   "resources/js/pages/Reports.tsx": {
-    "file": "dist/js/Reports-CFdPpAvh.js",
+    "file": "dist/js/Reports-CwtIf-_r.js",
     "name": "Reports",
     "src": "resources/js/pages/Reports.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_react-vendor-BFmwdSn_.js",
       "_ErrorBoundary-B59FAgS2.js",
-      "_bootstrap-DSI1FGZI.js",
+      "_bootstrap-CcuQ-jDD.js",
       "_vite-runtime-CQrtv1eE.js"
     ]
   },
   "resources/js/pages/ScheduledPayments.tsx": {
-    "file": "dist/js/ScheduledPayments-CotjX4RI.js",
+    "file": "dist/js/ScheduledPayments-BYeIgdNm.js",
     "name": "ScheduledPayments",
     "src": "resources/js/pages/ScheduledPayments.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_react-vendor-BFmwdSn_.js",
       "_ErrorBoundary-B59FAgS2.js",
-      "_bootstrap-DSI1FGZI.js",
+      "_bootstrap-CcuQ-jDD.js",
       "_vite-runtime-CQrtv1eE.js"
     ]
   },
   "resources/js/pages/Settings.tsx": {
-    "file": "dist/js/Settings-O1thKzcw.js",
+    "file": "dist/js/Settings-C4iRMIQM.js",
     "name": "Settings",
     "src": "resources/js/pages/Settings.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_react-vendor-BFmwdSn_.js",
       "_ErrorBoundary-B59FAgS2.js",
-      "_bootstrap-DSI1FGZI.js",
-      "_ProFeature-DqdEc0Mv.js",
+      "_bootstrap-CcuQ-jDD.js",
+      "_ProFeature-D9xU8BEZ.js",
       "_vite-runtime-CQrtv1eE.js"
     ]
   },
   "resources/js/pages/Team.tsx": {
-    "file": "dist/js/Team-D32Nr3o3.js",
+    "file": "dist/js/Team-m-X_93RY.js",
     "name": "Team",
     "src": "resources/js/pages/Team.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_react-vendor-BFmwdSn_.js",
       "_ErrorBoundary-B59FAgS2.js",
-      "_bootstrap-DSI1FGZI.js",
+      "_bootstrap-CcuQ-jDD.js",
       "_vite-runtime-CQrtv1eE.js"
     ]
   },
   "resources/js/pages/TravelAgencies.tsx": {
-    "file": "dist/js/TravelAgencies-DuBypWXd.js",
+    "file": "dist/js/TravelAgencies-QO-ywEX3.js",
     "name": "TravelAgencies",
     "src": "resources/js/pages/TravelAgencies.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_react-vendor-BFmwdSn_.js",
       "_ErrorBoundary-B59FAgS2.js",
-      "_bootstrap-DSI1FGZI.js",
+      "_bootstrap-CcuQ-jDD.js",
       "_vite-runtime-CQrtv1eE.js"
     ]
   },
   "resources/js/pages/TripConsentForm.tsx": {
-    "file": "dist/js/TripConsentForm-CFjqW2nb.js",
+    "file": "dist/js/TripConsentForm-CVDo2wju.js",
     "name": "TripConsentForm",
     "src": "resources/js/pages/TripConsentForm.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_react-vendor-BFmwdSn_.js",
-      "_bootstrap-DSI1FGZI.js",
+      "_bootstrap-CcuQ-jDD.js",
       "_ErrorBoundary-B59FAgS2.js",
-      "_ApplicableTripSelector-BUgt3-4R.js",
+      "_ApplicableTripSelector-F8yvIrmC.js",
       "_vite-runtime-CQrtv1eE.js"
     ]
   },
   "resources/js/pages/TripForm.tsx": {
-    "file": "dist/js/TripForm-BVyTcPx7.js",
+    "file": "dist/js/TripForm-DKA9CFBx.js",
     "name": "TripForm",
     "src": "resources/js/pages/TripForm.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_react-vendor-BFmwdSn_.js",
-      "_bootstrap-DSI1FGZI.js",
+      "_bootstrap-CcuQ-jDD.js",
       "_ErrorBoundary-B59FAgS2.js",
-      "_BuildItineraryModal-WzArtI3x.js",
-      "_ProFeature-DqdEc0Mv.js",
+      "_BuildItineraryModal-BO-LIgN6.js",
+      "_ProFeature-D9xU8BEZ.js",
       "_vite-runtime-CQrtv1eE.js"
     ]
   },
   "resources/js/pages/ViewBooking.tsx": {
-    "file": "dist/js/ViewBooking-T2zimatt.js",
+    "file": "dist/js/ViewBooking-BWs0e_as.js",
     "name": "ViewBooking",
     "src": "resources/js/pages/ViewBooking.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_react-vendor-BFmwdSn_.js",
       "_ErrorBoundary-B59FAgS2.js",
-      "_bootstrap-DSI1FGZI.js",
+      "_bootstrap-CcuQ-jDD.js",
       "_vite-runtime-CQrtv1eE.js"
     ]
   },
   "resources/js/pages/Webhooks.tsx": {
-    "file": "dist/js/Webhooks-NEu_BT8r.js",
+    "file": "dist/js/Webhooks-2PmQ1rcp.js",
     "name": "Webhooks",
     "src": "resources/js/pages/Webhooks.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_react-vendor-BFmwdSn_.js",
       "_ErrorBoundary-B59FAgS2.js",
-      "_bootstrap-DSI1FGZI.js",
-      "_module-skeleton-CATfrJsW.js",
+      "_bootstrap-CcuQ-jDD.js",
+      "_module-skeleton-BmJf7QjU.js",
       "_vite-runtime-CQrtv1eE.js"
     ]
   },
   "resources/js/pages/Whatsapp.tsx": {
-    "file": "dist/js/Whatsapp-CWfY8466.js",
+    "file": "dist/js/Whatsapp-Y7pTu1t-.js",
     "name": "Whatsapp",
     "src": "resources/js/pages/Whatsapp.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_react-vendor-BFmwdSn_.js",
       "_ErrorBoundary-B59FAgS2.js",
-      "_bootstrap-DSI1FGZI.js",
-      "_module-skeleton-CATfrJsW.js",
+      "_bootstrap-CcuQ-jDD.js",
+      "_module-skeleton-BmJf7QjU.js",
       "_vite-runtime-CQrtv1eE.js"
     ]
   },
   "resources/js/pages/WhiteLabel.tsx": {
-    "file": "dist/js/WhiteLabel-C_Ro0_7V.js",
+    "file": "dist/js/WhiteLabel-CrBvWp0X.js",
     "name": "WhiteLabel",
     "src": "resources/js/pages/WhiteLabel.tsx",
     "isDynamicEntry": true,
     "imports": [
       "_react-vendor-BFmwdSn_.js",
       "_ErrorBoundary-B59FAgS2.js",
-      "_bootstrap-DSI1FGZI.js",
-      "_module-skeleton-CATfrJsW.js",
+      "_bootstrap-CcuQ-jDD.js",
+      "_module-skeleton-BmJf7QjU.js",
       "_vite-runtime-CQrtv1eE.js"
     ]
   }

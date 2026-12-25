@@ -53,6 +53,17 @@ export interface ChannelRow {
   health?: ChannelHealth;
   /** GetYourGuide: what GetYourGuide uses to call this site. */
   gyg_supplier?: GygSupplierCredentials;
+  /** Viator (Yatra Pro 3.3.5+): the endpoints Viator calls on this site. */
+  viator_supplier?: ViatorSupplierInfo;
+}
+
+export interface ViatorSupplierInfo {
+  base_url: string;
+  endpoints: { name: string; url: string }[];
+  supplier_id_set: boolean;
+  api_key_set: boolean;
+  /** Product options Viator has asked a calendar for (they receive change notifications). */
+  notifications: number;
 }
 
 export interface GygSupplierCredentials {

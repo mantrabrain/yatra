@@ -63,6 +63,7 @@ import {
   type ChannelRow,
   type ChannelTypeDef,
   type GygSupplierCredentials,
+  type ViatorSupplierInfo,
   type MappingRow,
 } from "../api/channel-manager-api";
 
@@ -1128,7 +1129,11 @@ const ChannelEditForm: React.FC<{
         <GygSupplierCard channelId={existing!.id} initial={existing!.gyg_supplier} />
       )}
 
-      {!isCreate && !typeDef?.capabilities?.supplier_api && (
+      {!isCreate && typeDef?.capabilities?.viator_api && (
+        <ViatorSupplierCard info={existing!.viator_supplier} />
+      )}
+
+      {!isCreate && !typeDef?.capabilities?.supplier_api && !typeDef?.capabilities?.viator_api && (
         <WebhookCard
           channelId={existing!.id}
           webhookUrlTemplate={meta.webhook_url}
@@ -1371,6 +1376,94 @@ const GygSupplierCard: React.FC<{
           <span>
             {__(
               "The site must be reachable over HTTPS from the internet. Products: map each trip under Mappings — its External product ID is the product ID you give the matching tour option in GetYourGuide. Places are held for 60 minutes while a customer checks out on GetYourGuide (shown as \"On hold\" bookings).",
+              "yatra",
+            )}
+          </span>
+        </p>
+      </CardContent>
+    </Card>
+  );
+};
+
+/**
+ * Viator (Reservation System API): Viator calls this site, so the operator gives Viator's
+ * Supplier API team these endpoint URLs. Viator issues the Supplier ID and the API key
+ * (entered above under Credentials).
+ */
+const ViatorSupplierCard: React.FC<{ info?: ViatorSupplierInfo }> = ({ info }) => {
+  const { showToast } = useToast();
+  const copy = async (value: string) => {
+    try {
+      await navigator.clipboard.writeText(value);
+      showToast(__("Copied.", "yatra"), "success");
+    } catch {
+      showToast(__("Couldn't copy — copy manually.", "yatra"), "error");
+    }
+  };
+  const ready = !!info?.supplier_id_set && !!info?.api_key_set;
+  const all = (info?.endpoints || []).map((e) => `${e.name}: ${e.url}`).join("\n");
+
+  return (
+    <Card data-testid="viator-supplier-card">
+      <CardHeader>
+        <CardTitle className="flex items-center gap-2">
+          <Inbox className="h-5 w-5 text-blue-500" />
+          {__("Connect Viator to this site", "yatra")}
+        </CardTitle>
+        <CardDescription>
+          {__(
+            "Viator asks this site for availability and prices and sends its reservations, bookings and cancellations here in real time. Send these endpoint URLs to Viator's Supplier API team (SupplierAPI@viator.com) when you apply for the connection.",
+            "yatra",
+          )}
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-3">
+        {!ready && (
+          <p className="text-sm text-amber-700 dark:text-amber-300 flex items-start gap-1.5" data-testid="viator-not-ready">
+            <AlertTriangle className="h-4 w-4 mt-0.5 flex-shrink-0" />
+            <span>
+              {__(
+                "Enter the Supplier ID and API key Viator gave you under Credentials. Until both are saved, Viator's calls are refused.",
+                "yatra",
+              )}
+            </span>
+          </p>
+        )}
+        <div className="space-y-2">
+          {(info?.endpoints || []).map((e) => (
+            <div key={e.url} className="flex gap-2 flex-wrap items-center">
+              <div className="w-44 text-xs font-medium text-gray-600 dark:text-gray-300">{e.name}</div>
+              <code
+                className="flex-1 min-w-[240px] rounded-md border border-gray-200 bg-gray-50 px-3 py-2 text-xs font-mono text-gray-700 dark:border-gray-700 dark:bg-gray-800 dark:text-gray-200 break-all"
+                data-testid="viator-endpoint"
+              >
+                {e.url}
+              </code>
+            </div>
+          ))}
+        </div>
+        {all && (
+          <Button variant="outline" onClick={() => copy(all)} data-testid="viator-copy-all">
+            <Copy className="mr-1.5 h-4 w-4" />
+            {__("Copy all endpoints", "yatra")}
+          </Button>
+        )}
+        {ready && (
+          <p className="text-xs text-gray-500 dark:text-gray-400" data-testid="viator-notifications">
+            {info?.notifications
+              ? sprintf(
+                  /* translators: %d: number of Viator product options */
+                  __("Viator is receiving change notifications for %d product option(s).", "yatra"),
+                  info.notifications,
+                )
+              : __("Viator hasn't asked for a calendar yet. Change notifications start after its first calendar request.", "yatra")}
+          </p>
+        )}
+        <p className="text-xs text-gray-500 dark:text-gray-400 flex items-start gap-1.5">
+          <Info className="h-3.5 w-3.5 mt-0.5 flex-shrink-0" />
+          <span>
+            {__(
+              "The site must be reachable over HTTPS from the internet. Products: map each trip under Mappings — its External product ID is the product option ID Viator uses for the matching tour option. Places are held for 60 minutes while a customer checks out on Viator (shown as \"On hold\" bookings). Viator must test and approve the connection before it goes live.",
               "yatra",
             )}
           </span>
@@ -2268,7 +2361,7 @@ const MappingAddForm: React.FC<{
               value={externalProductId}
               onChange={(e) => setExternalProductId(e.target.value)}
               placeholder={__(
-                "e.g. 12345P1 (Viator) or 87654 (GetYourGuide)",
+                "e.g. the product option ID you give Viator, or 87654 (GetYourGuide)",
                 "yatra",
               )}
             />
@@ -2472,6 +2565,100 @@ const GygMappingCard: React.FC<{
   );
 };
 
+interface ViatorMappingSettings {
+  types: string[];
+  country_code: string;
+  destination_name: string;
+}
+
+const VIATOR_TYPES = ["ADULT", "CHILD", "YOUTH", "INFANT", "SENIOR"];
+
+const readViatorSettings = (data: Record<string, unknown> | undefined): ViatorMappingSettings => {
+  const raw = (data && typeof data.viator === "object" && data.viator ? data.viator : {}) as Record<string, unknown>;
+  const types = Array.isArray(raw.types) ? (raw.types as string[]).filter((t) => VIATOR_TYPES.includes(t)) : [];
+  return {
+    types: types.length ? types : ["ADULT"],
+    country_code: typeof raw.country_code === "string" ? raw.country_code.toUpperCase().replace(/[^A-Z]/g, "").slice(0, 2) : "",
+    destination_name: typeof raw.destination_name === "string" ? raw.destination_name : "",
+  };
+};
+
+/** How this trip appears to Viator (stored in the mapping's external_data.viator). */
+const ViatorMappingCard: React.FC<{
+  value: ViatorMappingSettings;
+  onChange: (v: ViatorMappingSettings) => void;
+}> = ({ value, onChange }) => {
+  const set = (patch: Partial<ViatorMappingSettings>) => onChange({ ...value, ...patch });
+  return (
+    <Card data-testid="viator-mapping-card">
+      <CardHeader>
+        <CardTitle>{__("Viator product option", "yatra")}</CardTitle>
+        <CardDescription>
+          {__(
+            "Must match how the tour option is set up on Viator. Places and prices always come from this trip's departures.",
+            "yatra",
+          )}
+        </CardDescription>
+      </CardHeader>
+      <CardContent className="space-y-5">
+        <FormField
+          label={__("Traveller types sold", "yatra")}
+          description={__(
+            "The age bands this option sells on Viator. Prices come from the trip's matching price types (adult price for the rest).",
+            "yatra",
+          )}
+        >
+          <div className="flex flex-wrap gap-3">
+            {VIATOR_TYPES.map((t) => (
+              <label key={t} className="inline-flex items-center gap-1.5 text-sm">
+                <input
+                  type="checkbox"
+                  checked={value.types.includes(t)}
+                  onChange={(e) =>
+                    set({
+                      types: e.target.checked
+                        ? [...value.types, t]
+                        : value.types.filter((x) => x !== t).length
+                          ? value.types.filter((x) => x !== t)
+                          : ["ADULT"],
+                    })
+                  }
+                />
+                {t}
+              </label>
+            ))}
+          </div>
+        </FormField>
+        <div className="grid gap-5 md:grid-cols-2">
+          <FormField
+            label={__("Country code", "yatra")}
+            description={__("Two letters, e.g. NP. Empty: taken from the site language.", "yatra")}
+          >
+            <Input
+              value={value.country_code}
+              maxLength={2}
+              onChange={(e) => set({ country_code: e.target.value.toUpperCase().replace(/[^A-Z]/g, "") })}
+              placeholder="NP"
+              data-testid="viator-country"
+            />
+          </FormField>
+          <FormField
+            label={__("Destination", "yatra")}
+            description={__("City or region shown in Viator's tour list, e.g. Pokhara.", "yatra")}
+          >
+            <Input
+              value={value.destination_name}
+              maxLength={100}
+              onChange={(e) => set({ destination_name: e.target.value })}
+              data-testid="viator-destination"
+            />
+          </FormField>
+        </div>
+      </CardContent>
+    </Card>
+  );
+};
+
 /**
  * Full-edit form for an existing mapping. Backs the row-level
  * "Edit" button — previously the operator could only delete +
@@ -2509,6 +2696,8 @@ const MappingEditForm: React.FC<{
   const channel = channels.find((c) => c.id === existing.channel_id);
   const isGyg = channel?.channel_type === "getyourguide";
   const [gyg, setGyg] = useState<GygMappingSettings>(() => readGygSettings(existing.external_data));
+  const isViator = channel?.channel_type === "viator";
+  const [viator, setViator] = useState<ViatorMappingSettings>(() => readViatorSettings(existing.external_data));
 
   const save = useMutation({
     mutationFn: () =>
@@ -2527,6 +2716,18 @@ const MappingEditForm: React.FC<{
                 gyg: {
                   ...((existing.external_data?.gyg as Record<string, unknown>) || {}),
                   ...gyg,
+                },
+              },
+            }
+          : {}),
+        // Keep Viator settings this form doesn't show (type_map, destination_code, timezone).
+        ...(isViator
+          ? {
+              external_data: {
+                ...(existing.external_data || {}),
+                viator: {
+                  ...((existing.external_data?.viator as Record<string, unknown>) || {}),
+                  ...viator,
                 },
               },
             }
@@ -2674,6 +2875,7 @@ const MappingEditForm: React.FC<{
       </Card>
 
       {isGyg && <GygMappingCard value={gyg} onChange={setGyg} />}
+      {isViator && <ViatorMappingCard value={viator} onChange={setViator} />}
 
       <Card>
         <CardHeader>

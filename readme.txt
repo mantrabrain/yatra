@@ -284,6 +284,9 @@ Three plans — Starter, Growth and Scale — each yearly or lifetime (pay once)
 
 == Changelog ==
 
+= 3.3.5 — unreleased =
+* New - Channel Manager (Yatra Pro): the Viator channel shows the endpoint URLs to give Viator, warns while its Supplier ID or API key is missing, and the trip mapping has Viator settings (traveller types sold, country, destination).
+
 = 3.3.4 — 22 December 2026 =
 * Security - Travel vouchers and itineraries of guest bookings could be downloaded by any logged-in user, for example a subscriber. They now need the booking's owner, staff, or the guest's own booking link. Thanks to Zen for the responsible report.
 * Fix - The trip page no longer shows a departure that does not exist. When no date was open (all blocked, closed, or past their booking cutoff), the availability list showed a made-up one a week ahead, which visitors could book.
