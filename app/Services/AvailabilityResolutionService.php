@@ -190,8 +190,72 @@ class AvailabilityResolutionService
             return $excluded;
         }
 
-        // Priority 3: Trip default (flexible booking / no configured calendar)
-        return $this->buildAvailabilityObject($trip, null, 'trip_default');
+        // Priority 3: Trip default (flexible booking / no configured calendar).
+        //
+        // A trip with its own departures (dates or rules) does not run on other
+        // days: before 3.3.5 such a day fell through to here and reported free
+        // seats, so the website, the REST API and GetYourGuide accepted bookings on
+        // days the operator never scheduled. Staff who create bookings keep the old
+        // behaviour, so a booking for a custom date can still be entered by hand.
+        $default = $this->buildAvailabilityObject($trip, null, 'trip_default');
+        if ($this->hasScheduledDepartures($tripId) && !$this->mayBookUnscheduledDays($tripId, $date)) {
+            $default->status = 'closed';
+            $default->seats_available = 0;
+        }
+
+        return $default;
+    }
+
+    /** @var array<int, bool> Per instance: a new resolver sees schedule changes. */
+    private array $scheduledCache = [];
+
+    /**
+     * Whether the trip has its own departures: a date row that is not a closed day,
+     * or an active recurring rule. A flexible trip with a few blocked days does not
+     * count (it still runs every other day).
+     *
+     * @since 3.3.5
+     */
+    public function hasScheduledDepartures(int $tripId): bool
+    {
+        if ($tripId <= 0) {
+            return false;
+        }
+        if (isset($this->scheduledCache[$tripId])) {
+            return $this->scheduledCache[$tripId];
+        }
+
+        global $wpdb;
+        $availTable = \Yatra\Database\Tables\TripAvailabilityDatesTable::getTableName();
+        $rulesTable = \Yatra\Database\Tables\TripAvailabilityRulesTable::getTableName();
+        $dates = $wpdb->get_var($wpdb->prepare(
+            "SELECT COUNT(*) FROM {$availTable}
+             WHERE trip_id = %d AND status NOT IN ('blocked', 'closed', 'cancelled', 'unavailable') AND (is_blocked = 0 OR is_blocked IS NULL)",
+            $tripId
+        ));
+        $datesFailed = $wpdb->last_error !== '';
+        $rules = $wpdb->get_var($wpdb->prepare(
+            "SELECT COUNT(*) FROM {$rulesTable} WHERE trip_id = %d AND status = 'active'",
+            $tripId
+        ));
+        // A failed query must not close a trip.
+        if ($datesFailed || $wpdb->last_error !== '') {
+            return false;
+        }
+
+        return $this->scheduledCache[$tripId] = ((int) $dates + (int) $rules) > 0;
+    }
+
+    /**
+     * Staff entering a booking by hand may use a day outside the schedule (as
+     * before 3.3.5). Visitors, channel APIs and cron never can.
+     */
+    private function mayBookUnscheduledDays(int $tripId, string $date): bool
+    {
+        $allowed = function_exists('current_user_can')
+            && (current_user_can('yatra_create_bookings') || current_user_can('yatra_edit_bookings') || current_user_can('manage_options'));
+
+        return (bool) apply_filters('yatra_allow_unscheduled_departure_dates', $allowed, $tripId, $date);
     }
 
     /**
@@ -253,8 +317,28 @@ class AvailabilityResolutionService
         // This generates availability for flexible booking trips. A trip whose own
         // dates are all over is not flexible: opening every day of the coming year
         // would offer departures the operator never scheduled.
-        if (empty($dateMap) && !$this->hasOnlyPastDates($tripId)) {
-            $dateMap = $this->generateDefaultAvailability($trip, $fromDate, $toDate);
+        //
+        // Only for a trip without its own departures: a range on a scheduled trip
+        // that holds no departure is empty, not "every day" (it used to open every
+        // day of such a range, e.g. for GetYourGuide's 4-month availability feed).
+        if (!$this->hasScheduledDepartures($tripId) && !$this->hasOnlyPastDates($tripId)) {
+            $defaults = $this->generateDefaultAvailability($trip, $fromDate, $toDate);
+            if (empty($dateMap)) {
+                $dateMap = $defaults;
+            } else {
+                // A flexible trip with some days closed: every other day still runs
+                // (before 3.3.5 one blocked day in the range hid the whole range).
+                // Rows here are all closed days, as the trip has no departures.
+                $closedDays = [];
+                foreach (array_keys($dateMap) as $key) {
+                    $closedDays[substr((string) $key, 0, 10)] = true;
+                }
+                foreach ($defaults as $key => $obj) {
+                    if (!isset($closedDays[substr((string) $key, 0, 10)]) && !isset($dateMap[$key])) {
+                        $dateMap[$key] = $obj;
+                    }
+                }
+            }
         }
 
         // Step 4: Drop non-bookable dates (blocked/closed/cancelled/unavailable). A

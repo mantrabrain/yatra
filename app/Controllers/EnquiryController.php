@@ -205,6 +205,25 @@ class EnquiryController extends BaseController
             $data = $request->get_params();
         }
 
+        // Public endpoint: a visitor may not set the fields only staff manage
+        // (status, the reply, who replied) or choose the stored IP address.
+        if (is_array($data) && !current_user_can('yatra_respond_to_enquiries')) {
+            foreach (['status', 'response', 'response_notes', 'responded_by', 'responded_at', 'id', 'created_at', 'updated_at'] as $staffOnly) {
+                unset($data[$staffOnly]);
+            }
+        }
+        if (is_array($data)) {
+            // Same rule as bookings: first valid address from the proxy headers, then REMOTE_ADDR.
+            $data['ip_address'] = null;
+            foreach (['HTTP_X_FORWARDED_FOR', 'REMOTE_ADDR'] as $ipKey) {
+                $ip = isset($_SERVER[$ipKey]) ? trim(explode(',', sanitize_text_field(wp_unslash((string) $_SERVER[$ipKey])))[0]) : '';
+                if ($ip !== '' && filter_var($ip, FILTER_VALIDATE_IP)) {
+                    $data['ip_address'] = $ip;
+                    break;
+                }
+            }
+        }
+
         // reCAPTCHA v3 (no-op unless the enquiry form is protected in settings).
         $recaptcha = \Yatra\Services\RecaptchaService::verifyForm(
             'enquiry',

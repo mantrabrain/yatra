@@ -131,13 +131,18 @@ function yatra_can_review(int $trip_id, ?int $user_id = null): bool
             return false; // Guest can't review if booking required
         }
         
-        // Check if user has a completed booking for this trip
+        // Check if user has a completed booking for this trip. customer_id points
+        // at yatra_customers (not a WordPress user id), so match the booking's own
+        // user_id or a customer record linked to this user.
         global $wpdb;
         $table = BookingsTable::getTableName();
+        $customers = \Yatra\Database\Tables\CustomersTable::getTableName();
         $has_booking = $wpdb->get_var($wpdb->prepare(
-            "SELECT COUNT(*) FROM {$table} 
-             WHERE trip_id = %d AND customer_id = %d AND status = 'completed'",
+            "SELECT COUNT(*) FROM {$table}
+             WHERE trip_id = %d AND status = 'completed'
+               AND (user_id = %d OR customer_id IN (SELECT id FROM {$customers} WHERE user_id = %d))",
             $trip_id,
+            $user_id,
             $user_id
         ));
         

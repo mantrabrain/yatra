@@ -98,6 +98,8 @@ class SettingsController extends BaseController
         'display_currencies' => [],
         'display_currency_auto_rates' => false,
         'booking_expiry_hours' => 24,
+        // Refund-by-days cancellation tiers (3.3.5): [['days'=>30,'percent'=>100], …]; empty = none.
+        'cancellation_refund_tiers' => [],
         // Booking fee (3.3): none | fixed | percent.
         'booking_fee_type' => 'none',
         'booking_fee_amount' => 0,
@@ -580,6 +582,10 @@ class SettingsController extends BaseController
                     $wp = (string) get_option('admin_email', '');
                     $value = $wp !== '' ? $wp : $value;
                 }
+                // Never chosen: show the site's own date format, not ISO (3.3.5).
+                if ($key === 'date_format' && get_option('yatra_date_format', null) === null && method_exists(\Yatra\Services\SettingsService::class, 'defaultDateFormat')) {
+                    $value = \Yatra\Services\SettingsService::defaultDateFormat();
+                }
                 if ($key === 'from_name' && is_string($value) && trim($value) === '') {
                     $wp = (string) get_bloginfo('name');
                     $value = $wp !== '' ? $wp : $value;
@@ -912,6 +918,9 @@ class SettingsController extends BaseController
      */
     private function sanitize_setting(string $key, $value)
     {
+        if ($key === 'cancellation_refund_tiers') {
+            return \Yatra\Services\CancellationPolicyService::sanitizeTiers($value);
+        }
         // Booking fee (3.3) — before the type-based handling below, which
         // would round a decimal amount to an integer (its default is 0).
         if ($key === 'booking_fee_type') {

@@ -79,6 +79,110 @@ if (typeof window.yatraNumOr !== 'function') {
         const $form = $('#yatra-booking-form');
         const $submitBtn = $('#yatra-submit-booking');
 
+        // --- Error summary (3.3.5) ---
+        // The browser's own check stops the submit at the first empty required
+        // field and shows one tooltip at a time, so on a phone the customer
+        // fixed a field, tapped "Complete booking", scrolled to the next one,
+        // and so on. The browser still decides what is invalid (nothing is
+        // bypassed); we only replace its tooltip with one list of every problem
+        // at the top of the form, each linked to its field.
+        (function initErrorSummary() {
+            const form = $form[0];
+            if (!form || !form.addEventListener) {
+                return;
+            }
+            let invalid = [];
+            let timer = null;
+            const labelFor = function (el) {
+                const $el = $(el);
+                // A checkbox wrapped in its <label> ("I have read and agree to…").
+                let label = $el.closest('label').text()
+                    || $el.closest('.yatra-form-group, .yatra-checkbox-group, .yatra-terms-group').find('label').first().text();
+                if (!label) {
+                    label = $el.attr('aria-label') || $el.attr('placeholder') || $el.attr('name') || '';
+                }
+                label = String(label).replace(/\*/g, '').replace(/\s+/g, ' ').trim();
+                // "First Name" appears for the contact and for each traveller:
+                // name the traveller ("Traveler 2: First Name").
+                const group = $el.closest('.yatra-traveler-form').find('.yatra-traveler-title').first().text().trim();
+                if (group && label) {
+                    label = group + ' – ' + label;
+                }
+                return label;
+            };
+            const focusTarget = function (el) {
+                // Custom selects keep the native <select> hidden: send focus to
+                // the visible control next to it.
+                if ($(el).is(':visible')) {
+                    return el;
+                }
+                const $proxy = $(el).closest('.yatra-form-group').find('input:visible, button:visible, [tabindex]:visible').first();
+                return $proxy.length ? $proxy[0] : el;
+            };
+            const render = function () {
+                timer = null;
+                const items = invalid;
+                invalid = [];
+                if (!items.length) {
+                    return;
+                }
+                let $summary = $('#yatra-booking-error-summary');
+                if (!$summary.length) {
+                    $summary = $('<div id="yatra-booking-error-summary" class="yatra-error-summary" role="alert" tabindex="-1"></div>');
+                    $form.prepend($summary);
+                }
+                const $list = $('<ul></ul>');
+                const seen = {};
+                items.forEach(function (el, i) {
+                    const label = labelFor(el);
+                    const missing = el.validity && el.validity.valueMissing;
+                    const msg = el.validationMessage || __('This field is required', 'yatra');
+                    const key = (el.name || '') + '|' + label;
+                    if (seen[key]) {
+                        return;
+                    }
+                    seen[key] = true;
+                    // An empty field is listed by name; anything else (an email
+                    // without "@", a short password) also says what is wrong.
+                    const text = label ? (missing ? label : label + ': ' + msg) : msg;
+                    const $a = $('<a href="#"></a>').text(text);
+                    $a.on('click', function (e) {
+                        e.preventDefault();
+                        const t = focusTarget(el);
+                        if (t && t.scrollIntoView) { t.scrollIntoView({ block: 'center' }); }
+                        if (t && t.focus) { t.focus(); }
+                    });
+                    $list.append($('<li></li>').append($a));
+                });
+                const count = $list.children().length;
+                $summary.empty()
+                    .append($('<p class="yatra-error-summary-title"></p>').text(sprintf(
+                        /* translators: %d: number of fields to fix. */
+                        _n('Please complete %d field before booking:', 'Please complete %d fields before booking:', count, 'yatra'),
+                        count
+                    )))
+                    .append($list)
+                    .show();
+                if ($summary[0].scrollIntoView) { $summary[0].scrollIntoView({ block: 'start' }); }
+                $summary[0].focus({ preventScroll: true });
+            };
+            form.addEventListener('invalid', function (e) {
+                e.preventDefault(); // no one-at-a-time browser tooltip
+                const el = e.target;
+                $(el).addClass('error').attr('aria-invalid', 'true');
+                invalid.push(el);
+                if (!timer) { timer = setTimeout(render, 0); }
+            }, true);
+            $form.on('input change', '.error', function () {
+                if (this.checkValidity && this.checkValidity()) {
+                    $(this).removeClass('error').removeAttr('aria-invalid');
+                }
+            });
+            $form.on('submit', function () {
+                $('#yatra-booking-error-summary').hide();
+            });
+        })();
+
         // --- Guest "Create an account" reveal ---
         // The optional account-creation block (#yatra-account-fields) ships hidden
         // with non-required password inputs. Without this handler the guest can

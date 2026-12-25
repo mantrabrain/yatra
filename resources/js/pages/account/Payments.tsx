@@ -192,7 +192,8 @@ const Payments: React.FC<PaymentsProps> = ({ payments, onSectionChange, bookings
           <div className="flex items-center justify-between">
             <div>
               <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">
-                {__("Pending", "yatra")}
+                {/* It counts bookings with a balance, not payment records. */}
+                {__("Bookings with a balance", "yatra")}
               </p>
               <p className="text-xl font-bold text-amber-600 dark:text-amber-400">
                 {paymentStats.pending}

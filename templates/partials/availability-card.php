@@ -326,6 +326,13 @@ $initial_total_price = $display_sale_price;
                             $cancellation_label = '';
                             $cancellation_value = '';
                         }
+                        if (class_exists('\\Yatra\\Services\\CancellationPolicyService')) {
+                            $refund_headline = \Yatra\Services\CancellationPolicyService::headline($trip_id);
+                            if ($refund_headline !== null) {
+                                $cancellation_label = __('Cancellation Policy', 'yatra');
+                                $cancellation_value = $refund_headline;
+                            }
+                        }
                         ?>
                         <?php if ($cancellation_value !== '') : ?>
                         <div class="yatra-card-info-item">

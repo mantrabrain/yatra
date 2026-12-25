@@ -70,8 +70,8 @@ class FilterService extends BaseService
                     <div class="yatra-price-slider">
                         <div class="yatra-price-slider-track" aria-hidden="true"></div>
                         <div class="yatra-price-slider-range" aria-hidden="true"></div>
-                        <input type="range" min="<?php echo $min_price; ?>" max="<?php echo $max_price; ?>" step="<?php echo $step; ?>" value="<?php echo !empty($active_filters['price_min']) ? esc_attr($active_filters['price_min']) : $min_price; ?>" class="yatra-range-min" id="priceRangeMin" data-default="<?php echo esc_attr((string) $min_price); ?>">
-                        <input type="range" min="<?php echo $min_price; ?>" max="<?php echo $max_price; ?>" step="<?php echo $step; ?>" value="<?php echo !empty($active_filters['price_max']) ? esc_attr($active_filters['price_max']) : $max_price; ?>" class="yatra-range-max" id="priceRangeMax" data-default="<?php echo esc_attr((string) $max_price); ?>">
+                        <input type="range" min="<?php echo $min_price; ?>" max="<?php echo $max_price; ?>" step="<?php echo $step; ?>" value="<?php echo !empty($active_filters['price_min']) ? esc_attr($active_filters['price_min']) : $min_price; ?>" class="yatra-range-min" id="priceRangeMin" aria-label="<?php esc_attr_e('Minimum price', 'yatra'); ?>" data-default="<?php echo esc_attr((string) $min_price); ?>">
+                        <input type="range" min="<?php echo $min_price; ?>" max="<?php echo $max_price; ?>" step="<?php echo $step; ?>" value="<?php echo !empty($active_filters['price_max']) ? esc_attr($active_filters['price_max']) : $max_price; ?>" class="yatra-range-max" id="priceRangeMax" aria-label="<?php esc_attr_e('Maximum price', 'yatra'); ?>" data-default="<?php echo esc_attr((string) $max_price); ?>">
                     </div>
                     <div class="yatra-price-display"><?php echo yatra_format_price($min_price); ?> - <?php echo yatra_format_price($max_price); ?></div>
                 </div>

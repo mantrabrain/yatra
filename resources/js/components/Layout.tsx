@@ -49,6 +49,8 @@ import {
   RotateCcw,
   Sun,
   User,
+  Menu as HamburgerIcon,
+  X as CloseIcon,
 } from "lucide-react";
 import { __, sprintf } from "../lib/i18n";
 import { Button } from "../components/ui/button";
@@ -146,6 +148,10 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
 
   // Track URL changes to update menu state
   const [urlKey, setUrlKey] = useState(0);
+  // Phones (< 768px): the menu is a drawer opened from the top bar, so the
+  // page gets the whole width (e.g. departure check-in at the meeting point).
+  // Wider screens are unchanged.
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
   const [navRefreshKey, setNavRefreshKey] = useState(0);
 
   /** SPA: avoid full reload — keeps PHP boot splash from showing on every sidebar click */
@@ -155,6 +161,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
         return;
       }
       e.preventDefault();
+      setMobileNavOpen(false);
       navigateMenu(subpage, tab);
     },
     [],
@@ -922,7 +929,19 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
     >
       <div className="flex h-screen overflow-hidden">
         {/* Sidebar */}
-        <aside className="w-64 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 flex flex-col">
+        {mobileNavOpen && (
+          <div
+            className="fixed inset-0 z-40 bg-black/40 md:hidden"
+            onClick={() => setMobileNavOpen(false)}
+            aria-hidden
+          />
+        )}
+        <aside
+          id="yatra-admin-sidebar"
+          className={`w-64 bg-white dark:bg-gray-800 border-r border-gray-200 dark:border-gray-700 flex-col ${
+            mobileNavOpen ? "flex fixed inset-y-0 left-0 z-50 shadow-xl overflow-y-auto" : "hidden"
+          } md:flex md:static md:shadow-none md:z-auto`}
+        >
           {/* Logo */}
           <div className="h-16 px-6 flex items-center justify-center border-b border-gray-200 dark:border-gray-700">
             <div className="flex flex-col gap-1">
@@ -1176,6 +1195,23 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
             </div>
           )}
 
+          {/* Phones: the top bar's Tools button is hidden there, so offer it here. */}
+          <ConditionalRender capability="yatra_edit_trips">
+            <div className="md:hidden border-t border-gray-200 dark:border-gray-700 px-4 pt-3">
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileNavOpen(false);
+                  navigateMenu("tools");
+                }}
+                className="w-full flex items-center gap-2 px-3 py-2 rounded-lg text-sm text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
+              >
+                <Wrench className="w-4 h-4" />
+                {__("Tools", "yatra")}
+              </button>
+            </div>
+          </ConditionalRender>
+
           {/* Sticky bottom back link */}
           {!uiChrome.hideBackToWp && (
             <div className="border-t border-gray-200 dark:border-gray-700 p-4">
@@ -1201,9 +1237,20 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
           className={`flex-1 flex flex-col ${isTripFormPage ? "overflow-hidden" : "overflow-y-auto"}`}
         >
           {/* Top Bar */}
-          <header className="h-16 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-6 flex items-center">
+          <header className="h-16 bg-white dark:bg-gray-800 border-b border-gray-200 dark:border-gray-700 px-3 md:px-6 flex items-center">
             <div className="flex items-center justify-between w-full">
               <div className="flex items-center gap-3 flex-wrap min-w-0">
+                <button
+                  type="button"
+                  className="md:hidden inline-flex items-center justify-center w-10 h-10 -ml-1 rounded-lg text-gray-700 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
+                  onClick={() => setMobileNavOpen((v) => !v)}
+                  aria-expanded={mobileNavOpen}
+                  aria-controls="yatra-admin-sidebar"
+                  aria-label={mobileNavOpen ? __("Close menu", "yatra") : __("Open menu", "yatra")}
+                  data-testid="admin-mobile-menu"
+                >
+                  {mobileNavOpen ? <CloseIcon className="w-5 h-5" /> : <HamburgerIcon className="w-5 h-5" />}
+                </button>
                 <h1 className="text-2xl font-semibold text-gray-900 dark:text-white">
                   {(() => {
                     // Show specific text for trip form page
@@ -1262,7 +1309,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
                 )}
               </div>
 
-              <div className="flex items-center gap-4">
+              <div className="hidden md:flex items-center gap-4">
                 {/* Back to WordPress button */}
                 {!uiChrome.hideBackToWp && (
                   <a
@@ -1547,7 +1594,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
 
           {/* Page Content */}
           <main
-            className={`flex-1 ${isTripFormPage ? "p-0 overflow-hidden flex flex-col" : "p-6 overflow-y-auto"}`}
+            className={`flex-1 ${isTripFormPage ? "p-0 overflow-hidden flex flex-col" : "p-3 sm:p-6 overflow-y-auto"}`}
           >
             <div
               className={

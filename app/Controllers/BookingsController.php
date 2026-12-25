@@ -131,6 +131,18 @@ class BookingsController extends BaseController
             ],
         ]);
 
+        // Departure-day check-in (3.3.5) — the change-status cap, so Front
+        // Desk staff can check travellers in without editing the booking.
+        register_rest_route($this->namespace, '/bookings/(?P<id>\\d+)/check-in', [
+            'methods' => 'PUT',
+            'callback' => [$this, 'checkInBooking'],
+            'permission_callback' => [$this, 'checkCanChangeStatus'],
+            'args' => [
+                'checked_in' => ['type' => 'boolean', 'required' => true],
+                'force' => ['type' => 'boolean', 'required' => false, 'default' => false],
+            ],
+        ]);
+
         register_rest_route($this->namespace, '/bookings/stats', [
             'methods' => 'GET',
             'callback' => [$this, 'getBookingStats'],
@@ -544,6 +556,19 @@ class BookingsController extends BaseController
             // could corrupt the JSON where warnings are displayed).
             $bookingId = (int) ($result['booking_id'] ?? ($result['data']['id'] ?? 0));
             Logger::info("Booking created successfully", ['booking_id' => $bookingId]);
+
+            // Mark who entered it: a booking staff typed in (phone, walk-in, agent)
+            // is not an abandoned checkout, so the unpaid-booking expiry leaves it alone.
+            if ($bookingId > 0 && get_current_user_id() > 0) {
+                global $wpdb;
+                $wpdb->update(
+                    \Yatra\Database\Tables\BookingsTable::getTableName(),
+                    ['created_by' => get_current_user_id()],
+                    ['id' => $bookingId],
+                    ['%d'],
+                    ['%d']
+                );
+            }
             $created = $bookingId > 0 ? $this->bookingService->getBooking($bookingId) : null;
 
             return $this->success_response($created ?? $result, 201);
@@ -615,6 +640,20 @@ class BookingsController extends BaseController
     /**
      * PUT /bookings/{id}/status - Update booking status
      */
+    /** PUT /bookings/{id}/check-in {checked_in: bool, force?: bool} */
+    public function checkInBooking(WP_REST_Request $request): WP_REST_Response
+    {
+        $result = (new \Yatra\Services\CheckInService())->setCheckedIn(
+            (int) $request->get_param('id'),
+            (bool) $request->get_param('checked_in'),
+            get_current_user_id(),
+            (bool) $request->get_param('force')
+        );
+        $status = $result['success'] ? 200 : ($result['code'] === 'not_found' ? 404 : ($result['code'] === 'save_failed' ? 500 : 409));
+
+        return new WP_REST_Response($result, $status);
+    }
+
     public function updateBookingStatus(WP_REST_Request $request): WP_REST_Response
     {
         $id = (int) $request->get_param('id');

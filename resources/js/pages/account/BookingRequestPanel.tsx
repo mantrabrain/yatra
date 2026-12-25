@@ -8,10 +8,10 @@
 import React, { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Inbox, CheckCircle2 } from "lucide-react";
-import { __ } from "../../lib/i18n";
+import { __, sprintf } from "../../lib/i18n";
 import { apiClient } from "../../lib/api-client";
 import { API_ENDPOINTS } from "../../lib/api-endpoints";
-import { formatDate } from "./utils";
+import { formatDate, formatPriceForBooking } from "./utils";
 
 export interface CustomerBookingRequest {
   id: string;
@@ -28,6 +28,15 @@ interface Props {
   canRequest: boolean;
   unavailableReason: string;
   enabled: boolean;
+  /** Refund-by-days policy (3.3.5): what cancelling today refunds; absent when no tiers are set. */
+  refundQuote?: {
+    percent: number;
+    amount: number;
+    currency?: string;
+    days_before: number;
+    started?: boolean;
+  } | null;
+  refundPolicy?: string[];
 }
 
 const BookingRequestPanel: React.FC<Props> = ({
@@ -36,6 +45,8 @@ const BookingRequestPanel: React.FC<Props> = ({
   canRequest,
   unavailableReason,
   enabled,
+  refundQuote,
+  refundPolicy,
 }) => {
   const qc = useQueryClient();
   const [open, setOpen] = useState(false);
@@ -212,6 +223,33 @@ const BookingRequestPanel: React.FC<Props> = ({
               data-testid="booking-request-message"
             />
           </label>
+          {type === "cancel" && refundQuote && (
+            <div
+              className="yatra-refund-quote rounded-lg border border-amber-200 bg-amber-50 dark:bg-amber-900/20 dark:border-amber-800 p-3 text-sm"
+              data-testid="booking-refund-quote"
+            >
+              <p className="font-medium text-gray-900 dark:text-white">
+                {Number(refundQuote.amount) > 0
+                  ? sprintf(
+                      // translators: 1: refund amount, 2: refund percent.
+                      __("If you cancel today: refund of %1$s (%2$d%%).", "yatra"),
+                      formatPriceForBooking(
+                        Number(refundQuote.amount) || 0,
+                        refundQuote.currency || undefined,
+                      ),
+                      Number(refundQuote.percent) || 0,
+                    )
+                  : __("If you cancel today, no refund is due under the cancellation policy (or it has already been refunded).", "yatra")}
+              </p>
+              {Array.isArray(refundPolicy) && refundPolicy.length > 0 && (
+                <ul className="mt-2 list-disc pl-5 text-xs text-gray-600 dark:text-gray-300">
+                  {refundPolicy.map((line, i) => (
+                    <li key={i}>{line}</li>
+                  ))}
+                </ul>
+              )}
+            </div>
+          )}
           {type === "cancel" && (
             <p className="text-xs text-gray-500 dark:text-gray-400">
               {__(

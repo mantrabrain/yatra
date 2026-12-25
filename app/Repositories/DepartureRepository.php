@@ -777,6 +777,17 @@ class DepartureRepository extends BaseRepository
              AND booked_count < max_capacity
              AND status NOT IN ('cancelled', 'past', 'full')"
         );
+
+        // A departure marked full whose seats were freed (cancellation, moved
+        // booking, count repair) opens again; before 3.3.5 it stayed "full" for
+        // good. A capacity of 0 means no limit, as in the "full" rule above.
+        $this->wpdb->query(
+            "UPDATE `{$table}`
+             SET status = 'upcoming', updated_at = NOW()
+             WHERE {$futureCond}
+             AND (max_capacity <= 0 OR booked_count < max_capacity)
+             AND status = 'full'"
+        );
         
         return $this->wpdb->rows_affected;
     }

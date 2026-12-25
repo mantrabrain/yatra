@@ -156,11 +156,21 @@ class ReviewReminderService
         $vars['review_url'] = esc_url($review_url);
         $vars['completion_date'] = date_i18n(get_option('date_format'));
 
-        TransactionalEmailTemplateService::sendIfEnabled(
+        $sent = TransactionalEmailTemplateService::sendIfEnabled(
             TransactionalEmailTemplateService::TYPE_REVIEW_REQUEST,
             (string) $booking->contact_email,
             $vars
         );
+        if ($sent) {
+            /**
+             * A review request was emailed for a finished trip.
+             *
+             * @param int    $bookingId
+             * @param object $booking
+             * @since 3.3.5
+             */
+            do_action('yatra_review_request_sent', (int) $booking->id, $booking);
+        }
     }
 
     /**

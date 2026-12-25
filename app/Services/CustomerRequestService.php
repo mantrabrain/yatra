@@ -424,6 +424,41 @@ class CustomerRequestService
     /**
      * @param array<string, mixed> $request
      */
+    /**
+     * "Your cancellation policy allows a refund of …" for a cancellation
+     * request, when refund tiers are set. Empty otherwise.
+     */
+    private static function refundQuoteHtml(object $booking, string $type): string
+    {
+        if ($type !== 'cancel' || !class_exists(CancellationPolicyService::class)) {
+            return '';
+        }
+        $quote = CancellationPolicyService::quote($booking);
+        if ($quote === null) {
+            return '';
+        }
+        $currency = (string) ($quote['currency'] ?? '');
+        $amountValue = (float) ($quote['amount'] ?? 0);
+        $percent = (int) ($quote['percent'] ?? 0);
+        $days = max(0, (int) ($quote['days_before'] ?? 0));
+        $amount = function_exists('yatra_format_price')
+            ? yatra_format_price($amountValue, $currency !== '' ? $currency : null, false)
+            : number_format($amountValue, 2);
+
+        return '<p><strong>' . esc_html(sprintf(
+            /* translators: 1: refund amount, 2: refund percent, 3: days before departure. */
+            _n(
+                'Your cancellation policy allows a refund of %1$s today (%2$d%%, %3$d day before departure).',
+                'Your cancellation policy allows a refund of %1$s today (%2$d%%, %3$d days before departure).',
+                $days,
+                'yatra'
+            ),
+            $amount,
+            $percent,
+            $days
+        )) . '</strong></p>';
+    }
+
     private function notifyOperator(object $booking, array $request): void
     {
         if (!SettingsService::isEnabled('enable_admin_notifications')) {
@@ -450,6 +485,7 @@ class CustomerRequestService
             (string) ($booking->travel_date ?? '')
         )) . '</p>'
             . '<blockquote style="border-left:3px solid #e5e7eb;margin:12px 0;padding:4px 12px;">' . nl2br(esc_html((string) $request['message'])) . '</blockquote>'
+            . self::refundQuoteHtml($booking, (string) $request['type'])
             . '<p><a href="' . esc_url($link) . '">' . esc_html__('Open the booking', 'yatra') . '</a></p>'
             . '<p style="color:#6b7280;font-size:12px;">' . esc_html__('Nothing has been changed yet: cancel, refund or edit the booking as your policy allows, then mark the request as resolved.', 'yatra') . '</p>';
 

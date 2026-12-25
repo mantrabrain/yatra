@@ -305,6 +305,9 @@ class FrontendAssetsProvider
         }
 
         foreach ($cssFiles as $handle => $filename) {
+            if ($handle === 'stripe' && !self::pageMayShowCheckout()) {
+                continue;
+            }
             $filePath = YATRA_PLUGIN_PATH . "assets/css/{$filename}";
             if (!file_exists($filePath)) {
                 continue;
@@ -400,6 +403,15 @@ class FrontendAssetsProvider
         ];
 
         foreach ($jsFiles as $handle => $filename) {
+            if ($handle === 'stripe' && !self::pageMayShowCheckout()) {
+                continue;
+            }
+            // My Account is its own app; the trip-page script (~200 KB) did
+            // nothing there.
+            if ($handle === 'trip' && function_exists('yatra_is_account_page') && yatra_is_account_page()
+                && !apply_filters('yatra_account_page_load_trip_js', false)) {
+                continue;
+            }
             $filePath = YATRA_PLUGIN_PATH . "assets/js/{$filename}";
             if (file_exists($filePath)) {
                 // Set dependencies
@@ -491,6 +503,33 @@ class FrontendAssetsProvider
                 ]);
             }
         }
+    }
+
+    /**
+     * Whether this page can show the checkout form (Stripe card fields only
+     * work there). Trip, listing, taxonomy and account pages never do, so
+     * stripe.js/css (~60 KB) is no longer sent to them. Any other page — a
+     * custom booking page, a shortcode, a payment link — keeps it.
+     *
+     * @since 3.3.5
+     */
+    public static function pageMayShowCheckout(): bool
+    {
+        $may = true;
+        if (function_exists('yatra_is_booking_page') && yatra_is_booking_page()) {
+            $may = true;
+        } elseif (
+            (function_exists('yatra_is_account_page') && yatra_is_account_page())
+            || (function_exists('yatra_is_single_trip') && yatra_is_single_trip())
+            || (function_exists('yatra_is_trip_listing') && yatra_is_trip_listing())
+            || (function_exists('yatra_is_taxonomy_page') && yatra_is_taxonomy_page())
+            || (function_exists('yatra_is_activity_listing') && yatra_is_activity_listing())
+            || (function_exists('yatra_is_destination_listing') && yatra_is_destination_listing())
+        ) {
+            $may = false;
+        }
+
+        return (bool) apply_filters('yatra_page_may_show_checkout', $may);
     }
 
     /**

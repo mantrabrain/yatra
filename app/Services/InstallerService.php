@@ -211,6 +211,19 @@ class InstallerService
         // brand-new install. On a reactivation these may hold the operator's
         // configured gateway data, so deleting them would be destructive.
         if ($isFreshInstall) {
+            // 3.3.5: new sites start with a shorter checkout — emergency contact
+            // and each traveller's date of birth, gender and nationality are
+            // optional (customers can add them from My Account), and the
+            // "I am travelling too" shortcut is on. Existing sites keep their
+            // form exactly as it was. Both can be changed in Settings.
+            add_option('yatra_short_checkout_form', 1);
+            add_option('yatra_booker_is_traveler_option', true);
+            // Readable dates ("Dec 15, 2026" or the site's own format) instead
+            // of ISO 2026-12-15 for customers. Saved so a later settings save
+            // keeps it.
+            add_option('yatra_date_format', SettingsService::defaultDateFormat());
+        }
+        if ($isFreshInstall) {
             delete_option('yatra_stripe_settings');
             delete_option('yatra_paypal_settings');
         }

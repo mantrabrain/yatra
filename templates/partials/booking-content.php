@@ -861,6 +861,16 @@ $linked_checkout_amount = $is_remaining_payment ? 0.0 : max(0.0, (float) apply_f
                     ?>
 
                     <!-- Cancellation Policy -->
+                    <?php
+                    $refund_tiers_html = class_exists('\\Yatra\\Services\\CancellationPolicyService')
+                        ? \Yatra\Services\CancellationPolicyService::listHtml((int) ($trip->id ?? 0))
+                        : '';
+                    if ($refund_tiers_html !== '') : ?>
+                    <div class="yatra-summary-info yatra-cancellation-policy yatra-refund-policy">
+                        <h4><?php esc_html_e('Refund if you cancel', 'yatra'); ?></h4>
+                        <?php echo $refund_tiers_html; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in listHtml(). ?>
+                    </div>
+                    <?php endif; ?>
                     <?php if (!empty($trip->cancellation_policy)): ?>
                     <div class="yatra-summary-info yatra-cancellation-policy">
                         <h4><?php esc_html_e('Cancellation Policy', 'yatra'); ?></h4>

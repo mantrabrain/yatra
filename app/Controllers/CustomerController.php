@@ -608,6 +608,11 @@ class CustomerController extends BaseController
             'can_edit_travelers' => \Yatra\Services\TravellerDetailsService::eligibility($row)['allowed'],
             'customer_requests_enabled' => \Yatra\Services\SettingsService::isEnabled('customer_requests_enabled'),
             'request_unavailable_reason' => $eligibility['allowed'] ? '' : $eligibility['reason'],
+            // Refund-by-days policy (3.3.5): what cancelling today would refund. Null when no tiers are set.
+            'cancellation_refund_quote' => \Yatra\Services\CancellationPolicyService::quote($row),
+            'cancellation_refund_policy' => \Yatra\Services\CancellationPolicyService::describe(
+                \Yatra\Services\CancellationPolicyService::tiers((int) ($row->trip_id ?? 0))
+            ),
         ];
         if (is_array($booking)) {
             return array_merge($booking, $extra);

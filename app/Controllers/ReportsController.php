@@ -155,9 +155,7 @@ class ReportsController extends BaseController
         $totalBookings = count($bookings);
 
         foreach ($bookings as $b) {
-            if (isset($b['total_amount'])) {
-                $totalRevenue += (float) $b['total_amount'];
-            }
+            $totalRevenue += self::revenueOf($b);
         }
 
         $averageBooking = $totalBookings > 0 ? $totalRevenue / $totalBookings : 0.0;
@@ -187,7 +185,7 @@ class ReportsController extends BaseController
             if ($ts === false || $prevFromTs === false || $prevToTs === false) continue;
             if ($ts < $prevFromTs || $ts > $prevToTs) continue;
             $prevTotalBookings++;
-            $prevTotalRevenue += isset($b['total_amount']) ? (float) $b['total_amount'] : 0.0;
+            $prevTotalRevenue += self::revenueOf($b);
             $prevStatus = strtolower((string) ($b['status'] ?? ''));
             if ($prevStatus === 'cancelled') $prevCancelled++;
             if ($prevStatus === 'confirmed' || $prevStatus === 'completed') $prevConfirmed++;
@@ -250,7 +248,7 @@ class ReportsController extends BaseController
                 continue;
             }
             $dayKey = gmdate('Y-m-d', $ts);
-            $amount = isset($b['total_amount']) ? (float) $b['total_amount'] : 0.0;
+            $amount = self::revenueOf($b);
 
             if (!isset($byDayCount[$dayKey])) {
                 $byDayCount[$dayKey] = 0;
@@ -371,7 +369,7 @@ class ReportsController extends BaseController
         $trips = [];
         foreach ($bookings as $b) {
             $title = $b['trip_title'] ?? ($b['trip']['title'] ?? __('(Untitled Trip)', 'yatra'));
-            $amount = isset($b['total_amount']) ? (float) $b['total_amount'] : 0.0;
+            $amount = self::revenueOf($b);
             if (!isset($trips[$title])) {
                 $trips[$title] = ['count' => 0, 'revenue' => 0.0];
             }
@@ -592,7 +590,7 @@ class ReportsController extends BaseController
         $revenueByTrip = [];
         foreach ($bookings as $b) {
             $tripTitle = $b['trip_title'] ?? ($b['trip']['title'] ?? __('(Untitled Trip)', 'yatra'));
-            $amount = isset($b['total_amount']) ? (float) $b['total_amount'] : 0.0;
+            $amount = self::revenueOf($b);
             $status = strtolower((string) ($b['payment_status'] ?? $b['status'] ?? 'pending'));
 
             if (!isset($revenueByTrip[$tripTitle])) {
@@ -829,7 +827,7 @@ class ReportsController extends BaseController
             $method = (string) ($b['payment_method'] ?? $b['gateway'] ?? '');
             if ($method === '') $method = __('Unknown', 'yatra');
             $method = strtolower($method);
-            $amount = isset($b['total_amount']) ? (float) $b['total_amount'] : 0.0;
+            $amount = self::revenueOf($b);
             if (!isset($methodBuckets[$method])) {
                 $methodBuckets[$method] = ['method' => $method, 'count' => 0, 'revenue' => 0.0];
             }
@@ -939,7 +937,7 @@ class ReportsController extends BaseController
             $primary = $destinations[0];
             $name = is_array($primary) ? ($primary['name'] ?? '') : (string) $primary;
             if ($name === '') continue;
-            $amount = isset($b['total_amount']) ? (float) $b['total_amount'] : 0.0;
+            $amount = self::revenueOf($b);
             if (!isset($destinationBuckets[$name])) {
                 $destinationBuckets[$name] = ['label' => $name, 'value' => 0, 'revenue' => 0.0];
             }
@@ -950,6 +948,37 @@ class ReportsController extends BaseController
             return $b['value'] <=> $a['value'];
         });
         $topDestinations = array_slice(array_values($destinationBuckets), 0, 8);
+
+        // Direct vs OTA sales: what the operator kept by selling on their own
+        // site instead of through a channel that takes a commission. A booking
+        // is a channel booking when an OTA connection created it (Channel
+        // Manager references "CH-…", or the GetYourGuide / Viator supplier
+        // APIs, recorded as their payment gateway). Everything else — website
+        // checkouts and bookings staff enter — is direct.
+        $channelGateways = (array) apply_filters('yatra_report_channel_gateways', ['getyourguide', 'viator']);
+        $channelGateways = array_map('strtolower', array_map('strval', $channelGateways));
+        $directSales = [
+            'direct_revenue'  => 0.0,
+            'direct_count'    => 0,
+            'channel_revenue' => 0.0,
+            'channel_count'   => 0,
+        ];
+        foreach ($bookings as $b) {
+            $amount = self::revenueOf($b);
+            if ($amount <= 0) {
+                continue;
+            }
+            $gateway = strtolower((string) ($b['payment_gateway'] ?? ''));
+            $isChannel = in_array($gateway, $channelGateways, true)
+                || strpos((string) ($b['reference'] ?? ''), 'CH-') === 0;
+            $key = $isChannel ? 'channel' : 'direct';
+            $directSales[$key . '_revenue'] += $amount;
+            $directSales[$key . '_count']++;
+        }
+        $directSales['direct_revenue'] = round($directSales['direct_revenue'], 2);
+        $directSales['channel_revenue'] = round($directSales['channel_revenue'], 2);
+        /** Default OTA commission (percent) the report compares direct sales with. */
+        $directSales['default_commission_rate'] = (float) apply_filters('yatra_report_ota_commission_rate', 20.0);
 
         return new WP_REST_Response([
             'success' => true,
@@ -983,6 +1012,7 @@ class ReportsController extends BaseController
                 'lead_time'          => $leadTime,
                 'refunds'            => $refundsSummary,
                 'top_destinations'   => $topDestinations,
+                'direct_sales'       => $directSales,
             ],
         ]);
     }
@@ -1076,5 +1106,20 @@ class ReportsController extends BaseController
             return $response->get_data();
         }
         return null;
+    }
+
+    /**
+     * A booking's value for revenue figures. Cancelled, refunded, waitlisted,
+     * held and failed bookings bring in nothing (before 3.3.5 they were counted,
+     * so "Total Revenue" grew with every cancellation).
+     */
+    private static function revenueOf(array $b): float
+    {
+        $status = strtolower((string) ($b['status'] ?? ''));
+        if (in_array($status, ['cancelled', 'refunded', 'waitlist', 'on_hold', 'failed', 'expired', 'draft', 'trash'], true)) {
+            return 0.0;
+        }
+
+        return isset($b['total_amount']) ? (float) $b['total_amount'] : 0.0;
     }
 }

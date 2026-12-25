@@ -10,8 +10,8 @@ defined('ABSPATH') || exit;
 use Yatra\Services\StatsUsage;
 
 $usage_stored = get_option(StatsUsage::OPT_CONSENT, null);
-/** First visit: default checked; after save, reflect stored preference. */
-$usage_checked = ($usage_stored === null) ? true : (bool) $usage_stored;
+/** First visit: unticked (WordPress.org: tracking needs an explicit opt-in); after save, reflect stored preference. */
+$usage_checked = ($usage_stored === null) ? false : (bool) $usage_stored;
 ?>
 
 <form method="post" class="wizard-step wizard-step--welcome">

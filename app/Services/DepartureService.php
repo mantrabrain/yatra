@@ -282,8 +282,24 @@ class DepartureService
             $currentBooked = (int) ($departure->booked_count ?? 0);
             $maxCapacity = $departure->max_capacity !== null ? (int) $departure->max_capacity : 0;
             if ($maxCapacity > 0 && ($currentBooked + $amount > $maxCapacity)) {
-                // Do not throw; just prevent exceeding capacity.
-                return false;
+                // Every caller has already linked the booking to this departure
+                // (seats were checked against availability before the booking
+                // was created), so refusing the count only hid travellers: the
+                // manifest and Departures page under-reported. Record it and
+                // flag the over-capacity instead.
+                \Yatra\Utils\Logger::warning('Departure over capacity', [
+                    'departure_id' => $id,
+                    'booked' => $currentBooked,
+                    'adding' => $amount,
+                    'max_capacity' => $maxCapacity,
+                ]);
+                /**
+                 * Fires when a booking takes a departure past its capacity.
+                 *
+                 * @since 3.3.5
+                 */
+                do_action('yatra_departure_over_capacity', $id, $currentBooked + $amount, $maxCapacity);
+                $force = true;
             }
         }
 

@@ -139,7 +139,7 @@ $yatra_listing_layout_class = \Yatra\Providers\FrontendAssetsProvider::listingLa
                         <label><?php esc_html_e('Sort by:', 'yatra'); ?></label>
                         <?php
                         ?>
-                        <select id="yatra-sort-filter" class="yatra-sort-filter-select">
+                        <select id="yatra-sort-filter" class="yatra-sort-filter-select" aria-label="<?php esc_attr_e('Sort trips', 'yatra'); ?>">
                             <?php foreach ($yatra_sort_options as $sort_opt) : ?>
                                 <option value="<?php echo esc_attr(esc_url($sort_opt['url'])); ?>"<?php echo !empty($sort_opt['selected']) ? ' selected="selected"' : ''; ?>>
                                     <?php echo esc_html($sort_opt['label']); ?>
@@ -220,8 +220,8 @@ $yatra_listing_layout_class = \Yatra\Providers\FrontendAssetsProvider::listingLa
                                 <div class="yatra-price-slider">
                                     <div class="yatra-price-slider-track" aria-hidden="true"></div>
                                     <div class="yatra-price-slider-range" aria-hidden="true"></div>
-                                    <input type="range" min="<?php echo $min_price; ?>" max="<?php echo $max_price; ?>" step="<?php echo $step; ?>" value="<?php echo !empty($active_filters['price_min']) ? esc_attr($active_filters['price_min']) : $min_price; ?>" class="yatra-range-min" id="priceRangeMin" data-default="<?php echo $min_price; ?>" data-user-set="<?php echo !empty($active_filters['price_min']) ? 'true' : 'false'; ?>">
-                                    <input type="range" min="<?php echo $min_price; ?>" max="<?php echo $max_price; ?>" step="<?php echo $step; ?>" value="<?php echo !empty($active_filters['price_max']) ? esc_attr($active_filters['price_max']) : $max_price; ?>" class="yatra-range-max" id="priceRangeMax" data-default="<?php echo $max_price; ?>" data-user-set="<?php echo !empty($active_filters['price_max']) ? 'true' : 'false'; ?>">
+                                    <input type="range" min="<?php echo $min_price; ?>" max="<?php echo $max_price; ?>" step="<?php echo $step; ?>" value="<?php echo !empty($active_filters['price_min']) ? esc_attr($active_filters['price_min']) : $min_price; ?>" class="yatra-range-min" id="priceRangeMin" aria-label="<?php esc_attr_e('Minimum price', 'yatra'); ?>" data-default="<?php echo $min_price; ?>" data-user-set="<?php echo !empty($active_filters['price_min']) ? 'true' : 'false'; ?>">
+                                    <input type="range" min="<?php echo $min_price; ?>" max="<?php echo $max_price; ?>" step="<?php echo $step; ?>" value="<?php echo !empty($active_filters['price_max']) ? esc_attr($active_filters['price_max']) : $max_price; ?>" class="yatra-range-max" id="priceRangeMax" aria-label="<?php esc_attr_e('Maximum price', 'yatra'); ?>" data-default="<?php echo $max_price; ?>" data-user-set="<?php echo !empty($active_filters['price_max']) ? 'true' : 'false'; ?>">
                                 </div>
                                 <div class="yatra-price-display" data-price-format="<?php echo esc_attr(wp_json_encode(function_exists('yatra_get_price_format_settings') ? yatra_get_price_format_settings() : [])); ?>"><?php echo yatra_format_price($min_price); ?> - <?php echo yatra_format_price($max_price); ?></div>
                             </div>

@@ -227,7 +227,7 @@ $yatra_listing_layout_class = \Yatra\Providers\FrontendAssetsProvider::listingLa
                                     'duration_long' => __('Duration: Longest', 'yatra'),
                                 ];
                                 ?>
-                                <select id="yatra-sort-filter" class="yatra-sort-filter-select">
+                                <select id="yatra-sort-filter" class="yatra-sort-filter-select" aria-label="<?php esc_attr_e('Sort trips', 'yatra'); ?>">
                                     <?php foreach ($sort_definitions as $sort_key => $sort_label) : ?>
                                         <option value="<?php echo esc_attr(esc_url(yatra_build_current_request_sort_url($sort_key))); ?>"<?php selected($sort_key, $current_trip_sort, true); ?>><?php echo esc_html($sort_label); ?></option>
                                     <?php endforeach; ?>

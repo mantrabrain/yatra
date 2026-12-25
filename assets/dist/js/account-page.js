@@ -1,5 +1,5 @@
-import { j as jsxRuntimeExports, C as Calendar, F as FileText, P as Plane, A as ArrowRight, M as MapPin, U as User, a as ChevronRight, S as Sparkles, b as Package, c as CreditCard, L as LifeBuoy, B as Bell, d as AlertCircle, e as CheckCircle2, f as Clock, u as useQueryClient, r as reactExports, g as useMutation, I as Inbox, h as UserCog, E as ExternalLink, i as Users, k as Mail, l as Phone, D as Download, R as React, m as useQuery, n as CheckCircle, o as DollarSign, p as Eye, q as PenSquare, X as XCircle, s as ShieldCheck, H as Heart, t as LayoutDashboard, v as LogOut, Q as QueryClient, w as client, x as QueryClientProvider } from "./react-vendor-BFmwdSn_.js";
-import { t as toDateValue, f as formatYatraMoney, _ as __, p as parseDate, a as formatDate$1, b as applyCurrencyPosition, s as sprintf, c as apiClient, A as API_ENDPOINTS, g as getCountrySelectOptions, u as useToast, S as SearchableSelect, d as getCountryName$1, T as ToastProvider, E as ErrorBoundary } from "./ErrorBoundary-B59FAgS2.js";
+import { j as jsxRuntimeExports, C as Calendar, F as FileText, P as Plane, A as ArrowRight, M as MapPin, U as User, a as ChevronRight, S as Sparkles, b as Package, c as CreditCard, L as LifeBuoy, B as Bell, d as AlertCircle, e as CheckCircle2, f as Clock, R as React, u as useQueryClient, r as reactExports, g as useMutation, I as Inbox, h as UserCog, E as ExternalLink, i as Users, k as Mail, l as Phone, D as Download, m as useQuery, n as CheckCircle, o as DollarSign, p as Eye, q as PenSquare, X as XCircle, s as ShieldCheck, H as Heart, t as LayoutDashboard, v as LogOut, Q as QueryClient, w as client, x as QueryClientProvider } from "./react-vendor-BQfWfRt0.js";
+import { t as toDateValue, f as formatYatraMoney, _ as __, p as parseDate, a as formatDate$1, b as applyCurrencyPosition, s as sprintf, c as _n, d as apiClient, A as API_ENDPOINTS, g as getCountrySelectOptions, u as useToast, S as SearchableSelect, e as getCountryName$1, T as ToastProvider, E as ErrorBoundary } from "./ErrorBoundary-C3kfG4G1.js";
 /* empty css               */
 function toBrowserLocaleTag(locale) {
   const raw = String(locale || "").trim();
@@ -225,6 +225,105 @@ function isUpcomingBooking(booking) {
   startOfToday.setHours(0, 0, 0, 0);
   return toDateValue(booking.travel_date) >= startOfToday;
 }
+const canPayOnline = () => {
+  var _a;
+  return !["", "0", "no", false].includes((_a = window.yatraAccountPage) == null ? void 0 : _a.canPayOnline);
+};
+const payableBookings = (bookings) => {
+  return bookings.filter((b) => {
+    const due = Number(b.amount_due ?? (Number(b.total_amount) || 0) - (Number(b.amount_paid) || 0)) || 0;
+    const status = String(b.booking_status || b.status || "");
+    return due > 9e-3 && b.payment_status !== "paid" && !["cancelled", "refunded", "failed", "waitlist"].includes(status);
+  }).sort((a, b) => String(a.travel_date || "9999").localeCompare(String(b.travel_date || "9999")));
+};
+const BalanceDueBanner = ({ bookings, onSectionChange }) => {
+  const [loading, setLoading] = React.useState(false);
+  const owing = payableBookings(bookings);
+  if (!owing.length) return null;
+  const first = owing[0];
+  const due = Number(first.amount_due ?? (Number(first.total_amount) || 0) - (Number(first.amount_paid) || 0)) || 0;
+  const pay = async () => {
+    setLoading(true);
+    try {
+      const response = await apiClient.post(API_ENDPOINTS.PAYMENT_REMAINING_SESSION, { booking_id: Number(first.id) });
+      const payload = response && typeof response === "object" && response.data && typeof response.data === "object" ? response.data : response;
+      const url = payload && typeof payload.checkout_url === "string" ? payload.checkout_url : "";
+      if (url) {
+        window.location.href = url;
+        return;
+      }
+      window.alert(__("Could not start payment. Please try again.", "yatra"));
+    } catch (error) {
+      window.alert(error instanceof Error && error.message ? error.message : __("Could not start payment.", "yatra"));
+    }
+    setLoading(false);
+  };
+  return /* @__PURE__ */ jsxRuntimeExports.jsxs(
+    "div",
+    {
+      className: "yatra-balance-due-banner flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-xl border border-amber-300 bg-amber-50 dark:bg-amber-900/20 dark:border-amber-700 p-4",
+      role: "status",
+      children: [
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-start gap-3", children: [
+          /* @__PURE__ */ jsxRuntimeExports.jsx(AlertCircle, { className: "w-5 h-5 mt-0.5 text-amber-600 dark:text-amber-400 shrink-0" }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "font-semibold text-gray-900 dark:text-white", children: sprintf(
+              // translators: 1: amount owed, 2: trip name.
+              __("Balance due: %1$s for %2$s", "yatra"),
+              currency(due, first.currency),
+              first.trip_title || first.trip_name || ""
+            ) }),
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("p", { className: "text-sm text-gray-600 dark:text-gray-300", children: [
+              first.travel_date ? sprintf(
+                // translators: %s: travel date.
+                __("Trip date: %s", "yatra"),
+                formatDate(first.travel_date)
+              ) : null,
+              owing.length > 1 ? " · " + sprintf(
+                // translators: %d: number of other bookings with a balance.
+                _n("%d more booking with a balance", "%d more bookings with a balance", owing.length - 1),
+                owing.length - 1
+              ) : null
+            ] })
+          ] })
+        ] }),
+        /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex gap-2 shrink-0", children: [
+          owing.length > 1 && /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "button",
+            {
+              type: "button",
+              onClick: () => onSectionChange("bookings"),
+              className: "px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 text-sm font-medium text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-800",
+              children: __("View all", "yatra")
+            }
+          ),
+          canPayOnline() ? /* @__PURE__ */ jsxRuntimeExports.jsx(
+            "button",
+            {
+              type: "button",
+              onClick: pay,
+              disabled: loading,
+              className: "yatra-balance-pay-now px-4 py-2 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 text-sm font-semibold disabled:opacity-50",
+              children: loading ? __("Opening…", "yatra") : __("Pay now", "yatra")
+            }
+          ) : (
+            // No online payment method: the balance is paid offline (bank
+            // transfer, on arrival), so point to the booking instead.
+            owing.length === 1 && /* @__PURE__ */ jsxRuntimeExports.jsx(
+              "button",
+              {
+                type: "button",
+                onClick: () => onSectionChange("bookings"),
+                className: "px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 text-sm font-medium text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-800",
+                children: __("View booking", "yatra")
+              }
+            )
+          )
+        ] })
+      ]
+    }
+  );
+};
 const Dashboard = ({
   bookings,
   payments,
@@ -270,6 +369,7 @@ const Dashboard = ({
     }
   ];
   return /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "space-y-6", children: [
+    /* @__PURE__ */ jsxRuntimeExports.jsx(BalanceDueBanner, { bookings, onSectionChange }),
     /* @__PURE__ */ jsxRuntimeExports.jsxs(
       "div",
       {
@@ -370,14 +470,14 @@ const Dashboard = ({
         ]
       }
     ),
-    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "yatra-dashboard-stats grid gap-4 sm:grid-cols-2 lg:grid-cols-4", children: enhancedStats.map((stat) => /* @__PURE__ */ jsxRuntimeExports.jsxs(
+    /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "yatra-dashboard-stats grid gap-3 sm:gap-4 grid-cols-2 lg:grid-cols-4", children: enhancedStats.map((stat) => /* @__PURE__ */ jsxRuntimeExports.jsxs(
       "div",
       {
         className: `yatra-stat-card yatra-stat-card-${stat.label.toLowerCase().replace(/\s+/g, "-")} group relative bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-xl shadow-sm hover:shadow-md transition-all overflow-hidden`,
         children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "p-6", children: [
-            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-start justify-between mb-4", children: [
-              /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: `p-3 rounded-lg ${stat.bgColor}`, children: /* @__PURE__ */ jsxRuntimeExports.jsx(stat.icon, { className: `w-6 h-6 ${stat.iconColor}` }) }),
+          /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "p-4 sm:p-6", children: [
+            /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-start justify-between mb-3 sm:mb-4", children: [
+              /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: `p-2 sm:p-3 rounded-lg ${stat.bgColor}`, children: /* @__PURE__ */ jsxRuntimeExports.jsx(stat.icon, { className: `w-6 h-6 ${stat.iconColor}` }) }),
               stat.badge && /* @__PURE__ */ jsxRuntimeExports.jsx("span", { className: "inline-flex text-xs px-2 py-1 rounded-full bg-yatra-chip-bg text-yatra-primary-dark dark:bg-yatra-surface-dark dark:text-yatra-primary-light font-medium", children: stat.badge })
             ] }),
             /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
@@ -1029,7 +1129,9 @@ const BookingRequestPanel = ({
   requests,
   canRequest,
   unavailableReason,
-  enabled
+  enabled,
+  refundQuote,
+  refundPolicy
 }) => {
   const qc = useQueryClient();
   const [open, setOpen] = reactExports.useState(false);
@@ -1178,6 +1280,25 @@ const BookingRequestPanel = ({
                   }
                 )
               ] }),
+              type === "cancel" && refundQuote && /* @__PURE__ */ jsxRuntimeExports.jsxs(
+                "div",
+                {
+                  className: "yatra-refund-quote rounded-lg border border-amber-200 bg-amber-50 dark:bg-amber-900/20 dark:border-amber-800 p-3 text-sm",
+                  "data-testid": "booking-refund-quote",
+                  children: [
+                    /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "font-medium text-gray-900 dark:text-white", children: Number(refundQuote.amount) > 0 ? sprintf(
+                      // translators: 1: refund amount, 2: refund percent.
+                      __("If you cancel today: refund of %1$s (%2$d%%).", "yatra"),
+                      formatPriceForBooking(
+                        Number(refundQuote.amount) || 0,
+                        refundQuote.currency || void 0
+                      ),
+                      Number(refundQuote.percent) || 0
+                    ) : __("If you cancel today, no refund is due under the cancellation policy (or it has already been refunded).", "yatra") }),
+                    Array.isArray(refundPolicy) && refundPolicy.length > 0 && /* @__PURE__ */ jsxRuntimeExports.jsx("ul", { className: "mt-2 list-disc pl-5 text-xs text-gray-600 dark:text-gray-300", children: refundPolicy.map((line, i) => /* @__PURE__ */ jsxRuntimeExports.jsx("li", { children: line }, i)) })
+                  ]
+                }
+              ),
               type === "cancel" && /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-gray-500 dark:text-gray-400", children: __(
                 "Any refund follows the cancellation policy of your trip. We'll confirm the cancellation and any refund by email.",
                 "yatra"
@@ -2096,7 +2217,9 @@ const BookingDetails = ({
             requests: booking.customer_requests || [],
             canRequest: Boolean(booking.can_request_change),
             unavailableReason: String(booking.request_unavailable_reason || ""),
-            enabled: booking.customer_requests_enabled !== false
+            enabled: booking.customer_requests_enabled !== false,
+            refundQuote: booking.cancellation_refund_quote || null,
+            refundPolicy: booking.cancellation_refund_policy || []
           }
         ),
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-xl shadow-sm p-6", children: [
@@ -2584,7 +2707,7 @@ const Payments = ({ payments, onSectionChange, bookings }) => {
       ] }) }),
       /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "yatra-payment-stat-card bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-xl p-4", children: /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { className: "flex items-center justify-between", children: [
         /* @__PURE__ */ jsxRuntimeExports.jsxs("div", { children: [
-          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-gray-500 dark:text-gray-400 mb-1", children: __("Pending", "yatra") }),
+          /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xs text-gray-500 dark:text-gray-400 mb-1", children: __("Bookings with a balance", "yatra") }),
           /* @__PURE__ */ jsxRuntimeExports.jsx("p", { className: "text-xl font-bold text-amber-600 dark:text-amber-400", children: paymentStats.pending })
         ] }),
         /* @__PURE__ */ jsxRuntimeExports.jsx("div", { className: "p-2 bg-amber-50 dark:bg-amber-900/20 rounded-lg", children: /* @__PURE__ */ jsxRuntimeExports.jsx(Clock, { className: "w-5 h-5 text-amber-600 dark:text-amber-400" }) })

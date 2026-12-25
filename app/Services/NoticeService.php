@@ -15,7 +15,7 @@ defined('ABSPATH') || exit;
  * Centralized notices service (React Admin UI + WP admin notices).
  *
  * Rules implemented:
- * - Review notice: after 1 published trip; dismiss cycles 15d → 60d → disabled.
+ * - Review notice: after 3 confirmed/completed bookings (filter yatra_review_notice_min_bookings); dismiss cycles 15d → 60d → disabled.
  * - Buy Pro notice (only if Pro not active): after 1 booking; dismiss cycles:
  *   30d (then show only if bookings > 1) → 90d (then show only if bookings > 5) → disabled.
  */
@@ -359,17 +359,11 @@ final class NoticeService
 
     private static function shouldShowReviewNotice(int $userId): bool
     {
-        $publishedAt = (int) get_option(self::OPT_FIRST_TRIP_PUBLISHED_AT, 0);
-        if ($publishedAt <= 0) {
-            // Backfill for sites that already have published trips.
-            $tripRepo = new TripRepository();
-            $publishedCount = $tripRepo->countByStatus('publish') + $tripRepo->countByStatus('published');
-            if ($publishedCount > 0) {
-                $publishedAt = current_time('timestamp');
-                update_option(self::OPT_FIRST_TRIP_PUBLISHED_AT, $publishedAt, false);
-            }
-        }
-        if ($publishedAt <= 0) {
+        // Ask once Yatra has done real work for the site — confirmed or
+        // completed bookings — not on the day the first trip is published
+        // (3.3.5). Operators who have taken bookings write useful reviews;
+        // a site still setting up has nothing to say yet.
+        if (self::realBookingsCount() < self::reviewNoticeMinBookings()) {
             return false;
         }
 
@@ -431,6 +425,32 @@ final class NoticeService
         return true;
     }
 
+    /** Confirmed or completed bookings needed before the review notice shows. */
+    private static function reviewNoticeMinBookings(): int
+    {
+        return max(1, (int) apply_filters('yatra_review_notice_min_bookings', 3));
+    }
+
+    /** Bookings that went through: confirmed or completed (cached for an hour). */
+    private static function realBookingsCount(): int
+    {
+        $cached = get_transient('yatra_notice_real_bookings');
+        if ($cached !== false) {
+            return (int) $cached;
+        }
+        $repo = new BookingRepository();
+        $table = $repo->getBookingsTableName();
+        global $wpdb;
+        $n = (int) $wpdb->get_var("SELECT COUNT(*) FROM {$table} WHERE status IN ('confirmed', 'completed')");
+        // Cache only once the threshold is met, so the first qualifying
+        // booking shows the notice without waiting an hour.
+        if ($n >= self::reviewNoticeMinBookings()) {
+            set_transient('yatra_notice_real_bookings', $n, HOUR_IN_SECONDS);
+        }
+
+        return $n;
+    }
+
     private static function getTotalBookingsCount(): int
     {
         $repo = new BookingRepository();
@@ -451,7 +471,7 @@ final class NoticeService
             'type' => 'info',
             'title' => __('How’s Yatra working for you?', 'yatra'),
             // Keep text domain on the same line (CI grep expects it).
-            'message' => __('You’ve published your first trip — congratulations. If Yatra is helping your business, a quick 5‑star review would mean a lot and helps other site owners choose with confidence.', 'yatra'),
+            'message' => __('Your site is taking bookings with Yatra — congratulations. If Yatra is helping your business, a quick 5‑star review would mean a lot and helps other tour operators choose with confidence.', 'yatra'),
             'actions' => [
                 [
                     'label' => __('Leave a 5‑star review', 'yatra'),

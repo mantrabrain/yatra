@@ -912,6 +912,8 @@ interface SettingsData {
   require_guest_email_verification: boolean;
   booker_is_traveler_option?: boolean;
   booking_expiry_hours: number;
+  // 3.3.5: refund-by-days cancellation tiers, longest notice first.
+  cancellation_refund_tiers?: { days: number; percent: number }[];
   booking_fee_type: string; // 3.3: none | fixed | percent
   booking_fee_amount: number;
   booking_fee_label: string;
@@ -1761,6 +1763,25 @@ const Settings: React.FC = () => {
   useEffect(() => {
     setViewingSection(activeSection);
   }, [activeSection]);
+
+  // Keep the open section in the address bar (?section=…) so a refresh,
+  // a bookmark or a copied link returns to the same tab. replaceState only:
+  // no reload and no extra Back-button entries.
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.history?.replaceState) {
+      return;
+    }
+    try {
+      const url = new URL(window.location.href);
+      if (url.searchParams.get("section") === viewingSection) {
+        return;
+      }
+      url.searchParams.set("section", viewingSection);
+      window.history.replaceState(window.history.state, "", url.toString());
+    } catch (e) {
+      // Ignore: the address bar is a convenience only.
+    }
+  }, [viewingSection]);
 
   // Fetch settings
   const {
@@ -4158,7 +4179,7 @@ const Settings: React.FC = () => {
                 </h3>
                 <p className="text-sm text-gray-600 dark:text-gray-300 mb-4">
                   {__(
-                    "After a deposit or partial payment, automatically schedule the remaining balance with your gateway (Stripe invoices or subscription schedules). Requires a gateway customer and payment method from checkout.",
+                    "After a deposit or partial payment, Yatra charges the remaining balance to the customer's saved card on the due date. This works for card payments through Stripe. Bookings paid with any other method keep the balance due on the booking, for you to collect (for example with a payment link).",
                     "yatra",
                   )}
                 </p>
@@ -4299,7 +4320,7 @@ const Settings: React.FC = () => {
                               id="scheduled_payment_installments"
                               label={__("Number of installments", "yatra")}
                               description={__(
-                                "Total installments including the scheduled balance (Stripe subscription schedule).",
+                                "Total installments, including the scheduled balance (Stripe card payments only).",
                                 "yatra",
                               )}
                             >
@@ -6147,6 +6168,159 @@ const Settings: React.FC = () => {
                   />
                 </FormField>
               )}
+            </div>
+
+            <div className="space-y-3 mb-6" data-testid="refund-tiers-editor">
+              <div>
+                <Label className="font-medium">
+                  {__("Refund if the customer cancels", "yatra")}
+                </Label>
+                <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">
+                  {__(
+                    "Shown on the trip page and checkout. Customers asking to cancel see what they would get back, and the booking screen shows the refund the policy allows. Nothing is refunded automatically. Leave empty to show no refund table.",
+                    "yatra",
+                  )}
+                </p>
+              </div>
+              {(formData.cancellation_refund_tiers || []).map((tier, i) => (
+                <div
+                  key={i}
+                  className="flex flex-wrap items-center gap-2 text-sm"
+                  data-testid="refund-tier-row"
+                >
+                  <Input
+                    type="number"
+                    min="0"
+                    max="730"
+                    value={tier.days}
+                    aria-label={__("Days before departure", "yatra")}
+                    className="w-24"
+                    onChange={(e) => {
+                      const v = Math.max(0, parseInt(e.target.value, 10) || 0);
+                      setFormData((prev) =>
+                        prev
+                          ? {
+                              ...prev,
+                              cancellation_refund_tiers: (prev.cancellation_refund_tiers || []).map(
+                                (t, j) => (j === i ? { ...t, days: v } : t),
+                              ),
+                            }
+                          : prev,
+                      );
+                    }}
+                  />
+                  <span className="text-gray-600 dark:text-gray-300">
+                    {__("days or more before departure:", "yatra")}
+                  </span>
+                  <Input
+                    type="number"
+                    min="0"
+                    max="100"
+                    value={tier.percent}
+                    aria-label={__("Refund percent", "yatra")}
+                    className="w-24"
+                    onChange={(e) => {
+                      const v = Math.min(100, Math.max(0, parseInt(e.target.value, 10) || 0));
+                      setFormData((prev) =>
+                        prev
+                          ? {
+                              ...prev,
+                              cancellation_refund_tiers: (prev.cancellation_refund_tiers || []).map(
+                                (t, j) => (j === i ? { ...t, percent: v } : t),
+                              ),
+                            }
+                          : prev,
+                      );
+                    }}
+                  />
+                  <span className="text-gray-600 dark:text-gray-300">
+                    {__("% refund", "yatra")}
+                  </span>
+                  <button
+                    type="button"
+                    className="text-red-600 hover:underline text-xs"
+                    onClick={() =>
+                      setFormData((prev) =>
+                        prev
+                          ? {
+                              ...prev,
+                              cancellation_refund_tiers: (prev.cancellation_refund_tiers || []).filter(
+                                (_t, j) => j !== i,
+                              ),
+                            }
+                          : prev,
+                      )
+                    }
+                  >
+                    {__("Remove", "yatra")}
+                  </button>
+                </div>
+              ))}
+              <div className="flex flex-wrap gap-2">
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  data-testid="refund-tier-add"
+                  disabled={(formData.cancellation_refund_tiers || []).length >= 10}
+                  onClick={() =>
+                    setFormData((prev) =>
+                      prev
+                        ? {
+                            ...prev,
+                            // A new step goes below the shortest one so it never
+                            // silently replaces an existing step with the same days.
+                            cancellation_refund_tiers: [
+                              ...(prev.cancellation_refund_tiers || []),
+                              {
+                                days: (() => {
+                                  const list = prev.cancellation_refund_tiers || [];
+                                  if (list.length === 0) return 7;
+                                  const days = list.map((t) => Number(t.days) || 0);
+                                  const min = Math.min(...days);
+                                  // Below the shortest step, or above the longest when the shortest is already 0–1 days.
+                                  return min > 1 ? Math.floor(min / 2) : Math.min(730, Math.max(...days) + 7);
+                                })(),
+                                percent: 0,
+                              },
+                            ],
+                          }
+                        : prev,
+                    )
+                  }
+                >
+                  {__("Add a refund step", "yatra")}
+                </Button>
+                {(formData.cancellation_refund_tiers || []).length === 0 && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    data-testid="refund-tier-preset"
+                    onClick={() =>
+                      setFormData((prev) =>
+                        prev
+                          ? {
+                              ...prev,
+                              cancellation_refund_tiers: [
+                                { days: 30, percent: 100 },
+                                { days: 14, percent: 50 },
+                              ],
+                            }
+                          : prev,
+                      )
+                    }
+                  >
+                    {__("Start with 30 days: 100%, 14 days: 50%", "yatra")}
+                  </Button>
+                )}
+              </div>
+              <p className="text-xs text-gray-500 dark:text-gray-400">
+                {__(
+                  "Cancelling with less notice than every step gives no refund. The refund is a share of what the customer has paid. These steps apply to every trip and replace the short cancellation line guessed from a trip's own policy text; that text is still shown in full at checkout. Two steps with the same number of days are merged.",
+                  "yatra",
+                )}
+              </p>
             </div>
 
             <SectionDivider title={__("Booking Expiry & Reminders", "yatra")} />

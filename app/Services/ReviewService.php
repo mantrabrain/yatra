@@ -152,8 +152,14 @@ class ReviewService
             return ['success' => false, 'message' => __('Rating must be between 1 and 5.', 'yatra')];
         }
 
+        // The reviewer is always the logged-in user, never a user id from the request.
+        $userId = get_current_user_id();
+        unset($data['user_id']);
+        if (!current_user_can('manage_options') && function_exists('yatra_can_review') && !yatra_can_review((int) $data['trip_id'], $userId)) {
+            return ['success' => false, 'message' => __('You cannot review this trip.', 'yatra')];
+        }
+
         // Check if user already reviewed this trip
-        $userId = $data['user_id'] ?? get_current_user_id();
         if ($userId) {
             $existingReview = $this->reviewRepository->findByUserAndTrip($userId, (int) $data['trip_id']);
             if ($existingReview) {
@@ -172,8 +178,7 @@ class ReviewService
         }
 
         // Set default status
-        $settings = SettingsService::getSettings();
-        $autoApprove = $settings['reviews']['auto_approve'] ?? false;
+        $autoApprove = SettingsService::autoApproveReviews();
         $data['status'] = $autoApprove ? 'approved' : 'pending';
 
         // Create review
@@ -446,10 +451,7 @@ class ReviewService
         $userId = $userId ?? get_current_user_id();
 
         // Check if user is logged in
-        $settings = SettingsService::getSettings();
-        $requireLogin = $settings['reviews']['require_login'] ?? true;
-
-        if ($requireLogin && !$userId) {
+        if (!$userId) {
             return [
                 'can_review' => false,
                 'reason' => __('You must be logged in to leave a review.', 'yatra'),

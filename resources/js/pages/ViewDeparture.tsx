@@ -10,6 +10,7 @@ import { useQuery } from "@tanstack/react-query";
 import { __ } from "../lib/i18n";
 import { formatDate as formatDateUtil } from "../lib/dateFormat";
 import { apiClient } from "../lib/api-client";
+import DepartureCheckInList from "../components/bookings/DepartureCheckInList";
 import { formatYatraMoney } from "../lib/currency-display";
 import {
   Card,
@@ -709,14 +710,19 @@ const ViewDeparture: React.FC = () => {
               <div className="flex justify-between items-center">
                 <h3 className="text-lg font-semibold text-gray-900 dark:text-white flex items-center gap-2">
                   <SVGIcons.Calendar />
-                  {__("Linked Bookings", "yatra")}
+                  {__("Bookings & check-in", "yatra")}
                 </h3>
                 <span className="text-sm text-gray-600 dark:text-gray-400">
                   {departure.booking_ids?.length || 0} {__("bookings", "yatra")}
                 </span>
               </div>
 
-              {departure.booking_ids && departure.booking_ids.length > 0 ? (
+              {Array.isArray(departure.bookings) && departure.bookings.length > 0 ? (
+                <DepartureCheckInList
+                  bookings={departure.bookings}
+                  queryKey={["departure-details", tripId, id]}
+                />
+              ) : departure.booking_ids && departure.booking_ids.length > 0 ? (
                 <div className="grid gap-4">
                   {departure.booking_ids.map((bookingId: number) => (
                     <div

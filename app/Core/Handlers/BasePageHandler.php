@@ -183,6 +183,38 @@ abstract class BasePageHandler
 
         status_header(200);
         nocache_headers();
+
+        // Booking, checkout, confirmation, account, login and email-verification
+        // pages are per visitor. Page-cache plugins (WP Rocket, LiteSpeed Cache,
+        // W3 Total Cache, WP Super Cache, …) ignore the no-cache headers above but
+        // honour DONOTCACHEPAGE; a cached checkout carries another visitor's
+        // session and expired nonces. Trip and listing pages stay cacheable.
+        if ($this->isPrivatePage()) {
+            if (!defined('DONOTCACHEPAGE')) {
+                define('DONOTCACHEPAGE', true);
+            }
+            // LiteSpeed's server-level cache reads this header.
+            if (!headers_sent()) {
+                header('X-LiteSpeed-Cache-Control: no-cache');
+            }
+        }
+    }
+
+    /**
+     * Whether this page shows one visitor's own data and must never be page-cached.
+     */
+    protected function isPrivatePage(): bool
+    {
+        $private = [
+            BookingPageHandler::class,
+            CheckoutPageHandler::class,
+            BookingConfirmationPageHandler::class,
+            AccountPageHandler::class,
+            LoginPageHandler::class,
+            EmailVerificationPageHandler::class,
+        ];
+
+        return (bool) apply_filters('yatra_page_is_private', in_array(static::class, $private, true), static::class);
     }
 
     /**

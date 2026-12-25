@@ -16,7 +16,7 @@ import {
   AlertCircle,
   Bell,
 } from "lucide-react";
-import { __, sprintf } from "../../lib/i18n";
+import { __, _n, sprintf } from "../../lib/i18n";
 import {
   formatDate,
   formatTravelDateRange,
@@ -27,6 +27,115 @@ import {
   phoneToTelHref,
 } from "./utils";
 import type { Booking, Payment, CustomerProfile } from "./types";
+import { apiClient } from "../../lib/api-client";
+import { API_ENDPOINTS } from "../../lib/api-endpoints";
+
+/**
+ * Bookings the customer can pay a balance on now (same rule as the
+ * "Pay balance" button on the Bookings page), soonest trip first.
+ */
+const canPayOnline = (): boolean =>
+  !["", "0", "no", false].includes((window as any).yatraAccountPage?.canPayOnline); // wp_localize_script turns false into ""
+
+const payableBookings = (bookings: Booking[]): Booking[] => {
+  return bookings
+    .filter((b: any) => {
+      const due = Number(b.amount_due ?? (Number(b.total_amount) || 0) - (Number(b.amount_paid) || 0)) || 0;
+      const status = String(b.booking_status || b.status || "");
+      return due > 0.009 && b.payment_status !== "paid" && !["cancelled", "refunded", "failed", "waitlist"].includes(status);
+    })
+    .sort((a: any, b: any) => String(a.travel_date || "9999").localeCompare(String(b.travel_date || "9999")));
+};
+
+/** "You owe $X on <trip> — Pay now" at the top of My Account (3.3.5). */
+const BalanceDueBanner: React.FC<{ bookings: Booking[]; onSectionChange: (s: string) => void }> = ({ bookings, onSectionChange }) => {
+  const [loading, setLoading] = React.useState(false);
+  const owing = payableBookings(bookings);
+  if (!owing.length) return null;
+  const first: any = owing[0];
+  const due = Number(first.amount_due ?? (Number(first.total_amount) || 0) - (Number(first.amount_paid) || 0)) || 0;
+  const pay = async () => {
+    setLoading(true);
+    try {
+      const response: any = await apiClient.post(API_ENDPOINTS.PAYMENT_REMAINING_SESSION, { booking_id: Number(first.id) });
+      const payload = response && typeof response === "object" && response.data && typeof response.data === "object" ? response.data : response;
+      const url = payload && typeof payload.checkout_url === "string" ? payload.checkout_url : "";
+      if (url) {
+        window.location.href = url;
+        return;
+      }
+      window.alert(__("Could not start payment. Please try again.", "yatra"));
+    } catch (error) {
+      window.alert(error instanceof Error && error.message ? error.message : __("Could not start payment.", "yatra"));
+    }
+    setLoading(false);
+  };
+  return (
+    <div
+      className="yatra-balance-due-banner flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between rounded-xl border border-amber-300 bg-amber-50 dark:bg-amber-900/20 dark:border-amber-700 p-4"
+      role="status"
+    >
+      <div className="flex items-start gap-3">
+        <AlertCircle className="w-5 h-5 mt-0.5 text-amber-600 dark:text-amber-400 shrink-0" />
+        <div>
+          <p className="font-semibold text-gray-900 dark:text-white">
+            {sprintf(
+              // translators: 1: amount owed, 2: trip name.
+              __("Balance due: %1$s for %2$s", "yatra"),
+              currency(due, first.currency),
+              first.trip_title || first.trip_name || "",
+            )}
+          </p>
+          <p className="text-sm text-gray-600 dark:text-gray-300">
+            {first.travel_date ? sprintf(
+              // translators: %s: travel date.
+              __("Trip date: %s", "yatra"),
+              formatDate(first.travel_date),
+            ) : null}
+            {owing.length > 1 ? " · " + sprintf(
+              // translators: %d: number of other bookings with a balance.
+              _n("%d more booking with a balance", "%d more bookings with a balance", owing.length - 1, "yatra"),
+              owing.length - 1,
+            ) : null}
+          </p>
+        </div>
+      </div>
+      <div className="flex gap-2 shrink-0">
+        {owing.length > 1 && (
+          <button
+            type="button"
+            onClick={() => onSectionChange("bookings")}
+            className="px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 text-sm font-medium text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-800"
+          >
+            {__("View all", "yatra")}
+          </button>
+        )}
+        {canPayOnline() ? (
+          <button
+            type="button"
+            onClick={pay}
+            disabled={loading}
+            className="yatra-balance-pay-now px-4 py-2 rounded-lg bg-emerald-600 text-white hover:bg-emerald-700 text-sm font-semibold disabled:opacity-50"
+          >
+            {loading ? __("Opening…", "yatra") : __("Pay now", "yatra")}
+          </button>
+        ) : (
+          // No online payment method: the balance is paid offline (bank
+          // transfer, on arrival), so point to the booking instead.
+          owing.length === 1 && (
+            <button
+              type="button"
+              onClick={() => onSectionChange("bookings")}
+              className="px-4 py-2 rounded-lg border border-gray-300 dark:border-gray-600 text-sm font-medium text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-800"
+            >
+              {__("View booking", "yatra")}
+            </button>
+          )
+        )}
+      </div>
+    </div>
+  );
+};
 
 interface DashboardProps {
   bookings: Booking[];
@@ -108,6 +217,7 @@ const Dashboard: React.FC<DashboardProps> = ({
 
   return (
     <div className="space-y-6">
+      <BalanceDueBanner bookings={bookings} onSectionChange={onSectionChange} />
       {/* Welcome Banner */}
       <div
         className="yatra-dashboard-welcome relative overflow-hidden rounded-2xl p-8 shadow-xl"
@@ -193,15 +303,15 @@ const Dashboard: React.FC<DashboardProps> = ({
       </div>
 
       {/* Stats Grid */}
-      <div className="yatra-dashboard-stats grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="yatra-dashboard-stats grid gap-3 sm:gap-4 grid-cols-2 lg:grid-cols-4">
         {enhancedStats.map((stat) => (
           <div
             key={stat.label}
             className={`yatra-stat-card yatra-stat-card-${stat.label.toLowerCase().replace(/\s+/g, "-")} group relative bg-white dark:bg-gray-800 border border-gray-100 dark:border-gray-700 rounded-xl shadow-sm hover:shadow-md transition-all overflow-hidden`}
           >
-            <div className="p-6">
-              <div className="flex items-start justify-between mb-4">
-                <div className={`p-3 rounded-lg ${stat.bgColor}`}>
+            <div className="p-4 sm:p-6">
+              <div className="flex items-start justify-between mb-3 sm:mb-4">
+                <div className={`p-2 sm:p-3 rounded-lg ${stat.bgColor}`}>
                   <stat.icon className={`w-6 h-6 ${stat.iconColor}`} />
                 </div>
                 {stat.badge && (

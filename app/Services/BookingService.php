@@ -266,7 +266,7 @@ class BookingService
                     $resolved = $resolver->resolveAvailabilityForDate($tripId, $travelDate, $departureTime);
 
                     $status = (string) ($resolved->status ?? 'available');
-                    if (in_array($status, ['blocked', 'closed', 'cancelled'], true)) {
+                    if (in_array($status, ['blocked', 'closed', 'cancelled', 'unavailable'], true)) {
                         return [
                             'success' => false,
                             'message' => __('This departure is not open for booking.', 'yatra'),
@@ -1396,6 +1396,10 @@ class BookingService
         $formatted['total_received'] = $paymentTotals['successful'];
         $formatted['total_refunded'] = $paymentTotals['refunded'];
         $formatted['net_received'] = max(0.0, $paymentTotals['net']);
+        // What the refund-by-days cancellation policy allows if the booking is
+        // cancelled today (null when no tiers are set). A quote for staff only:
+        // nothing is refunded automatically.
+        $formatted['cancellation_refund_quote'] = CancellationPolicyService::quote($booking);
 
         // Add tax breakdown
         $formatted['tax_breakdown'] = BookingTaxService::getBookingTaxBreakdown((array) $formatted);

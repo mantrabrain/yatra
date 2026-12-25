@@ -231,13 +231,13 @@ const AboutCard: React.FC = () => (
       </CardTitle>
       <CardDescription className="mt-2 leading-relaxed">
         {__(
-          "OTAs (Online Travel Agencies) — Viator, GetYourGuide, Klook, TripAdvisor, Airbnb Experiences — drive 30–60% of bookings for most tour operators. Managing them by hand means updating inventory and prices in multiple dashboards, copy-pasting bookings between systems, and risking overbooking when seats sell on two channels at once.",
+          "OTAs (Online Travel Agencies) such as GetYourGuide and Viator (Tripadvisor) bring many tour operators a large share of their bookings. Managing them by hand means updating places and prices in several dashboards, copying bookings between systems, and risking overbooking when seats sell on two channels at once.",
           "yatra",
         )}
         <br />
         <br />
         {__(
-          "This module connects directly to each OTA's API. Inventory + pricing are pushed automatically whenever a booking, departure, or availability change happens here. Bookings made on the OTA flow back into the same booking list as direct sales — same customer notifications, same revenue reporting, same automation rules.",
+          "Yatra connects to GetYourGuide and Viator through their supplier APIs: they ask your site for live availability and send their reservations and bookings straight here, and Yatra tells them when places change. Bookings made on the OTA appear in the same booking list as direct sales, with the same notifications, reports and automation. Each OTA has to approve the connection for your account first.",
           "yatra",
         )}
       </CardDescription>
@@ -267,7 +267,7 @@ const AboutCard: React.FC = () => (
           step={3}
           title={__("Sync runs automatically", "yatra")}
           body={__(
-            "Inventory and pricing push within seconds of any change. Bookings arrive via webhook, are staged for safety, then promoted into the standard booking list — instantly visible everywhere else.",
+            "The OTA reads your availability live from this site and sends each reservation and booking here as it happens. Places are held while a customer checks out on the OTA, so the same seat is never sold twice.",
             "yatra",
           )}
         />
@@ -286,7 +286,7 @@ const AboutCard: React.FC = () => (
           icon={ShieldCheck}
           title={__("No overbooking", "yatra")}
           body={__(
-            "Real-time inventory keeps stock in sync across every channel.",
+            "Live availability from your own departures, on your site and on each connected OTA.",
             "yatra",
           )}
         />
@@ -1714,7 +1714,7 @@ const MappingsSection: React.FC = () => {
             <Info className="h-3.5 w-3.5 mt-0.5 flex-shrink-0" />
             <span>
               {__(
-                "Once mapped, every change to your trip's availability or price triggers a sync within seconds. Use the per-mapping offset to override the channel default when one trip needs different pricing logic.",
+                "Once mapped, the OTA reads this trip's availability live, and changes are announced to it on the next sync run. Use the per-mapping offset to override the channel default when one trip needs different pricing logic.",
                 "yatra",
               )}
             </span>

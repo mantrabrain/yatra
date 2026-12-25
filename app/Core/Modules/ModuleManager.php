@@ -407,7 +407,7 @@ class ModuleManager
             [
                 'slug' => 'channel_manager',
                 'name' => __('Channel Manager', 'yatra'),
-                'description' => __('Sync your trips + departures + inventory to Viator, GetYourGuide, Klook, and TripAdvisor Experiences. Pull bookings back into Yatra as native bookings. Real-time inventory sync prevents oversells across channels. Per-channel pricing offsets cover OTA commission. The single biggest revenue lever for tour operators on multiple platforms.', 'yatra'),
+                'description' => __('Connect your trips to GetYourGuide and Viator (Tripadvisor). They read live availability from your departures and send their bookings straight into Yatra, so a seat is never sold twice. Per-channel price offsets cover OTA commission. Each OTA approves the connection for your account.', 'yatra'),
                 'category' => __('Distribution', 'yatra'),
                 'docs_url' => 'https://docs.wpyatra.com/modules/channel-manager',
                 'is_premium' => true,

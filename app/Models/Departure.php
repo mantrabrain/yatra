@@ -135,8 +135,10 @@ class Departure
     public function isAvailable(): bool
     {
         $checkDate = !empty($this->start_date) ? $this->start_date : $this->date;
-        return $this->status === 'upcoming' && 
-               $this->booked_count < $this->max_capacity &&
+        // A capacity of 0 means "no limit", as in calculateStatus() and the
+        // status cron; before 3.3.5 such a departure was never available here.
+        return $this->status === 'upcoming' &&
+               ((int) $this->max_capacity <= 0 || $this->booked_count < $this->max_capacity) &&
                $checkDate >= date('Y-m-d');
     }
 }

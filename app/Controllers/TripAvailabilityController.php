@@ -485,6 +485,28 @@ class TripAvailabilityController extends BaseController
         $departureArray['booking_ids'] = $bookingIds;
         $departureArray['bookings_count'] = count($bookingIds);
 
+        // One line per booking for the departure screen's Bookings tab and its
+        // check-in buttons (3.3.5): who, how many, what is still owed.
+        $departureArray['bookings'] = [];
+        foreach ($bookingIds as $summaryBookingId) {
+            $summaryBooking = $bookingRepo->find((int) $summaryBookingId);
+            if (!$summaryBooking) {
+                continue;
+            }
+            $departureArray['bookings'][] = [
+                'id' => (int) $summaryBooking->id,
+                'reference' => (string) ($summaryBooking->reference ?? ''),
+                'name' => trim((string) ($summaryBooking->contact_first_name ?? '') . ' ' . (string) ($summaryBooking->contact_last_name ?? '')),
+                'phone' => (string) ($summaryBooking->contact_phone ?? ''),
+                'travelers_count' => (int) ($summaryBooking->travelers_count ?? 0),
+                'status' => (string) ($summaryBooking->status ?? ''),
+                'payment_status' => (string) ($summaryBooking->payment_status ?? ''),
+                'amount_due' => (float) ($summaryBooking->amount_due ?? 0),
+                'currency' => (string) ($summaryBooking->currency ?? ''),
+                'checked_in' => \Yatra\Services\CheckInService::status($summaryBooking),
+            ];
+        }
+
         // Calculate total revenue from bookings (simple sum of total_amount like list endpoint)
         if (!empty($bookingIds)) {
             try {

@@ -3,7 +3,7 @@
         'name' => 'yatra/yatra-plugin',
         'pretty_version' => 'dev-master',
         'version' => 'dev-master',
-        'reference' => 'f3ddd0a003917eafeff51cb650058422ddee0f88',
+        'reference' => '4f35e4fbada5ddac0d20fdb055a6ecbc9b3185b9',
         'type' => 'wordpress-plugin',
         'install_path' => __DIR__ . '/../../',
         'aliases' => array(),
@@ -67,7 +67,7 @@
         'yatra/yatra-plugin' => array(
             'pretty_version' => 'dev-master',
             'version' => 'dev-master',
-            'reference' => 'f3ddd0a003917eafeff51cb650058422ddee0f88',
+            'reference' => '4f35e4fbada5ddac0d20fdb055a6ecbc9b3185b9',
             'type' => 'wordpress-plugin',
             'install_path' => __DIR__ . '/../../',
             'aliases' => array(),

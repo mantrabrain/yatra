@@ -1,10 +1,10 @@
-=== Yatra - Travel Booking & Tour Operator Software ===
+=== Yatra - Tour & Travel Booking for Tour Operators & Travel Agencies ===
 Contributors: MantraBrain
 Tags: tour-booking, travel-booking, tour-operator, travel, travel-agency
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.3.4
+Stable tag: 3.3.5
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -284,8 +284,44 @@ Three plans — Starter, Growth and Scale — each yearly or lifetime (pay once)
 
 == Changelog ==
 
-= 3.3.5 — unreleased =
+= 3.3.5 — 25 December 2026 =
 * New - Channel Manager (Yatra Pro): the Viator channel shows the endpoint URLs to give Viator, warns while its Supplier ID or API key is missing, and the trip mapping has Viator settings (traveller types sold, country, destination).
+* Security - Booking exports (Tools → Export) were saved under a short, guessable file name in a public uploads folder. They now get a long random name, the folder is closed to the web (Apache, LiteSpeed and IIS), and export files are deleted after a day.
+* Security - Enquiry form: a visitor could set an enquiry's status and reply fields and the IP address stored with it. Only staff can set those now, and the IP address is taken from the request.
+* Security - Reviews: only logged-in customers can submit a review, it is always saved under their own account, and the "only customers who booked" setting is applied. Editing your own review can change only its rating, title, text, name and location.
+* Fix - Reviews: customers who had booked the trip were told they had not, because their booking was looked up by the wrong id.
+* Fix - A trip with set departure dates could be booked on any other day of the year as well (through the booking form or a direct link). Only its dates can be booked now. Staff can still enter a booking for a custom date in the admin.
+* Fix - A flexible trip (no set dates) with one blocked day showed no days at all in the availability list. Every other day is listed again.
+* Fix - Unpaid bookings that staff created in the admin were cancelled by the automatic expiry of unpaid online checkouts. Only website checkouts expire now.
+* Fix - Reports: cancelled, refunded and failed bookings were counted in revenue.
+* Fix - Coupon usage limits (total and per customer) could be bypassed when a group discount applied to the same booking. The booking now keeps the coupon's code.
+* Fix - The checkout scrolled sideways on phones with themes such as Twenty Twenty-Five.
+* Fix - Refunds made in the PayPal dashboard were not recorded on the booking, so it still showed as paid. PayPal's refund notification now records them once (refunds started in Yatra are not counted twice).
+* Fix - Booking, checkout, account and login pages tell page caches (LiteSpeed Cache, WP Super Cache, W3 Total Cache and others) not to store them, so one customer's checkout or account page can no longer be served to another.
+* Fix - Extra protection against two bookings when the checkout is submitted twice at the same moment.
+* Fix - Booking passenger manifest: with Yatra Pro Trip Consent it shows whether each traveller has signed their consent forms.
+* Fix - Booking cutoff: a recurring departure with no cutoff of its own was hidden from the trip page 24 hours before departure (as intended) but could still be booked through an old tab or a direct link. The checkout now refuses it with "Bookings for this date have closed".
+* Fix - Departures: a departure marked full opens again when seats are freed, a capacity of 0 (no limit) counts as available everywhere, and a booking that takes a departure past its capacity is still counted on the Departures page and manifest instead of being left out.
+* New - Refund-by-days cancellation policy (Settings → Booking → Changes & Cancellations): set steps such as "30 days or more: 100%, 14 days or more: 50%". The trip page shows "Free cancellation up to 30 days before departure" with the full steps, the checkout lists them, a customer asking to cancel sees what they would get back today, your email about the request says the same, and the booking screen shows the refund the policy allows. Nothing is refunded automatically. With no steps set, nothing changes.
+* New - Departure check-in: the departure's Bookings tab lists each booking with its travellers, phone and anything still to pay, with a Check in button (and Undo) that works on a phone at the meeting point. "3 of 12 travellers checked in" counts as you go, and each check-in is written to the booking history. With Yatra Pro Trip Consent, a booking whose consent forms are not all signed asks before you check it in anyway.
+* New - Reports: "Kept by selling direct" shows what an OTA would have taken in commission on your website and staff bookings (set the OTA rate you pay), next to your sales through GetYourGuide, Viator and the Channel Manager.
+* New - Admin on phones: the Yatra menu opens from a button in the top bar, so screens use the whole width.
+* New - Checkout: when a required field is missing, a list at the top of the form names every field still to fill in (traveller fields say which traveller), and each name jumps to its field.
+* New - Checkout on phones: the pay button stays at the bottom of the screen while the customer fills in the form.
+* New - My Account: a customer who owes a balance sees "Balance due" at the top with a Pay now button (when an online payment method is on). The stats show two per row on phones, and "Pending" is now called "Bookings with a balance".
+* New - Modules: enabled modules that have their own screen show a Configure link to it.
+* New - Settings: the open section is kept in the address bar, so a refresh or a copied link opens the same section.
+* Change - New sites only: the checkout asks fewer questions by default (emergency contact and traveller date of birth, gender and nationality are optional, and the booker can be the traveller), and dates are shown in the site's WordPress date format (for example "Jan 2, 2027") instead of 2027-01-02. Existing sites keep their settings; change them in Settings → Booking Form and Settings → General → Date Format.
+* Change - Accessibility: the trip list's sort menu and price sliders have names for screen readers.
+* Performance - Stripe's script and styles and the trip page script are no longer loaded on pages where no checkout can appear (My Account, trip pages and trip lists).
+* Change - Waitlists are offered only on saved departure dates. On recurring-rule dates a waiting customer could never be moved up when a place freed, so those dates now show as sold out.
+* Change - Trip editor: the "Booking Window (Days in Advance)" field is removed. It was never applied to bookings; the saved value is kept.
+* Change - The admin notice asking for a review now appears once your site has 3 confirmed or completed bookings, instead of as soon as the first trip is published. Dismissing it works as before.
+* Change - The plugin is now called "Yatra - Tour & Travel Booking for Tour Operators & Travel Agencies" (same plugin, same settings).
+* Change - Setup wizard: sharing anonymous usage data is now unticked by default.
+* Change - Settings → Payments: Scheduled balance payments says that automatic charging works for Stripe card payments, and the Channel Manager describes the channels Yatra actually connects (GetYourGuide and Viator).
+* Performance - Payment method icons were about 700 KB each and the trip placeholder image 1.2 MB. They are now a few KB each and 296 KB, with the same look.
+* Developer - New filters `yatra_bookings_query_scope` (limits the admin bookings list and bookings CSV export; used by Yatra Pro's Team scopes), `yatra_checkout_sold_out_message`, `yatra_page_is_private` and `yatra_manifest_traveler_data`. New actions `yatra_gateway_refund_recorded`, `yatra_gateway_refund_needs_review`, `yatra_review_request_sent`, `yatra_account_email_verification` and `yatra_departure_over_capacity`, the filter `yatra_checkout_enforce_booking_cutoff`, and `PaymentService::recordGatewayRefund()` for gateways that report refunds made in their own dashboard. Also the filters `yatra_short_checkout_form`, `yatra_default_date_format`, `yatra_page_may_show_checkout`, `yatra_account_page_load_trip_js`, `yatra_cancellation_refund_tiers` (a trip's own refund steps), `yatra_cancellation_refund_quote`, `yatra_report_channel_gateways` and `yatra_report_ota_commission_rate`, `yatra_review_notice_min_bookings`, the action `yatra_booking_checked_in`, the REST route `PUT /bookings/{id}/check-in`, and `yatra_booking_can_check_in` is now used by check-in.
 
 = 3.3.4 — 22 December 2026 =
 * Security - Travel vouchers and itineraries of guest bookings could be downloaded by any logged-in user, for example a subscriber. They now need the booking's owner, staff, or the guest's own booking link. Thanks to Zen for the responsible report.
@@ -711,6 +747,9 @@ _With thanks to [Vista-Tours](https://vista-tours.de) for extensive beta testing
 **Older versions:** the full history is in [changelog.txt](https://plugins.svn.wordpress.org/yatra/trunk/changelog.txt).
 
 == Upgrade Notice ==
+
+= 3.3.5 =
+Security fixes for booking exports, reviews and the enquiry form. Private booking pages are kept out of page caches and PayPal dashboard refunds are recorded. Trips with set dates can no longer be booked on other days, staff bookings no longer expire, reports leave cancelled bookings out of revenue, and coupon limits hold with group discounts. The checkout lists missing fields, the pay button stays visible on phones and My Account shows any balance due with Pay now. New: refund-by-days cancellation steps, departure check-in on a phone, and a Reports card for what selling direct kept. The Viator channel shows the endpoint URLs for Yatra Pro 3.3.5. Update Yatra Pro to 3.3.5 too; either can be updated first.
 
 = 3.3.4 =
 Security fix: guest bookings' travel vouchers and itineraries could be downloaded by any logged-in user. Also fixes the trip page opening the day after the date picked, a made-up departure on trips with no open date, an empty Revenue Trend chart and empty trip names in payment emails. Trips with only past dates now take enquiries only until you add a new date. Update Yatra Pro to 3.3.4 too; either can be updated first.

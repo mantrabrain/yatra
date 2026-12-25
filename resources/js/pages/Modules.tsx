@@ -47,6 +47,37 @@ const featureUrlFromDocs = (docsUrl?: string): string | null => {
   return `https://wpyatra.com/features/${slug}/?${params}`;
 };
 
+/**
+ * Where an enabled module is configured. Only modules with a real admin
+ * screen are listed (each value is a route handled in App.tsx); the rest
+ * simply show no "Configure" link. Relative URLs keep sub-directory
+ * installs working.
+ */
+const MODULE_CONFIG_PATH: Record<string, string> = {
+  google_calendar: "subpage=google-calendar",
+  additional_services: "subpage=additional-services",
+  trip_consent: "subpage=trip-consent",
+  email_automation: "subpage=email-automation",
+  dynamic_form_field: "subpage=settings&section=booking_form",
+  advanced_discount: "subpage=discounts",
+  scheduled_payments: "subpage=payments&tab=scheduled",
+  dynamic_pricing: "subpage=dynamic-pricing",
+  abandoned_booking_recovery: "subpage=abandoned-recovery",
+  white_label: "subpage=white-label",
+  ai_assistant: "subpage=ai-assistant",
+  guides_resources: "subpage=guides-resources",
+  travel_agency: "subpage=travel-agencies",
+  whatsapp: "subpage=whatsapp",
+  channel_manager: "subpage=channel-manager",
+  webhooks: "subpage=webhooks",
+  team: "subpage=team",
+};
+
+const moduleConfigUrl = (slug: string): string | null =>
+  MODULE_CONFIG_PATH[slug]
+    ? `admin.php?page=yatra&${MODULE_CONFIG_PATH[slug]}`
+    : null;
+
 const Modules: React.FC = () => {
   const { can } = usePermissions();
   const canManageModules = can("yatra_edit_trips");
@@ -626,11 +657,11 @@ const Modules: React.FC = () => {
                   className="flex items-center gap-2"
                   onClick={(e) => e.stopPropagation()}
                 >
-                  {module.slug === "dynamic_form_field" && module.enabled && (
+                  {module.enabled && moduleConfigUrl(module.slug) && (
                     <a
-                      href={`${window.location.origin}/wp-admin/admin.php?page=yatra&subpage=settings`}
-                      className="flex items-center gap-1 text-gray-600 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200 text-xs font-medium"
-                      title={__("Settings", "yatra")}
+                      href={moduleConfigUrl(module.slug) as string}
+                      className="yatra-module-configure flex items-center gap-1 text-gray-600 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200 text-xs font-medium"
+                      title={__("Configure this module", "yatra")}
                     >
                       <svg
                         className="w-3 h-3"
@@ -644,7 +675,7 @@ const Modules: React.FC = () => {
                         <circle cx="12" cy="12" r="3"></circle>
                         <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
                       </svg>
-                      {__("Settings", "yatra")}
+                      {__("Configure", "yatra")}
                     </a>
                   )}
                   {featureUrlFromDocs(module.docs_url) && (

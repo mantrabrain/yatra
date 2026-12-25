@@ -24,6 +24,12 @@ use Yatra\Utils\Cache;
 class BookingRepository extends BaseRepository
 {
     /**
+     * The bookings list honours `yatra_bookings_query_scope` (3.3.5+), so Yatra
+     * Pro's Team scopes can limit a member to their own trips.
+     */
+    public const SUPPORTS_SCOPE_FILTER = true;
+
+    /**
      * Get full table name with prefix. Single source of truth =
      * {@see BookingsTable::getTableName()}. A previous "try both names"
      * resolver existed to bridge the 3.0.4 → 3.0.5 rename (when the
@@ -134,6 +140,21 @@ class BookingRepository extends BaseRepository
         if (!empty($filters['created_to'])) {
             $where_clauses[] = 'b.created_at <= %s';
             $where_values[] = substr(sanitize_text_field($filters['created_to']), 0, 10) . ' 23:59:59';
+        }
+
+        /**
+         * Limit the bookings list (admin list, CSV export, reports) for the current user,
+         * e.g. Yatra Pro's Team scopes. Return [sql, args] with a condition on `b.trip_id`.
+         *
+         * @since 3.3.5
+         * @param array{0:string,1:array} $scope   Default: no limit.
+         * @param int                     $userId  Current user.
+         * @param array                   $filters The list filters.
+         */
+        $scope = apply_filters('yatra_bookings_query_scope', ['', []], get_current_user_id(), $filters);
+        if (is_array($scope) && !empty($scope[0]) && is_string($scope[0])) {
+            $where_clauses[] = $scope[0];
+            $where_values = array_merge($where_values, array_values((array) ($scope[1] ?? [])));
         }
 
         $where_sql = implode(' AND ', $where_clauses);
@@ -1007,6 +1028,13 @@ class BookingRepository extends BaseRepository
         if ($createdSince !== '') {
             $sql .= ' AND created_at >= %s';
             $params[] = $createdSince;
+        }
+
+        // Bookings staff entered in the admin (3.3.5+ marks them) are not expired:
+        // the customer was never at a checkout, so "expired due to non-payment"
+        // would cancel a phone booking and e-mail the customer about it.
+        if (in_array('created_by', (array) $this->wpdb->get_col("DESCRIBE {$table}"), true)) {
+            $sql .= ' AND (created_by IS NULL OR created_by = 0)';
         }
 
         $sql .= ' ORDER BY created_at ASC LIMIT %d';

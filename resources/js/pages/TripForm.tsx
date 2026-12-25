@@ -5803,32 +5803,9 @@ const TripForm: React.FC = () => {
                     </div>
                   </div>
 
-                  {/* Booking Window */}
-                  <div>
-                    <label
-                      htmlFor="booking_window_days"
-                      className="block text-xs font-normal text-gray-500 dark:text-gray-400 mb-1.5"
-                    >
-                      {__("Booking Window (Days in Advance)", "yatra")}
-                    </label>
-                    <Input
-                      id="booking_window_days"
-                      type="number"
-                      min="0"
-                      value={formData.booking_window_days}
-                      onChange={(e) =>
-                        handleFieldChange("booking_window_days", e.target.value)
-                      }
-                      placeholder={__("e.g., 30", "yatra")}
-                    />
-                    <HelpText
-                      text={__(
-                        "Minimum days in advance customers can book this trip",
-                        "yatra",
-                      )}
-                      className="mt-2"
-                    />
-                  </div>
+                  {/* "Booking Window (Days in Advance)" was shown here, but nothing
+                      ever enforced it (the booking cutoff on each date does this job).
+                      Hidden in 3.3.5; the stored value is kept untouched. */}
 
                   {/* Seasonal Availability */}
                   <div>

@@ -655,6 +655,112 @@ class PaymentService
         ];
     }
 
+    /**
+     * Record a refund (or chargeback) the payment provider reports, typically
+     * one made in the provider's own dashboard. Before 3.3.5 such refunds never
+     * reached Yatra, so the booking stayed "paid" and its balance was wrong.
+     *
+     * Safe to call more than once for the same refund, and for refunds Yatra
+     * itself sent: those carry Yatra's key ($yatraKey, "yatra-refund-<row id>")
+     * or are already stored under the provider's refund id.
+     *
+     * Never guesses: when the payment is unknown, is split across several
+     * bookings (one checkout for several trips), is in another currency, or the
+     * amount is more than is left to refund, nothing is written.
+     *
+     * @param string $gatewayId      Gateway id the original payment was made with.
+     * @param string $paymentTxnId   The provider's id of the original payment (as stored).
+     * @param string $refundTxnId    The provider's id of the refund.
+     * @param float  $amount         Refunded amount (positive, in major units).
+     * @param string $currency       ISO currency of the refund.
+     * @param string $reason         Note for the ledger.
+     * @param string $yatraKey       Yatra's own refund key echoed back by the provider, if any.
+     * @return array{success: bool, status: string, refund_id?: int}
+     * @since 3.3.5
+     */
+    public function recordGatewayRefund(string $gatewayId, string $paymentTxnId, string $refundTxnId, float $amount, string $currency, string $reason = '', string $yatraKey = ''): array
+    {
+        global $wpdb;
+        $table = \Yatra\Database\Tables\BookingPaymentsTable::getTableName();
+        $amount = round($amount, 2);
+        $paymentTxnId = trim($paymentTxnId);
+        $refundTxnId = trim($refundTxnId);
+
+        // A refund Yatra sent itself: settle its own row instead of adding one.
+        if (preg_match('/^yatra-refund-(\d+)$/', $yatraKey, $m)) {
+            $own = $this->paymentRepository->find((int) $m[1]);
+            if ($own && (string) ($own->payment_type ?? '') === 'refund') {
+                $update = ['status' => 'completed'];
+                if ($refundTxnId !== '' && trim((string) ($own->transaction_id ?? '')) === '') {
+                    $update['transaction_id'] = $refundTxnId;
+                }
+                if ((string) ($own->status ?? '') !== 'completed') {
+                    $this->paymentRepository->update((int) $own->id, $update);
+                    $this->syncBookingPaymentState((int) $own->booking_id);
+                }
+
+                return ['success' => true, 'status' => 'own_refund', 'refund_id' => (int) $own->id];
+            }
+        }
+
+        if ($refundTxnId !== '') {
+            $known = (int) $wpdb->get_var($wpdb->prepare(
+                "SELECT id FROM {$table} WHERE transaction_id = %s AND payment_type = 'refund' LIMIT 1",
+                $refundTxnId
+            ));
+            if ($known > 0) {
+                return ['success' => true, 'status' => 'already_recorded', 'refund_id' => $known];
+            }
+        }
+
+        if ($paymentTxnId === '' || $amount <= 0) {
+            return ['success' => false, 'status' => 'missing_data'];
+        }
+
+        $rows = $wpdb->get_results($wpdb->prepare(
+            "SELECT * FROM {$table} WHERE transaction_id = %s AND COALESCE(payment_type, 'initial') <> 'refund' AND status = 'completed' ORDER BY id ASC",
+            $paymentTxnId
+        )) ?: [];
+        if ($rows === []) {
+            return ['success' => false, 'status' => 'payment_not_found'];
+        }
+        if (\count($rows) > 1) {
+            // One charge paid several bookings: which one was refunded is the operator's call.
+            do_action('yatra_gateway_refund_needs_review', $rows, $refundTxnId, $amount, $currency, $gatewayId);
+
+            return ['success' => false, 'status' => 'split_payment'];
+        }
+        $payment = $rows[0];
+        if ((string) ($payment->gateway ?? '') !== $gatewayId) {
+            return ['success' => false, 'status' => 'gateway_mismatch'];
+        }
+        if ($currency !== '' && (string) ($payment->currency ?? '') !== ''
+            && strtoupper($currency) !== strtoupper((string) $payment->currency)) {
+            return ['success' => false, 'status' => 'currency_mismatch'];
+        }
+
+        $result = $this->processRefund((int) $payment->id, $amount, $reason, false);
+        if (empty($result['success'])) {
+            return ['success' => false, 'status' => 'not_refundable'];
+        }
+        $refundRowId = (int) ($result['refund_id'] ?? 0);
+        if ($refundRowId > 0 && $refundTxnId !== '') {
+            $this->paymentRepository->update($refundRowId, ['transaction_id' => $refundTxnId]);
+        }
+
+        /**
+         * A refund made at the payment provider was recorded in Yatra.
+         *
+         * @param int    $refundRowId Refund row in the payments ledger.
+         * @param object $payment     The original payment.
+         * @param float  $amount
+         * @param string $refundTxnId The provider's refund id.
+         */
+        do_action('yatra_gateway_refund_recorded', $refundRowId, $payment, $amount, $refundTxnId);
+
+        return ['success' => true, 'status' => 'recorded', 'refund_id' => $refundRowId];
+    }
+
     /** Idempotency key of the gateway refund being sent right now ('' otherwise). */
     private static string $currentRefundKey = '';
 

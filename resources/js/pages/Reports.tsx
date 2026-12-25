@@ -2115,6 +2115,115 @@ const GoogleAnalyticsReports: React.FC = () => {
   );
 };
 
+
+/**
+ * "Kept by selling direct": website and staff bookings priced at the
+ * commission an OTA would have taken. The rate is the operator's own
+ * (remembered in this browser) since OTA contracts differ.
+ */
+const DirectSalesCard: React.FC<{
+  data: any;
+  format: (amount: number) => string;
+}> = ({ data, format }) => {
+  const fallbackRaw = Number(data?.default_commission_rate);
+  const fallback = Number.isFinite(fallbackRaw) && fallbackRaw >= 0 ? fallbackRaw : 20;
+  const [rate, setRate] = useState<number>(() => {
+    try {
+      const saved = parseFloat(
+        window.localStorage.getItem("yatra_report_ota_rate") || "",
+      );
+      return Number.isFinite(saved) && saved >= 0 && saved <= 60
+        ? saved
+        : fallback;
+    } catch (e) {
+      return fallback;
+    }
+  });
+  const direct = Number(data?.direct_revenue) || 0;
+  const channel = Number(data?.channel_revenue) || 0;
+  const total = direct + channel;
+  const share = total > 0 ? Math.round((direct / total) * 100) : 0;
+  const kept = Math.round(direct * rate) / 100;
+  const onRate = (v: string) => {
+    const n = Math.min(60, Math.max(0, parseFloat(v) || 0));
+    setRate(n);
+    try {
+      window.localStorage.setItem("yatra_report_ota_rate", String(n));
+    } catch (e) {
+      // Private mode: the rate just is not remembered.
+    }
+  };
+  return (
+    <Card className="p-4 yatra-direct-sales-card">
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+        <div>
+          <p className="text-xs text-gray-500 dark:text-gray-400 mb-1">
+            {__("Kept by selling direct", "yatra")}
+          </p>
+          <p
+            className="text-2xl font-bold text-emerald-600 dark:text-emerald-400"
+            data-testid="direct-sales-kept"
+          >
+            {format(kept)}
+          </p>
+          <p className="text-xs text-gray-500 dark:text-gray-400 mt-1">
+            {__(
+              "Commission an OTA would have taken on your direct bookings in this period.",
+              "yatra",
+            )}
+          </p>
+        </div>
+        <div className="grid grid-cols-3 gap-4 text-sm">
+          <div>
+            <p className="text-xs text-gray-500 dark:text-gray-400">
+              {__("Direct sales", "yatra")}
+            </p>
+            <p
+              className="font-semibold text-gray-900 dark:text-white"
+              data-testid="direct-sales-direct"
+            >
+              {format(direct)}
+            </p>
+            <p className="text-xs text-gray-500">
+              {Number(data?.direct_count) || 0} {__("bookings", "yatra")} ·{" "}
+              {share}%
+            </p>
+          </div>
+          <div>
+            <p className="text-xs text-gray-500 dark:text-gray-400">
+              {__("Via OTAs", "yatra")}
+            </p>
+            <p
+              className="font-semibold text-gray-900 dark:text-white"
+              data-testid="direct-sales-channel"
+            >
+              {format(channel)}
+            </p>
+            <p className="text-xs text-gray-500">
+              {Number(data?.channel_count) || 0} {__("bookings", "yatra")}
+            </p>
+          </div>
+          <label className="block">
+            <span className="text-xs text-gray-500 dark:text-gray-400">
+              {__("OTA commission %", "yatra")}
+            </span>
+            <input
+              type="number"
+              min={0}
+              max={60}
+              step={1}
+              value={rate}
+              onChange={(e) => onRate(e.target.value)}
+              className="mt-1 w-20 rounded border border-gray-300 dark:border-gray-600 dark:bg-gray-800 px-2 py-1 text-sm"
+              data-testid="direct-sales-rate"
+            />
+          </label>
+        </div>
+      </div>
+    </Card>
+  );
+};
+
 const TravelBookingReports: React.FC = () => {
   // Cap-filter the category list. canCap honors the WP admin fallback
   // (admins see everything), the Team module's userCaps array (granular
@@ -2466,6 +2575,13 @@ const TravelBookingReports: React.FC = () => {
           </>
         )}
       </div>
+
+      {reportData?.direct_sales && (
+        <DirectSalesCard
+          data={reportData.direct_sales}
+          format={formatCurrencyAmount}
+        />
+      )}
 
       {/* Report Categories - Tab Navigation */}
       <Card>

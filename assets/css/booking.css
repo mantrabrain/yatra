@@ -38,6 +38,32 @@
     line-height: 1;
 }
 
+/* Error summary at the top of the checkout form (3.3.5) */
+.yatra-error-summary {
+    background: #fef2f2;
+    border: 2px solid #dc2626;
+    color: #7f1d1d;
+    padding: 1rem 1.25rem;
+    border-radius: 0.85rem;
+    margin: 0 0 1.5rem;
+}
+.yatra-error-summary:focus {
+    outline: 3px solid #fca5a5;
+    outline-offset: 2px;
+}
+.yatra-error-summary-title {
+    font-weight: 600;
+    margin: 0 0 0.5rem;
+}
+.yatra-error-summary ul {
+    margin: 0;
+    padding-left: 1.25rem;
+}
+.yatra-error-summary a {
+    color: #991b1b;
+    text-decoration: underline;
+}
+
 /* Remaining Checkout Styles */
 .yatra-remaining-page .yatra-booking-header {
     margin-bottom: 1.5rem;
@@ -458,6 +484,7 @@
 }
 
 .yatra-booking-container {
+    box-sizing: border-box;
     width: 100%;
     max-width: var(--yatra-container-max-width, 1200px);
     margin-left: auto;
@@ -471,6 +498,21 @@
     display: grid;
     grid-template-columns: 1fr 400px;
     gap: 40px;
+}
+
+/*
+ * Themes without a global `box-sizing: border-box` (Twenty Twenty-Five, for one)
+ * made the checkout wider than a phone screen: padded 100%-wide boxes and grid
+ * columns that refuse to shrink below their content.
+ */
+.yatra-booking-layout > *,
+.yatra-booking-main,
+.yatra-booking-sidebar,
+.yatra-booking-submit-btn,
+.yatra-booking-cancel-btn {
+    box-sizing: border-box;
+    min-width: 0;
+    max-width: 100%;
 }
 
 /* ========================= */
@@ -2450,6 +2492,49 @@
     .yatra-booking-submit-btn,
     .yatra-booking-cancel-btn {
         width: 100%;
+    }
+
+    /*
+     * Phones: keep "Complete booking" and the amount in view while the
+     * customer fills the form (it sat ~5,000 px down). Sticky to the form, so
+     * it never covers the summary below it. Themes that set overflow on a
+     * wrapper simply get the old, non-sticky button.
+     */
+    .yatra-booking-form .yatra-booking-actions {
+        position: sticky;
+        bottom: 0;
+        z-index: 20;
+        gap: 6px;
+        margin-top: 24px;
+        padding: 12px 0 calc(12px + env(safe-area-inset-bottom, 0px));
+        background: #fff;
+        border-top: 1px solid #e5e7eb;
+        box-shadow: 0 -6px 16px rgba(17, 24, 39, 0.08);
+    }
+
+    .yatra-booking-form .yatra-booking-actions .yatra-booking-pay-btn {
+        padding: 12px 14px;
+        gap: 8px;
+    }
+
+    .yatra-booking-form .yatra-booking-actions .yatra-booking-pay-btn #pay-button-text {
+        white-space: nowrap;
+        font-size: 15px;
+    }
+
+    .yatra-booking-form .yatra-booking-actions .yatra-booking-pay-btn #pay-amount {
+        font-size: 16px;
+        padding: 3px 8px;
+        margin-left: 0;
+    }
+
+    .yatra-booking-form .yatra-booking-actions .yatra-booking-cancel-btn {
+        padding: 4px;
+        border: 0;
+        background: transparent;
+        font-size: 14px;
+        min-height: 0;
+        text-decoration: underline;
     }
 
     .yatra-trip-actions {

@@ -1940,7 +1940,14 @@ class BookingSessionController extends BaseController
         $tax_rate               = $tax_calculation['tax_rate'];
         $subtotal_before_discount = $pricing['subtotal'];
         $discount_amount        = $pricing['total_discount_amount'];
-        $discount_code          = $pricing['group_discount']['code'] ?? ($pricing['coupon_discount']['code'] ?? null);
+        // The customer's coupon wins when both apply: coupon usage limits (total and
+        // per customer) count bookings by this code, so storing the automatic group
+        // discount's code instead let a single-use coupon be used again and again.
+        $couponApplied          = !empty($pricing['coupon_discount']['code'])
+            && (float) ($pricing['coupon_discount']['calculated_amount'] ?? ($pricing['coupon_discount']['amount'] ?? 1)) > 0;
+        $discount_code          = $couponApplied
+            ? $pricing['coupon_discount']['code']
+            : ($pricing['group_discount']['code'] ?? null);
 
         // ========================================
         // CAPACITY / WAITLIST
@@ -1970,6 +1977,23 @@ class BookingSessionController extends BaseController
                     'code' => 'date_blocked',
                 ], 400);
             }
+            // Booking cutoff, by the same rule the trip page uses to hide the date
+            // (an unset cutoff on a departure date or rule counts as 24 hours).
+            // Before 3.3.5 only an explicit cutoff was checked, so a date the page
+            // no longer offered could still be booked from an old tab or a direct
+            // link. Flexible trips (no schedule) have no cutoff, as before.
+            $availSource = (string) ($resolvedAvailabilityForWaitlist->source ?? '');
+            if (
+                in_array($availSource, ['availability_date', 'recurring_rule'], true)
+                && \Yatra\Services\AvailabilityResolutionService::isPastBookingCutoff($resolvedAvailabilityForWaitlist)
+                && apply_filters('yatra_checkout_enforce_booking_cutoff', true, $resolvedAvailabilityForWaitlist, $trip_id)
+            ) {
+                return new WP_REST_Response([
+                    'success' => false,
+                    'message' => __('Bookings for this date have closed. Please choose another date.', 'yatra'),
+                    'code' => 'booking_cutoff',
+                ], 400);
+            }
             // Respect explicit sold_out even if seats_available is stale — waitlist only if allowed
             if ($availStatus === 'sold_out') {
                 if (\Yatra\Services\WaitlistService::canJoinWaitlist($trip, $resolvedAvailabilityForWaitlist, $travelers_count)) {
@@ -1977,7 +2001,7 @@ class BookingSessionController extends BaseController
                 } else {
                     return new WP_REST_Response([
                         'success' => false,
-                        'message' => __('This departure is sold out.', 'yatra'),
+                        'message' => (string) apply_filters('yatra_checkout_sold_out_message', __('This departure is sold out.', 'yatra'), $resolvedAvailabilityForWaitlist, $trip_id),
                         'code' => 'sold_out',
                     ], 400);
                 }
@@ -1993,7 +2017,7 @@ class BookingSessionController extends BaseController
             } else {
                 return new WP_REST_Response([
                     'success' => false,
-                    'message' => __('This departure is full. Waitlist is not available for this trip or date.', 'yatra'),
+                    'message' => (string) apply_filters('yatra_checkout_sold_out_message', __('This departure is full. Waitlist is not available for this trip or date.', 'yatra'), $resolvedAvailabilityForWaitlist, $trip_id),
                     'code' => 'sold_out',
                 ], 400);
             }
@@ -2486,6 +2510,17 @@ class BookingSessionController extends BaseController
         }
         $checkoutKey = $this->checkoutIdempotencyKey($checkoutKeyParts);
 
+        // Two submits of the same checkout at the same moment (a double tap on a
+        // phone, a retried request) both found no booking yet and both created
+        // one. Hold a lock per checkout from the lookup until the booking is
+        // remembered, so the second waits and then resumes the first. If the
+        // lock can't be had in time the checkout goes on as before.
+        global $wpdb;
+        $checkoutLock = $checkoutKey !== '' ? 'yatra_ckl_' . substr(md5($checkoutKey), 0, 32) : '';
+        $checkoutLocked = $checkoutLock !== ''
+            && (string) $wpdb->get_var($wpdb->prepare('SELECT GET_LOCK(%s, 15)', $checkoutLock)) === '1';
+        try {
+
         $resumedBooking = $this->resumableCheckoutBooking($checkoutKey);
         $isResumedCheckout = $resumedBooking !== null;
 
@@ -2542,6 +2577,12 @@ class BookingSessionController extends BaseController
                  * @since 3.2.0
                  */
                 do_action('yatra_checkout_booking_created', (int) $booking_id, is_array($data) ? $data : [], is_array($session) ? $session : [], (bool) $isLinkedBooking);
+            }
+        }
+
+        } finally {
+            if ($checkoutLocked) {
+                $wpdb->query($wpdb->prepare('SELECT RELEASE_LOCK(%s)', $checkoutLock));
             }
         }
 
@@ -2784,6 +2825,17 @@ class BookingSessionController extends BaseController
 
             if (!$verifyAlreadySent) {
                 set_transient($verifyThrottleKey, 1, 5 * MINUTE_IN_SECONDS);
+
+                /**
+                 * Fires when a guest is sent the "verify your email to complete
+                 * your booking" link, so other channels (e.g. Pro WhatsApp
+                 * "Customer email verification") can send it too. Not fired
+                 * for throttled resubmits.
+                 *
+                 * @param int   $booking_id Held booking.
+                 * @param array $email_vars Merge variables, incl. verification_link.
+                 */
+                do_action('yatra_account_email_verification', (int) $booking_id, $email_vars);
             }
 
             return new WP_REST_Response([

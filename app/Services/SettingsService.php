@@ -85,6 +85,8 @@ class SettingsService
         // gracefully by skipping the cancellation paragraph or
         // falling back to the per-trip cancellation_policy.
         'booking_expiry_hours' => 24,
+        // Refund-by-days cancellation tiers (3.3.5): [['days'=>30,'percent'=>100], …]; empty = none.
+        'cancellation_refund_tiers' => [],
         // Booking fee (3.3): none | fixed | percent.
         'booking_fee_type' => 'none',
         'booking_fee_amount' => 0,
@@ -330,6 +332,11 @@ class SettingsService
         // form renders in Dutch. Structural values (id/type/order/width/etc.)
         // stay literal. Saved/custom labels are additionally translated at
         // render time (see yatra_translate_form_string()).
+        // Shorter checkout (fresh installs from 3.3.5): these become optional.
+        // Filter `yatra_short_checkout_form` to switch it on or off in code.
+        $short = (bool) apply_filters('yatra_short_checkout_form', (bool) get_option('yatra_short_checkout_form', false));
+        $req = !$short;
+
         return [
             'contact_form' => [
                 'title' => __('Lead Traveler / Contact Information', 'yatra'),
@@ -349,8 +356,8 @@ class SettingsService
                 'description' => __('Person to contact in case of emergency', 'yatra'),
                 'enabled' => true,
                 'fields' => [
-                    ['id' => 'name', 'type' => 'text', 'label' => __('Contact Name', 'yatra'), 'placeholder' => __('Full name', 'yatra'), 'required' => true, 'enabled' => true, 'order' => 1, 'width' => 'half'],
-                    ['id' => 'phone', 'type' => 'tel', 'label' => __('Contact Phone', 'yatra'), 'placeholder' => '+1 234 567 8900', 'required' => true, 'enabled' => true, 'order' => 2, 'width' => 'half'],
+                    ['id' => 'name', 'type' => 'text', 'label' => __('Contact Name', 'yatra'), 'placeholder' => __('Full name', 'yatra'), 'required' => $req, 'enabled' => true, 'order' => 1, 'width' => 'half'],
+                    ['id' => 'phone', 'type' => 'tel', 'label' => __('Contact Phone', 'yatra'), 'placeholder' => '+1 234 567 8900', 'required' => $req, 'enabled' => true, 'order' => 2, 'width' => 'half'],
                     ['id' => 'relationship', 'type' => 'select', 'label' => __('Relationship', 'yatra'), 'placeholder' => __('Select Relationship', 'yatra'), 'required' => false, 'enabled' => true, 'order' => 3, 'width' => 'full', 'options' => [
                         ['value' => 'spouse', 'label' => __('Spouse/Partner', 'yatra')],
                         ['value' => 'parent', 'label' => __('Parent', 'yatra')],
@@ -367,13 +374,13 @@ class SettingsService
                 'fields' => [
                     ['id' => 'first_name', 'type' => 'text', 'label' => __('First Name', 'yatra'), 'placeholder' => __('Legal first name', 'yatra'), 'required' => true, 'enabled' => true, 'order' => 1, 'width' => 'half'],
                     ['id' => 'last_name', 'type' => 'text', 'label' => __('Last Name', 'yatra'), 'placeholder' => __('Legal last name', 'yatra'), 'required' => true, 'enabled' => true, 'order' => 2, 'width' => 'half'],
-                    ['id' => 'date_of_birth', 'type' => 'date', 'label' => __('Date of Birth', 'yatra'), 'placeholder' => '', 'required' => true, 'enabled' => true, 'order' => 3, 'width' => 'half'],
-                    ['id' => 'gender', 'type' => 'select', 'label' => __('Gender', 'yatra'), 'placeholder' => __('Select Gender', 'yatra'), 'required' => true, 'enabled' => true, 'order' => 4, 'width' => 'half', 'options' => [
+                    ['id' => 'date_of_birth', 'type' => 'date', 'label' => __('Date of Birth', 'yatra'), 'placeholder' => '', 'required' => $req, 'enabled' => true, 'order' => 3, 'width' => 'half'],
+                    ['id' => 'gender', 'type' => 'select', 'label' => __('Gender', 'yatra'), 'placeholder' => __('Select Gender', 'yatra'), 'required' => $req, 'enabled' => true, 'order' => 4, 'width' => 'half', 'options' => [
                         ['value' => 'male', 'label' => __('Male', 'yatra')],
                         ['value' => 'female', 'label' => __('Female', 'yatra')],
                         ['value' => 'other', 'label' => __('Other', 'yatra')],
                     ]],
-                    ['id' => 'nationality', 'type' => 'country', 'label' => __('Nationality', 'yatra'), 'placeholder' => __('Select Nationality', 'yatra'), 'required' => true, 'enabled' => true, 'order' => 5, 'width' => 'full'],
+                    ['id' => 'nationality', 'type' => 'country', 'label' => __('Nationality', 'yatra'), 'placeholder' => __('Select Nationality', 'yatra'), 'required' => $req, 'enabled' => true, 'order' => 5, 'width' => 'full'],
                     ['id' => 'dietary', 'type' => 'select', 'label' => __('Dietary Requirements', 'yatra'), 'placeholder' => __('Select', 'yatra'), 'required' => false, 'enabled' => true, 'order' => 6, 'width' => 'half', 'section' => 'dietary_medical', 'options' => [
                         ['value' => 'none', 'label' => __('No special requirements', 'yatra')],
                         ['value' => 'vegetarian', 'label' => __('Vegetarian', 'yatra')],
@@ -718,7 +725,29 @@ class SettingsService
             self::$settings[$key] = $value;
         }
 
+        // A date format nobody chose: use the site's (Settings → General) when
+        // Yatra offers it, else "Dec 15, 2026". Before 3.3.5 this was ISO
+        // (2026-12-15), so customers saw raw dates on the trip page, checkout,
+        // confirmation and My Account. A saved choice is never changed.
+        if (get_option(self::OPTION_PREFIX . 'date_format', null) === null) {
+            self::$settings['date_format'] = self::defaultDateFormat();
+        }
+
         self::mergeAdminReviewOptionAliases();
+    }
+
+    /**
+     * Date format used until the operator picks one in Yatra's settings.
+     *
+     * @since 3.3.5
+     */
+    public static function defaultDateFormat(): string
+    {
+        $offered = ['Y-m-d', 'Y/m/d', 'm/d/Y', 'd/m/Y', 'd-m-Y', 'd.m.Y', 'M j, Y', 'F j, Y', 'j M Y', 'j F Y', 'Y M j', 'Y F j'];
+        $wp = function_exists('get_option') ? (string) get_option('date_format', '') : '';
+        $format = in_array($wp, $offered, true) ? $wp : 'M j, Y';
+
+        return (string) apply_filters('yatra_default_date_format', $format);
     }
 
     /**

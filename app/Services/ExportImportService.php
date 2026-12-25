@@ -428,11 +428,13 @@ class ExportImportService
             
             if (!file_exists($exportDir)) {
                 wp_mkdir_p($exportDir);
-                // Add .htaccess to protect directory
-                file_put_contents($exportDir . '/.htaccess', 'deny from all');
             }
-            
-            $filename = 'yatra-export-' . date('Y-m-d-H-i-s') . '-' . substr($jobId, 0, 8) . '.json';
+            self::protectExportDir($exportDir);
+
+            // The export holds every setting (gateway keys, SMTP password) and all
+            // customers. It is downloaded through the admin-only REST route, never by
+            // URL, so its name must not be guessable: .htaccess does nothing on nginx.
+            $filename = 'yatra-export-' . date('Y-m-d-H-i-s') . '-' . wp_generate_password(32, false) . '.json';
             $filePath = $exportDir . '/' . $filename;
             $fileUrl = $uploadDir['baseurl'] . '/yatra-exports/' . $filename;
             
@@ -2022,10 +2024,46 @@ class ExportImportService
     }
 
     /**
-     * Clean up old completed jobs (older than 24 hours)
+     * Deny web access to the export folder on Apache 2.2/2.4 and IIS, and stop
+     * directory listings. Rewritten when missing (older versions wrote only an
+     * Apache 2.2 rule, which Apache 2.4 without mod_access_compat ignores).
+     */
+    private static function protectExportDir(string $dir): void
+    {
+        if (!is_dir($dir)) {
+            return;
+        }
+        $files = [
+            '.htaccess' => "# Yatra exports: never served directly.\n<IfModule mod_authz_core.c>\n    Require all denied\n</IfModule>\n<IfModule !mod_authz_core.c>\n    Order allow,deny\n    Deny from all\n</IfModule>\n",
+            'index.php' => "<?php\n// Silence is golden.\n",
+            'web.config' => "<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<configuration><system.webServer><authorization><deny users=\"*\" /></authorization></system.webServer></configuration>\n",
+        ];
+        foreach ($files as $name => $content) {
+            $path = $dir . '/' . $name;
+            if (!file_exists($path) || ($name === '.htaccess' && strpos((string) @file_get_contents($path), 'Require all denied') === false)) {
+                @file_put_contents($path, $content);
+            }
+        }
+    }
+
+    /**
+     * Clean up old completed jobs (older than 24 hours), and every export file
+     * older than 24 hours (also those of jobs already gone, e.g. from versions
+     * that never ran this clean-up). Runs on the daily `yatra_cache_cleanup` cron.
      */
     public static function cleanupOldJobs(): void
     {
+        $uploadDir = wp_upload_dir();
+        $exportDir = isset($uploadDir['basedir']) ? $uploadDir['basedir'] . '/yatra-exports' : '';
+        if ($exportDir !== '' && is_dir($exportDir)) {
+            self::protectExportDir($exportDir);
+            foreach ((array) glob($exportDir . '/yatra-export-*.json') as $file) {
+                if (is_string($file) && is_file($file) && filemtime($file) < time() - DAY_IN_SECONDS) {
+                    @unlink($file);
+                }
+            }
+        }
+
         $repository = new ExportImportRepository();
         
         $options = $repository->getAllJobOptions();

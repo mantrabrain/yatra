@@ -126,6 +126,7 @@ class BookingExportService
             return $optionLabels[$fieldId][$value] ?? $value;
         };
         $count = 0;
+        $extras = [];
         foreach ($ids as $id) {
             $b = $service->getBooking($id);
             if (!is_array($b)) {
@@ -161,7 +162,35 @@ class BookingExportService
                     (string) (is_array($b['accommodation'] ?? null) ? ($b['accommodation']['name'] ?? '') : ''),
                     CheckoutChoiceService::insuranceLabel(is_array($b['travel_insurance'] ?? null) ? $b['travel_insurance'] : null),
                 ];
+                /**
+                 * Extra details for one traveller on the manifest (Yatra Pro's Trip
+                 * Consent adds whether their forms are signed). Index is 1-based.
+                 *
+                 * @param array $data       Extra data (empty).
+                 * @param int   $bookingId
+                 * @param int   $travelerNo 1-based traveller number.
+                 */
+                $extra = apply_filters('yatra_manifest_traveler_data', [], (int) $id, $i + 1);
+                $extras[count($rows) - 1] = is_array($extra) ? $extra : [];
                 $count++;
+            }
+        }
+
+        // A "Consent forms" column only when something reported consent.
+        $hasConsent = false;
+        foreach ($extras as $e) {
+            if (array_key_exists('consent_signed', $e)) {
+                $hasConsent = true;
+                break;
+            }
+        }
+        if ($hasConsent) {
+            $rows[0][] = __('Consent forms', 'yatra');
+            foreach ($rows as $n => $row) {
+                if ($n === 0) {
+                    continue;
+                }
+                $rows[$n][] = !empty($extras[$n]['consent_signed']) ? __('Signed', 'yatra') : __('Not signed', 'yatra');
             }
         }
 

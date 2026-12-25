@@ -23,7 +23,7 @@ import {
   Send,
 } from "lucide-react";
 import { apiClient, apiService } from "../lib/api-client";
-import { __ } from "../lib/i18n";
+import { __, _n, sprintf } from "../lib/i18n";
 import { formatDate as formatDateUtil } from "../lib/dateFormat";
 import PhoneDisplay from "../components/common/PhoneDisplay";
 import { usePermissions } from "../hooks/usePermissions";
@@ -226,6 +226,7 @@ const ViewBooking: React.FC = () => {
           net_received: data.net_received,
           total_received: (data as any).total_received,
           total_refunded: (data as any).total_refunded,
+          cancellation_refund_quote: (data as any).cancellation_refund_quote || null,
           created_at: data.created_at,
           updated_at: data.updated_at,
           confirmed_at: data.confirmed_at,
@@ -1091,6 +1092,32 @@ const ViewBooking: React.FC = () => {
                             green
                           />
                         )}
+
+                        {/* Refund-by-days policy: what cancelling today would refund. */}
+                        {(booking as any).cancellation_refund_quote &&
+                          ["pending", "confirmed", "on_hold", "processing"].includes(
+                            String(booking.booking_status || ""),
+                          ) && (
+                            <div data-testid="admin-refund-quote">
+                              <Row
+                                label={sprintf(
+                                  // translators: 1: refund percent, 2: days before departure.
+                                  _n(
+                                    "Refund if cancelled today (%1$d%%, %2$d day before)",
+                                    "Refund if cancelled today (%1$d%%, %2$d days before)",
+                                    Math.max(0, Number((booking as any).cancellation_refund_quote.days_before) || 0),
+                                    "yatra",
+                                  ),
+                                  Number((booking as any).cancellation_refund_quote.percent) || 0,
+                                  Math.max(0, Number((booking as any).cancellation_refund_quote.days_before) || 0),
+                                )}
+                                value={formatPrice(
+                                  Number((booking as any).cancellation_refund_quote.amount) || 0,
+                                  booking.currency,
+                                )}
+                              />
+                            </div>
+                          )}
 
                         {/* Due Now */}
                         {amountDue > 0 && (

@@ -232,14 +232,9 @@ class ReviewController extends BaseController
      */
     public function checkReviewPermission(): bool
     {
-        $settings = \Yatra\Services\SettingsService::getSettings();
-        $requireLogin = $settings['reviews']['require_login'] ?? true;
-
-        if ($requireLogin) {
-            return is_user_logged_in();
-        }
-
-        return true;
+        // Reviews over REST need a logged-in reviewer (this called a settings
+        // method that never existed, so the route always failed before 3.3.5).
+        return is_user_logged_in();
     }
 
     // =========================================================================
@@ -635,7 +630,12 @@ class ReviewController extends BaseController
     public function updateMyReview(WP_REST_Request $request): WP_REST_Response
     {
         $id = (int) $request->get_param('id');
-        $data = $request->get_json_params();
+        $data = (array) $request->get_json_params();
+
+        // A customer may change only what they wrote. Status, helpful count, trip,
+        // author e-mail and audit columns stay as they are (before 3.3.5 a customer
+        // could approve their own review by sending "status": "approved").
+        $data = array_intersect_key($data, array_flip(['rating', 'title', 'content', 'author_name', 'author_location']));
 
         // Set user_id to enforce ownership check in service
         $data['user_id'] = get_current_user_id();

@@ -667,14 +667,16 @@ class PayPalGateway extends AbstractPaymentGateway
         $response = $this->makeRequest($this->getBaseUrl() . "/v2/payments/captures/" . rawurlencode($transactionId) . "/refund", [
             'method' => 'POST',
             'headers' => $headers,
-            'body' => wp_json_encode([
+            'body' => wp_json_encode(array_filter([
                 'amount' => [
                     'value' => in_array($currency, ['HUF', 'JPY', 'TWD'], true)
                         ? number_format($amount, 0, '.', '')
                         : number_format($amount, 2, '.', ''),
                     'currency_code' => $currency,
                 ],
-            ]),
+                // Echoed back in the refund webhook, so Yatra knows it sent this one.
+                'custom_id' => $key !== '' ? $key : null,
+            ], static function ($v) { return $v !== null; })),
         ]);
 
         $body = is_array($response['body'] ?? null) ? $response['body'] : [];
@@ -746,7 +748,17 @@ class PayPalGateway extends AbstractPaymentGateway
                 break;
 
             case 'PAYMENT.CAPTURE.REFUNDED':
-                do_action('yatra_paypal_payment_refunded', $event['resource'] ?? []);
+                $resource = $event['resource'] ?? [];
+                // Refunds made in PayPal's dashboard reach the booking's ledger
+                // (verified webhooks only; set the Webhook ID).
+                if ($this->verifyWebhookSignature($data['headers'] ?? [], $body, $event)) {
+                    $this->recordProviderRefund($resource);
+                } else {
+                    $this->log('PayPal refund webhook not verified — not recorded (set Webhook ID to enable)', [
+                        'event_type' => $eventType,
+                    ]);
+                }
+                do_action('yatra_paypal_payment_refunded', $resource);
                 break;
 
             case 'VAULT.PAYMENT-TOKEN.CREATED':
@@ -885,7 +897,59 @@ class PayPalGateway extends AbstractPaymentGateway
             return ['success' => true, 'status' => 'completed', 'booking_id' => $bookingId];
         }
         
+        // A refund or chargeback (IPN "Refunded" / "Reversed"): record it against
+        // the original payment (parent_txn_id). mc_gross is negative here.
+        if (in_array($paymentStatus, ['Refunded', 'Reversed'], true) && !empty($ipnData['parent_txn_id'])
+            && method_exists(\Yatra\Services\PaymentService::class, 'recordGatewayRefund')) {
+            $result = (new \Yatra\Services\PaymentService())->recordGatewayRefund(
+                $this->id,
+                (string) $ipnData['parent_txn_id'],
+                (string) $transactionId,
+                abs($amount),
+                $currency,
+                $paymentStatus === 'Reversed'
+                    ? __('PayPal chargeback (payment reversed)', 'yatra')
+                    : __('Refunded in PayPal', 'yatra')
+            );
+            $this->log('PayPal IPN refund', ['parent_txn_id' => $ipnData['parent_txn_id'], 'txn_id' => $transactionId, 'result' => $result['status'] ?? '']);
+
+            return ['success' => true, 'status' => strtolower($paymentStatus), 'recorded' => $result['status'] ?? ''];
+        }
+
         return ['success' => true, 'status' => $paymentStatus];
+    }
+
+    /**
+     * Record a verified PAYMENT.CAPTURE.REFUNDED resource in the payments ledger.
+     *
+     * @param array<string, mixed> $resource PayPal refund object.
+     */
+    private function recordProviderRefund(array $resource): void
+    {
+        if (strtoupper((string) ($resource['status'] ?? '')) !== 'COMPLETED') {
+            return;
+        }
+        $captureId = '';
+        foreach ((array) ($resource['links'] ?? []) as $link) {
+            if (is_array($link) && ($link['rel'] ?? '') === 'up'
+                && preg_match('#/captures/([^/?]+)#', (string) ($link['href'] ?? ''), $m)) {
+                $captureId = $m[1];
+                break;
+            }
+        }
+        if ($captureId === '' || !method_exists(\Yatra\Services\PaymentService::class, 'recordGatewayRefund')) {
+            return;
+        }
+        $result = (new \Yatra\Services\PaymentService())->recordGatewayRefund(
+            $this->id,
+            $captureId,
+            (string) ($resource['id'] ?? ''),
+            (float) ($resource['amount']['value'] ?? 0),
+            (string) ($resource['amount']['currency_code'] ?? ''),
+            __('Refunded in PayPal', 'yatra'),
+            (string) ($resource['custom_id'] ?? '')
+        );
+        $this->log('PayPal refund webhook', ['capture_id' => $captureId, 'refund_id' => $resource['id'] ?? '', 'result' => $result['status'] ?? '']);
     }
     
     /**

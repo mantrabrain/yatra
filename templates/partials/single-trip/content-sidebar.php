@@ -585,6 +585,16 @@ if (!defined('ABSPATH')) {
                     // Default fallback when no policy is set
                     $cancellation_text = __('Cancellation policy may apply', 'yatra');
                 }
+                // Refund-by-days tiers (Settings → Booking) are exact, so they win over
+                // guessing from the policy text.
+                $refund_tiers_html = '';
+                if (class_exists('\\Yatra\\Services\\CancellationPolicyService')) {
+                    $refund_headline = \Yatra\Services\CancellationPolicyService::headline((int) ($trip->id ?? 0));
+                    if ($refund_headline !== null) {
+                        $cancellation_text = $refund_headline;
+                        $refund_tiers_html = \Yatra\Services\CancellationPolicyService::listHtml((int) ($trip->id ?? 0));
+                    }
+                }
                 ?>
                 <div class="yatra-booking-trust">
                     <div class="yatra-booking-trust-icon">
@@ -592,6 +602,12 @@ if (!defined('ABSPATH')) {
                     </div>
                     <div class="yatra-booking-trust-text">
                         <strong><?php echo esc_html($cancellation_text); ?></strong>
+                        <?php if ($refund_tiers_html !== '') : ?>
+                        <details class="yatra-refund-tiers-details">
+                            <summary><?php esc_html_e('Refund policy', 'yatra'); ?></summary>
+                            <?php echo $refund_tiers_html; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in listHtml(). ?>
+                        </details>
+                        <?php endif; ?>
                     </div>
                 </div>
             </form>

@@ -72,6 +72,8 @@ class CacheHooks
             wp_schedule_event(time(), 'daily', 'yatra_cache_cleanup');
         }
         add_action('yatra_cache_cleanup', [self::class, 'cleanupExpiredCache']);
+        // Export files hold settings and customer data: remove them after a day.
+        add_action('yatra_cache_cleanup', [\Yatra\Services\ExportImportService::class, 'cleanupOldJobs']);
     }
 
     /**

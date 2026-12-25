@@ -1175,6 +1175,8 @@ const BookingDetails: React.FC<BookingDetailsProps> = ({
               canRequest={Boolean((booking as any).can_request_change)}
               unavailableReason={String((booking as any).request_unavailable_reason || "")}
               enabled={(booking as any).customer_requests_enabled !== false}
+              refundQuote={(booking as any).cancellation_refund_quote || null}
+              refundPolicy={(booking as any).cancellation_refund_policy || []}
             />
           )}
 

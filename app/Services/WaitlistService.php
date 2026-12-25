@@ -114,6 +114,14 @@ final class WaitlistService
             return false;
         }
 
+        // Only a saved departure (a numbered availability row) can promote a
+        // waiter when a seat frees up. Recurring-rule and default dates have no
+        // row, so a waitlist there would never move: show them as sold out.
+        $availabilityId = $availability->id ?? 0;
+        if (!is_numeric($availabilityId) || (int) $availabilityId <= 0) {
+            return false;
+        }
+
         if (!self::isInsufficientSeats($availability, $travelersCount)) {
             return false;
         }
