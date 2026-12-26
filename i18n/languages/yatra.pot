@@ -2,14 +2,14 @@
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Yatra - Tour & Travel Booking for Tour Operators & Travel Agencies 3.3.5\n"
+"Project-Id-Version: Yatra - Tour & Travel Booking for Tour Operators & Travel Agencies 3.3.6\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/yatra\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-12-25T14:14:40+00:00\n"
+"POT-Creation-Date: 2026-12-26T08:50:25+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: yatra\n"
@@ -41536,7 +41536,6 @@ msgstr ""
 #: app/Controllers/PaymentGatewayController.php:569
 #: app/Controllers/PaymentGatewayController.php:1342
 #: app/Controllers/TripDownloadController.php:181
-#: app/Controllers/TripDownloadController.php:320
 #: app/Services/BookingActivityService.php:211
 #: app/Services/BookingActivityService.php:249
 #: app/Services/BookingService.php:565
@@ -42669,11 +42668,11 @@ msgstr ""
 msgid "Invalid request body."
 msgstr ""
 
-#: app/Controllers/SettingsController.php:859
+#: app/Controllers/SettingsController.php:855
 msgid "Heads up: \"Require login\" is on, so \"Allow guest checkout\" has no effect — every customer will need to log in to book. To accept guests, turn \"Require login\" off."
 msgstr ""
 
-#: app/Controllers/SettingsController.php:886
+#: app/Controllers/SettingsController.php:882
 msgid "Scheduled Payments is on with guest checkout allowed. Scheduled installments only run for bookings made by logged-in customers (they need a saved payment method tied to their account). Guest bookings will be charged in full at checkout instead. Turn on \"Require login\" if every booking must support installments."
 msgstr ""
 
@@ -43115,12 +43114,12 @@ msgid "Booking is required for this download."
 msgstr ""
 
 #: app/Controllers/TripDownloadController.php:186
-#: app/Controllers/TripDownloadController.php:325
+#: app/Controllers/TripDownloadController.php:349
 msgid "This download does not match your booking."
 msgstr ""
 
 #: app/Controllers/TripDownloadController.php:191
-#: app/Controllers/TripDownloadController.php:330
+#: app/Controllers/TripDownloadController.php:354
 msgid "Booking must be confirmed to access downloads."
 msgstr ""
 
@@ -43138,11 +43137,11 @@ msgstr ""
 msgid "Please log in to download this file."
 msgstr ""
 
-#: app/Controllers/TripDownloadController.php:313
+#: app/Controllers/TripDownloadController.php:318
 msgid "Valid booking is required to download this file."
 msgstr ""
 
-#: app/Controllers/TripDownloadController.php:345
+#: app/Controllers/TripDownloadController.php:342
 #: assets/js/downloads-list.js:90
 msgid "You do not have permission to download this file."
 msgstr ""

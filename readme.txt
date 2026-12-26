@@ -4,7 +4,7 @@ Tags: tour-booking, travel-booking, tour-operator, travel, travel-agency
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.3.5
+Stable tag: 3.3.6
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -288,6 +288,10 @@ Yes. **[Tourtify](https://tourtify.com/?utm_source=wordpress.org&utm_medium=read
 9. Run offers without spreadsheets — coupon codes with usage limits, expiry dates and live status
 
 == Changelog ==
+
+= 3.3.6 — 26 December 2026 =
+* Security - Trip downloads marked "Booked customers only": a logged-in customer could get the download link of such a file by sending another customer's booking number, without booking the trip. The link is now given only to the booking's owner, staff, or the guest's own checkout link, and a customer who is not allowed gets the same answer whatever booking number they try.
+* Fix - The Download button on the trip page did not work for "Booked customers only" files (it always said a booking was needed, even for customers who had booked). It now uses the customer's own confirmed booking for that trip.
 
 = 3.3.5 — 26 December 2026 =
 * New - Channel Manager (Yatra Pro): the Viator channel shows the endpoint URLs to give Viator, warns while its Supplier ID or API key is missing, and the trip mapping has Viator settings (traveller types sold, country, destination).
@@ -754,6 +758,9 @@ _With thanks to [Vista-Tours](https://vista-tours.de) for extensive beta testing
 **Older versions:** the full history is in [changelog.txt](https://plugins.svn.wordpress.org/yatra/trunk/changelog.txt).
 
 == Upgrade Notice ==
+
+= 3.3.6 =
+Security fix: files for booked customers only could be downloaded by another logged-in customer. Also makes the trip page's Download button work for customers who booked. No change in Yatra Pro is needed (Yatra Pro 3.3.5 works with it).
 
 = 3.3.5 =
 Security fixes for booking exports, reviews and the enquiry form. Private booking pages are kept out of page caches and PayPal dashboard refunds are recorded. Trips with set dates can no longer be booked on other days, staff bookings no longer expire, reports leave cancelled bookings out of revenue, and coupon limits hold with group discounts. The checkout lists missing fields, the pay button stays visible on phones and My Account shows any balance due with Pay now. New: refund-by-days cancellation steps, departure check-in on a phone, and a Reports card for what selling direct kept. The Viator channel shows the endpoint URLs for Yatra Pro 3.3.5. Update Yatra Pro to 3.3.5 too; either can be updated first.

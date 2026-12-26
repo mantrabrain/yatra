@@ -310,42 +310,48 @@ class TripDownloadController extends BaseController
             }
             
             if ($bookingId <= 0) {
+                // The trip page's Download button sends no booking: use the
+                // customer's own confirmed booking for this trip, if any.
+                $bookingId = $this->ownConfirmedBookingForTrip(isset($download->trip_id) ? (int) $download->trip_id : 0);
+            }
+            if ($bookingId <= 0) {
                 return new WP_Error('booking_required', __('Valid booking is required to download this file.', 'yatra'), ['status' => 403]);
             }
             
-            // Validate booking exists and matches trip
+            // Only someone who may see this booking gets a signed URL: staff,
+            // the booking's owner (as My Account lists bookings) or the guest's
+            // own checkout token. Before 3.3.6 a stranger was only logged and
+            // still got the URL, so any logged-in customer could download
+            // another customer's booked-only files. Checked before anything
+            // about the booking is revealed, so a stranger gets the same answer
+            // whether the booking exists, is on another trip or is unconfirmed.
             $bookingRepo = new BookingRepository();
             $booking = $bookingRepo->findWithTrip($bookingId);
-            if (!$booking) {
-                return new WP_Error('booking_not_found', __('Booking not found.', 'yatra'), ['status' => 404]);
+            $mayAccess = $booking
+                && ($this->requesterOwnsBooking($bookingId, $booking)
+                    || \Yatra\Controllers\PaymentGatewayController::canAccessBookingDocuments($bookingId, $request));
+            if (!$mayAccess) {
+                \Yatra\Security\Guard::flag('download_url_ownership', [
+                    'booking_id'  => $bookingId,
+                    'download_id' => $downloadId,
+                    'user'        => get_current_user_id(),
+                ]);
+
+                return new WP_Error(
+                    'forbidden',
+                    __('You do not have permission to download this file.', 'yatra'),
+                    ['status' => 403]
+                );
             }
-            
+
             $downloadTripId = isset($download->trip_id) ? (int) $download->trip_id : 0;
             if ($downloadTripId > 0 && (int) $booking->trip_id !== $downloadTripId) {
                 return new WP_Error('booking_mismatch', __('This download does not match your booking.', 'yatra'), ['status' => 403]);
             }
-            
+
             // Check booking status
             if (isset($booking->status) && !in_array($booking->status, ['confirmed', 'paid', 'completed'])) {
                 return new WP_Error('booking_invalid', __('Booking must be confirmed to access downloads.', 'yatra'), ['status' => 403]);
-            }
-
-            // H-2: bind the signed URL to a requester who actually owns this booking.
-            // Without this, any logged-in user could mint a download URL for another
-            // customer's confirmed booking on the same trip. Monitor-first: in monitor
-            // mode this only logs and proceeds (no broken downloads for anyone).
-            if (!$this->requesterOwnsBooking($bookingId, $booking)) {
-                if (\Yatra\Security\Guard::denied('download_url_ownership', [
-                    'booking_id'  => $bookingId,
-                    'download_id' => $downloadId,
-                    'user'        => get_current_user_id(),
-                ])) {
-                    return new WP_Error(
-                        'forbidden',
-                        __('You do not have permission to download this file.', 'yatra'),
-                        ['status' => 403]
-                    );
-                }
             }
 
             $requiredBookingId = $bookingId;
@@ -366,6 +372,40 @@ class TripDownloadController extends BaseController
             'visibility' => $visibility,
             'title' => $download->title ?? '',
         ], 200);
+    }
+
+    /**
+     * The logged-in customer's latest confirmed booking for a trip (0 if none):
+     * booked under their account, their customer record or their verified
+     * account e-mail, the same bookings My Account lists.
+     *
+     * @since 3.3.6
+     */
+    private function ownConfirmedBookingForTrip(int $tripId): int
+    {
+        $userId = (int) get_current_user_id();
+        if ($tripId <= 0 || $userId <= 0) {
+            return 0;
+        }
+        global $wpdb;
+        $table = $wpdb->prefix . 'yatra_bookings';
+        $user = get_userdata($userId);
+        $email = ($user && !empty($user->user_email)) ? strtolower((string) $user->user_email) : '';
+        $customer = (new \Yatra\Services\CustomerService())->getCustomerByUserId($userId);
+        $customerId = $customer ? (int) ($customer['id'] ?? 0) : 0;
+
+        return (int) $wpdb->get_var($wpdb->prepare(
+            "SELECT id FROM {$table}
+             WHERE trip_id = %d AND status IN ('confirmed', 'paid', 'completed')
+               AND (user_id = %d OR (%d > 0 AND customer_id = %d) OR (%s <> '' AND LOWER(contact_email) = %s))
+             ORDER BY id DESC LIMIT 1",
+            $tripId,
+            $userId,
+            $customerId,
+            $customerId,
+            $email,
+            $email
+        ));
     }
 
     /**
