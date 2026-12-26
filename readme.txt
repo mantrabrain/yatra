@@ -289,7 +289,7 @@ Yes. **[Tourtify](https://tourtify.com/?utm_source=wordpress.org&utm_medium=read
 
 == Changelog ==
 
-= 3.3.5 — 25 December 2026 =
+= 3.3.5 — 26 December 2026 =
 * New - Channel Manager (Yatra Pro): the Viator channel shows the endpoint URLs to give Viator, warns while its Supplier ID or API key is missing, and the trip mapping has Viator settings (traveller types sold, country, destination).
 * Security - Booking exports (Tools → Export) were saved under a short, guessable file name in a public uploads folder. They now get a long random name, the folder is closed to the web (Apache, LiteSpeed and IIS), and export files are deleted after a day.
 * Security - Enquiry form: a visitor could set an enquiry's status and reply fields and the IP address stored with it. Only staff can set those now, and the IP address is taken from the request.
