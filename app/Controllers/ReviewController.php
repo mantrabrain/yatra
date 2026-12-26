@@ -598,6 +598,9 @@ class ReviewController extends BaseController
             $data = $request->get_params();
         }
 
+        // A customer sets only what the review form offers; counters,
+        // e-mail, status and audit fields are never taken from the request.
+        $data = array_intersect_key((array) $data, array_flip(['rating', 'title', 'content', 'author_name', 'author_location']));
         $data['trip_id'] = $tripId;
 
         $result = $this->reviewService->submitReview($data);

@@ -680,6 +680,37 @@ class PaymentService
      */
     public function recordGatewayRefund(string $gatewayId, string $paymentTxnId, string $refundTxnId, float $amount, string $currency, string $reason = '', string $yatraKey = ''): array
     {
+        $refundTxnId = trim($refundTxnId);
+        if ($refundTxnId === '') {
+            return $this->recordGatewayRefundUnlocked($gatewayId, $paymentTxnId, $refundTxnId, $amount, $currency, $reason, $yatraKey);
+        }
+
+        // Providers can send two notices for one refund at the same moment
+        // (Stripe charge.refunded + refund.created, PayPal webhook + IPN).
+        // Both would pass the "already recorded?" check below before either
+        // stored the refund id, and a partial refund was then counted twice.
+        // One notice per provider refund id at a time; the second then finds
+        // the first one's row.
+        global $wpdb;
+        $lockName = 'yatra_gw_refund_' . md5($gatewayId . '|' . $refundTxnId);
+        $locked = (string) $wpdb->get_var($wpdb->prepare('SELECT GET_LOCK(%s, 10)', $lockName)) === '1';
+        if (!$locked) {
+            return ['success' => false, 'status' => 'busy'];
+        }
+        try {
+            return $this->recordGatewayRefundUnlocked($gatewayId, $paymentTxnId, $refundTxnId, $amount, $currency, $reason, $yatraKey);
+        } finally {
+            $wpdb->query($wpdb->prepare('SELECT RELEASE_LOCK(%s)', $lockName));
+        }
+    }
+
+    /**
+     * recordGatewayRefund() body, run under its per-refund lock.
+     *
+     * @return array{success: bool, status: string, refund_id?: int}
+     */
+    private function recordGatewayRefundUnlocked(string $gatewayId, string $paymentTxnId, string $refundTxnId, float $amount, string $currency, string $reason, string $yatraKey): array
+    {
         global $wpdb;
         $table = \Yatra\Database\Tables\BookingPaymentsTable::getTableName();
         $amount = round($amount, 2);

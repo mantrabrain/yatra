@@ -582,10 +582,6 @@ class SettingsController extends BaseController
                     $wp = (string) get_option('admin_email', '');
                     $value = $wp !== '' ? $wp : $value;
                 }
-                // Never chosen: show the site's own date format, not ISO (3.3.5).
-                if ($key === 'date_format' && get_option('yatra_date_format', null) === null && method_exists(\Yatra\Services\SettingsService::class, 'defaultDateFormat')) {
-                    $value = \Yatra\Services\SettingsService::defaultDateFormat();
-                }
                 if ($key === 'from_name' && is_string($value) && trim($value) === '') {
                     $wp = (string) get_bloginfo('name');
                     $value = $wp !== '' ? $wp : $value;

@@ -725,19 +725,11 @@ class SettingsService
             self::$settings[$key] = $value;
         }
 
-        // A date format nobody chose: use the site's (Settings → General) when
-        // Yatra offers it, else "Dec 15, 2026". Before 3.3.5 this was ISO
-        // (2026-12-15), so customers saw raw dates on the trip page, checkout,
-        // confirmation and My Account. A saved choice is never changed.
-        if (get_option(self::OPTION_PREFIX . 'date_format', null) === null) {
-            self::$settings['date_format'] = self::defaultDateFormat();
-        }
-
         self::mergeAdminReviewOptionAliases();
     }
 
     /**
-     * Date format used until the operator picks one in Yatra's settings.
+     * Date format a new install starts with (existing sites keep theirs, ISO by default).
      *
      * @since 3.3.5
      */
