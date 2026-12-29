@@ -22,6 +22,7 @@ import { Select } from "../components/ui/select";
 import { PageHeader } from "../components/common/PageHeader";
 import { ApplicableTripSelector } from "../components/shared/ApplicableTripSelector";
 import { useToast } from "../components/ui/toast";
+import { positiveIntId } from "../lib/url-id";
 import { apiClient } from "../lib/api-client";
 import { __ } from "../lib/i18n";
 import {
@@ -276,7 +277,7 @@ const TripConsentForm: React.FC = () => {
 
   // Get ID from URL for edit mode
   const urlParams = new URLSearchParams(window.location.search);
-  const formId = urlParams.get("id");
+  const formId = positiveIntId(urlParams.get("id"));
   const isEditMode = !!formId;
 
   // Fetch existing form for edit mode

@@ -34,6 +34,7 @@ import {
   Table as SharedTable,
 } from "../components/shared";
 import { useToast } from "../components/ui/toast";
+import { positiveIntId } from "../lib/url-id";
 import { __ } from "../lib/i18n";
 import { toDateValue } from "../lib/dateFormat";
 import { apiService } from "../lib/api-client";
@@ -111,7 +112,7 @@ const AbandonedRecoveryPage: React.FC<AbandonedRecoveryProps> = ({ tab }) => {
   // Get URL parameters for actions
   const urlParams = new URLSearchParams(window.location.search);
   const action = urlParams.get("action");
-  const bookingId = urlParams.get("id");
+  const bookingId = positiveIntId(urlParams.get("id"));
 
   // Modal state for viewing details
   const [viewModalOpen, setViewModalOpen] = useState(false);

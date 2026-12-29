@@ -532,6 +532,7 @@ class ComposerStaticInit2644eb7ce44b7b2615237db55150e0c3
         'Yatra\\Scripts\\DepartureCapacitySyncScript' => __DIR__ . '/../..' . '/app/Scripts/DepartureCapacitySyncScript.php',
         'Yatra\\Scripts\\DepartureDeduplicationScript' => __DIR__ . '/../..' . '/app/Scripts/DepartureDeduplicationScript.php',
         'Yatra\\Security\\Guard' => __DIR__ . '/../..' . '/app/Security/Guard.php',
+        'Yatra\\Security\\RestRouteGuard' => __DIR__ . '/../..' . '/app/Security/RestRouteGuard.php',
         'Yatra\\Services\\ActivityService' => __DIR__ . '/../..' . '/app/Services/ActivityService.php',
         'Yatra\\Services\\AdditionalServicesBookingService' => __DIR__ . '/../..' . '/app/Services/AdditionalServicesBookingService.php',
         'Yatra\\Services\\AltitudeChart' => __DIR__ . '/../..' . '/app/Services/AltitudeChart.php',

@@ -6,6 +6,7 @@
 import React, { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Save, Loader2 } from "lucide-react";
+import { positiveIntId } from "../lib/url-id";
 import { __ } from "../lib/i18n";
 import { Button } from "../components/ui/button";
 import { Input } from "../components/ui/input";
@@ -60,7 +61,7 @@ const DepartureForm: React.FC = () => {
   const tripId = urlParams.get("trip_id")
     ? parseInt(urlParams.get("trip_id")!)
     : null;
-  const departureId = urlParams.get("id") || null;
+  const departureId = positiveIntId(urlParams.get("id"));
   const isEditMode = !!departureId;
 
   const [formData, setFormData] = useState<DepartureFormData>({

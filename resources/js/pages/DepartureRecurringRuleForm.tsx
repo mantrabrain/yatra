@@ -6,6 +6,7 @@
 import React, { useState, useEffect } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Save, Loader2 } from "lucide-react";
+import { positiveIntId } from "../lib/url-id";
 import { __ } from "../lib/i18n";
 import { toDateValue } from "../lib/dateFormat";
 import { Button } from "../components/ui/button";
@@ -47,7 +48,7 @@ const DepartureRecurringRuleForm: React.FC = () => {
   const tripId = urlParams.get("trip_id")
     ? parseInt(urlParams.get("trip_id")!)
     : null;
-  const ruleId = urlParams.get("id") || null;
+  const ruleId = positiveIntId(urlParams.get("id"));
   const isEditMode = !!ruleId;
 
   const [formData, setFormData] = useState<RecurringRuleFormData>({

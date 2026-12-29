@@ -21,6 +21,7 @@ import {
   Pencil,
 } from "lucide-react";
 import { getCurrencySymbol } from "../data/currencies";
+import { positiveIntId } from "../lib/url-id";
 import { __, sprintf } from "../lib/i18n";
 import { usePermissions } from "../hooks/usePermissions";
 import { apiClient } from "../lib/api-client";
@@ -128,8 +129,8 @@ const Itinerary: React.FC = () => {
   const baseAdminUrl = (window as any).yatraAdmin?.adminUrl || "";
   // Get trip_id and day from URL params
   const urlParams = new URLSearchParams(window.location.search);
-  const tripIdParam = urlParams.get("trip_id");
-  const dayParam = urlParams.get("day");
+  const tripIdParam = positiveIntId(urlParams.get("trip_id"));
+  const dayParam = positiveIntId(urlParams.get("day"));
 
   // Restore last selected trip from localStorage if no URL param
   const storedTripId = !tripIdParam

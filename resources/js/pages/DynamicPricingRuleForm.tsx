@@ -25,6 +25,7 @@ import { DatePicker } from "../components/ui/date-picker";
 import { PageHeader } from "../components/common/PageHeader";
 import { RuleTypeSelectionModal } from "../components/modals/RuleTypeSelectionModal";
 import { useToast } from "../components/ui/toast";
+import { positiveIntId } from "../lib/url-id";
 import { apiClient } from "../lib/api-client";
 import { __ } from "../lib/i18n";
 import {
@@ -145,7 +146,7 @@ const DynamicPricingRuleForm: React.FC = () => {
   const { showToast } = useToast();
   const queryClient = useQueryClient();
   const urlParams = new URLSearchParams(window.location.search);
-  const ruleId = urlParams.get("id");
+  const ruleId = positiveIntId(urlParams.get("id"));
   const ruleTypeFromUrl = urlParams.get("rule_type") || "";
   const isEdit = !!ruleId;
 

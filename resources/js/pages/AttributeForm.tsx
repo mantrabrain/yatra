@@ -6,6 +6,7 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Save, Loader2, Edit2, Plus, Trash2 } from "lucide-react";
+import { positiveIntId } from "../lib/url-id";
 import { __ } from "../lib/i18n";
 import { useToast } from "../components/ui/toast";
 import { generateSlug } from "../lib/slug";
@@ -175,7 +176,7 @@ const AttributeForm: React.FC = () => {
 
   const attributeId = useMemo(() => {
     const params = new URLSearchParams(window.location.search);
-    return params.get("id");
+    return positiveIntId(params.get("id"));
   }, []);
 
   const isEditMode = action === "edit" && attributeId;

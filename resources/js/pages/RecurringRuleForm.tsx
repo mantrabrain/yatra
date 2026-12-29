@@ -18,6 +18,7 @@ import {
   MapPin,
   CheckCircle2,
 } from "lucide-react";
+import { positiveIntId } from "../lib/url-id";
 import { __, sprintf } from "../lib/i18n";
 import { toDateValue, todayYmd } from "../lib/dateFormat";
 import { Button } from "../components/ui/button";
@@ -186,8 +187,8 @@ const RecurringRuleForm: React.FC = () => {
 
   // Get parameters from URL
   const params = new URLSearchParams(window.location.search);
-  const ruleId = params.get("id");
-  const tripIdFromUrl = params.get("trip_id");
+  const ruleId = positiveIntId(params.get("id"));
+  const tripIdFromUrl = positiveIntId(params.get("trip_id"));
   const isEditing = !!ruleId;
 
   // Form state

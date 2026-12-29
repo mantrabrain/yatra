@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { positiveIntId } from "../lib/url-id";
 import { __ } from "../lib/i18n";
 import {
   createEmailSequence,
@@ -79,7 +80,7 @@ const delayUnits = [
 const EmailSequenceForm: React.FC = () => {
   const id = useMemo(() => {
     const params = new URLSearchParams(window.location.search);
-    return params.get("id");
+    return positiveIntId(params.get("id"));
   }, []);
 
   const isEditing = !!id;

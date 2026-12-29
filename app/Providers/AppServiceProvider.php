@@ -82,6 +82,9 @@ class AppServiceProvider extends ServiceProvider
         // Initialize utility hooks (admin bar, etc.)
         \Yatra\Hooks\UtilsHooks::init();
 
+        // Refuse REST addresses bent by rest_route / _method (3.3.7 CSRF fix).
+        \Yatra\Security\RestRouteGuard::init();
+
         // WPML / Polylang support (no-op without either).
         \Yatra\Multilingual\MultilingualHooks::init();
 

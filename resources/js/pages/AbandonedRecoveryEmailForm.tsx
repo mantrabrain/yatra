@@ -22,6 +22,7 @@ import { Input } from "../components/ui/input";
 import { Select } from "../components/ui/select";
 import { PageHeader } from "../components/common/PageHeader";
 import { useToast } from "../components/ui/toast";
+import { positiveIntId } from "../lib/url-id";
 import { __ } from "../lib/i18n";
 import { apiService } from "../lib/api-client";
 import { ArrowLeft, Save, Loader2 } from "lucide-react";
@@ -41,7 +42,7 @@ const AbandonedRecoveryEmailForm: React.FC = () => {
   const { showToast } = useToast();
   const queryClient = useQueryClient();
   const urlParams = new URLSearchParams(window.location.search);
-  const campaignId = urlParams.get("id");
+  const campaignId = positiveIntId(urlParams.get("id"));
   const isEdit = !!campaignId;
 
   const [formData, setFormData] = useState<EmailCampaignFormData>({

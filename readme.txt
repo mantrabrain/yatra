@@ -4,7 +4,7 @@ Tags: tour-booking, travel-booking, tour-operator, travel, travel-agency
 Requires at least: 6.0
 Tested up to: 7.2
 Requires PHP: 7.4
-Stable tag: 3.3.6
+Stable tag: 3.3.7
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -288,6 +288,9 @@ Yes. **[Tourtify](https://tourtify.com/?utm_source=wordpress.org&utm_medium=read
 9. Run offers without spreadsheets — coupon codes with usage limits, expiry dates and live status
 
 == Changelog ==
+
+= 3.3.7 — 29 December 2026 =
+* Security - Admin screens: a crafted link opened by a logged-in administrator could make Yatra's admin screens send a request of the attacker's choosing with the administrator's rights, for example to create a new administrator account or delete an availability date. Record numbers read from the page address must now be whole numbers, Yatra's admin screens send requests only to Yatra's own addresses, and the site refuses a request whose address was changed to reach another route or method.
 
 = 3.3.6 — 26 December 2026 =
 * Security - Trip downloads marked "Booked customers only": a logged-in customer could get the download link of such a file by sending another customer's booking number, without booking the trip. The link is now given only to the booking's owner, staff, or the guest's own checkout link, and a customer who is not allowed gets the same answer whatever booking number they try.
@@ -758,6 +761,9 @@ _With thanks to [Vista-Tours](https://vista-tours.de) for extensive beta testing
 **Older versions:** the full history is in [changelog.txt](https://plugins.svn.wordpress.org/yatra/trunk/changelog.txt).
 
 == Upgrade Notice ==
+
+= 3.3.7 =
+Security fix: a crafted link opened by a logged-in administrator could create an administrator account through Yatra's admin screens. Please update. No change in Yatra Pro is needed (Yatra Pro 3.3.5 works with it).
 
 = 3.3.6 =
 Security fix: files for booked customers only could be downloaded by another logged-in customer. Also makes the trip page's Download button work for customers who booked. No change in Yatra Pro is needed (Yatra Pro 3.3.5 works with it).

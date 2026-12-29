@@ -1,5 +1,6 @@
 import React, { useState, useEffect, useMemo } from "react";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { positiveIntId } from "../lib/url-id";
 import { __, sprintf } from "../lib/i18n";
 import { MultiSelect } from "../components/ui/multi-select";
 import { SearchableSelect } from "../components/ui/searchable-select";
@@ -81,7 +82,7 @@ const EmailTemplateForm: React.FC = () => {
   const { id, isCreateMode, coreTemplateSlug, coreReadOnlyParam } =
     useMemo(() => {
       const params = new URLSearchParams(window.location.search);
-      const templateId = params.get("id");
+      const templateId = positiveIntId(params.get("id"));
       const action = params.get("action");
       const core = params.get("core_template") || "";
       return {

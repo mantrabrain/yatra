@@ -23,6 +23,7 @@ import { PageHeader } from "../components/common/PageHeader";
 import { useToast } from "../components/ui/toast";
 import { usePermissions } from "../hooks/usePermissions";
 import { IconPicker, IconPickerValue } from "../components/ui/icon-picker";
+import { positiveIntId } from "../lib/url-id";
 import { apiClient } from "../lib/api-client";
 import { __ } from "../lib/i18n";
 import { ArrowLeft, Save, Package, Loader2, X } from "lucide-react";
@@ -75,7 +76,7 @@ const AdditionalServicesForm: React.FC = () => {
 
   // Get ID from URL for edit mode
   const params = new URLSearchParams(window.location.search);
-  const serviceId = params.get("id");
+  const serviceId = positiveIntId(params.get("id"));
   const isEditMode = !!serviceId;
 
   // Debounce trip search

@@ -475,6 +475,7 @@ return array(
     'Yatra\\Scripts\\DepartureCapacitySyncScript' => $baseDir . '/app/Scripts/DepartureCapacitySyncScript.php',
     'Yatra\\Scripts\\DepartureDeduplicationScript' => $baseDir . '/app/Scripts/DepartureDeduplicationScript.php',
     'Yatra\\Security\\Guard' => $baseDir . '/app/Security/Guard.php',
+    'Yatra\\Security\\RestRouteGuard' => $baseDir . '/app/Security/RestRouteGuard.php',
     'Yatra\\Services\\ActivityService' => $baseDir . '/app/Services/ActivityService.php',
     'Yatra\\Services\\AdditionalServicesBookingService' => $baseDir . '/app/Services/AdditionalServicesBookingService.php',
     'Yatra\\Services\\AltitudeChart' => $baseDir . '/app/Services/AltitudeChart.php',

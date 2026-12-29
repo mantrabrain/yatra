@@ -6,6 +6,7 @@
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { ArrowLeft, Save, Loader2 } from "lucide-react";
+import { positiveIntId } from "../lib/url-id";
 import { __ } from "../lib/i18n";
 import { Button } from "../components/ui/button";
 import { Select } from "../components/ui/select";
@@ -48,17 +49,17 @@ const ItineraryForm: React.FC = () => {
 
   const tripIdParam = useMemo(() => {
     const params = new URLSearchParams(window.location.search);
-    return params.get("trip_id");
+    return positiveIntId(params.get("trip_id"));
   }, []);
 
   const dayParam = useMemo(() => {
     const params = new URLSearchParams(window.location.search);
-    return params.get("day");
+    return positiveIntId(params.get("day"));
   }, []);
 
   const typeIdParam = useMemo(() => {
     const params = new URLSearchParams(window.location.search);
-    return params.get("type_id");
+    return positiveIntId(params.get("type_id"));
   }, []);
 
   const itemParam = useMemo(() => {

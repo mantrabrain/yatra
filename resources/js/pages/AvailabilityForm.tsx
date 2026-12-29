@@ -15,6 +15,7 @@ import {
   MapPin,
   CheckCircle2,
 } from "lucide-react";
+import { positiveIntId } from "../lib/url-id";
 import { __, sprintf } from "../lib/i18n";
 import { toDateValue } from "../lib/dateFormat";
 import { Button } from "../components/ui/button";
@@ -98,7 +99,7 @@ const AvailabilityForm: React.FC = () => {
   // linger when the user clicks "Add" (action=create); without this guard the
   // form would wrongly PUT to that dead id ("Availability date not found").
   const availabilityId =
-    urlParams.get("action") === "create" ? null : urlParams.get("id") || null;
+    urlParams.get("action") === "create" ? null : positiveIntId(urlParams.get("id"));
   const isEditMode = !!availabilityId;
 
   // In edit mode, trip_id can come from availability data, so we'll use state

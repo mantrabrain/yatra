@@ -100,6 +100,15 @@ class ApiError extends Error {
   }
 }
 
+/** Query keys WordPress reads as instructions (route, method, nonce, response shape). */
+const RESERVED_QUERY_KEYS = [
+  "rest_route",
+  "_method",
+  "_wpnonce",
+  "_envelope",
+  "_jsonp",
+];
+
 type YatraWindowGlobals = Window & {
   yatraAccountPage?: { apiUrl?: string; nonce?: string };
   yatraAdmin?: { apiUrl?: string; nonce?: string };
@@ -125,62 +134,113 @@ class ApiClient {
     return w.yatraAccountPage?.nonce || w.yatraAdmin?.nonce || "";
   }
 
+  /**
+   * The full URL of a Yatra REST call, or an error when the endpoint would
+   * take the request anywhere else.
+   *
+   * An endpoint often carries an id read from the admin page's address. A
+   * crafted link once put `1?rest_route=/wp/v2/users&_method=POST…` there,
+   * and this client sent it with the admin's nonce (an administrator was
+   * created). So: query keys WordPress treats as instructions are refused,
+   * the path may not climb with dot segments, and the finished URL must
+   * still be a Yatra route before the nonce goes with it.
+   */
+  private buildUrl(endpoint: string, queryParams?: URLSearchParams): string {
+    const blocked = (why: string): ApiError =>
+      new ApiError(
+        "This request was blocked because its address is not a Yatra address.",
+        {
+          status: 400,
+          statusText: "Bad Request",
+          data: { code: "yatra_unsafe_endpoint", reason: why },
+        },
+        { url: endpoint, method: "" },
+      );
+
+    const q = endpoint.indexOf("?");
+    const endpointPath = q === -1 ? endpoint : endpoint.slice(0, q);
+    const endpointQuery = q === -1 ? "" : endpoint.slice(q + 1);
+    const cleanEndpoint = endpointPath.startsWith("/")
+      ? endpointPath
+      : `/${endpointPath}`;
+
+    if (/[#\\]/.test(cleanEndpoint)) {
+      throw blocked("character");
+    }
+    let decodedPath = cleanEndpoint;
+    try {
+      decodedPath = decodeURIComponent(cleanEndpoint);
+    } catch {
+      throw blocked("encoding");
+    }
+    if (decodedPath.split("/").some((seg) => seg === "." || seg === "..")) {
+      throw blocked("dot-segment");
+    }
+
+    const extra = new URLSearchParams(endpointQuery);
+    queryParams?.forEach((value, key) => extra.append(key, value));
+    let reserved = "";
+    extra.forEach((_value, key) => {
+      if (!reserved && RESERVED_QUERY_KEYS.includes(key.toLowerCase())) {
+        reserved = key;
+      }
+    });
+    if (reserved) {
+      throw blocked(`reserved:${reserved}`);
+    }
+
+    const baseUrl = this.resolveBaseUrl();
+    let url: string;
+    let baseRoute = "";
+    if (baseUrl.includes("?rest_route=")) {
+      // Plain permalinks: the route travels in rest_route.
+      const [base, queryString] = baseUrl.split("?");
+      const params = new URLSearchParams(queryString);
+      baseRoute = params.get("rest_route") || "";
+      params.set("rest_route", baseRoute + cleanEndpoint);
+      extra.forEach((value, key) => params.append(key, value));
+      url = `${base}?${params.toString()}`;
+    } else {
+      const extraString = extra.toString();
+      url = `${baseUrl}${cleanEndpoint}${extraString ? `?${extraString}` : ""}`;
+    }
+
+    // Last check on the URL as the browser will send it.
+    const origin =
+      typeof window !== "undefined" ? window.location.href : "http://localhost/";
+    let finalUrl: URL;
+    let base: URL;
+    try {
+      finalUrl = new URL(url, origin);
+      base = new URL(baseUrl, origin);
+    } catch {
+      throw blocked("url");
+    }
+    const routes = finalUrl.searchParams.getAll("rest_route");
+    const stays = baseRoute
+      ? routes.length === 1 &&
+        (routes[0] === baseRoute || routes[0].startsWith(`${baseRoute}/`)) &&
+        finalUrl.pathname === base.pathname
+      : routes.length === 0 &&
+        (finalUrl.pathname === base.pathname ||
+          finalUrl.pathname.startsWith(`${base.pathname}/`));
+    if (
+      !stays ||
+      finalUrl.origin !== base.origin ||
+      finalUrl.searchParams.has("_method")
+    ) {
+      throw blocked("destination");
+    }
+
+    return url;
+  }
+
   private async request(
     endpoint: string,
     options: RequestInit = {},
     queryParams?: URLSearchParams,
   ): Promise<any> {
-    // Extract endpoint path (remove any query params that might have been appended)
-    const [endpointPath, endpointQuery] = endpoint.split("?");
-    const cleanEndpoint = endpointPath.startsWith("/")
-      ? endpointPath
-      : `/${endpointPath}`;
-
-    // Build URL properly - handle query string format (rest_route) vs pretty permalinks
-    let url: string;
-    const baseUrl = this.resolveBaseUrl();
-
-    // Check if baseUrl uses query string format (contains ?rest_route=)
-    if (baseUrl.includes("?rest_route=")) {
-      // Query string format: append endpoint to rest_route value, then add other params with &
-      const [base, queryString] = baseUrl.split("?");
-      const params = new URLSearchParams(queryString);
-      const restRoute = params.get("rest_route") || "";
-      params.set("rest_route", restRoute + cleanEndpoint);
-
-      // Add any query params from endpoint or passed separately
-      if (endpointQuery) {
-        const endpointParams = new URLSearchParams(endpointQuery);
-        endpointParams.forEach((value, key) => {
-          params.append(key, value);
-        });
-      }
-      if (queryParams) {
-        queryParams.forEach((value, key) => {
-          params.append(key, value);
-        });
-      }
-
-      url = `${base}?${params.toString()}`;
-    } else {
-      // Pretty permalink format: append endpoint and add query params with ?
-      url = `${baseUrl}${cleanEndpoint}`;
-      if (endpointQuery || queryParams) {
-        const params = new URLSearchParams();
-        if (endpointQuery) {
-          const endpointParams = new URLSearchParams(endpointQuery);
-          endpointParams.forEach((value, key) => {
-            params.append(key, value);
-          });
-        }
-        if (queryParams) {
-          queryParams.forEach((value, key) => {
-            params.append(key, value);
-          });
-        }
-        url += `?${params.toString()}`;
-      }
-    }
+    const url = this.buildUrl(endpoint, queryParams);
 
     const isFormDataBody =
       typeof FormData !== "undefined" && options.body instanceof FormData;
@@ -267,49 +327,7 @@ class ApiClient {
     options: RequestInit = {},
     queryParams?: URLSearchParams,
   ): Promise<Blob> {
-    const [endpointPath, endpointQuery] = endpoint.split("?");
-    const cleanEndpoint = endpointPath.startsWith("/")
-      ? endpointPath
-      : `/${endpointPath}`;
-
-    let url: string;
-    const baseUrl = this.resolveBaseUrl();
-    if (baseUrl.includes("?rest_route=")) {
-      const [base, queryString] = baseUrl.split("?");
-      const params = new URLSearchParams(queryString);
-      const restRoute = params.get("rest_route") || "";
-      params.set("rest_route", restRoute + cleanEndpoint);
-
-      if (endpointQuery) {
-        const endpointParams = new URLSearchParams(endpointQuery);
-        endpointParams.forEach((value, key) => {
-          params.append(key, value);
-        });
-      }
-      if (queryParams) {
-        queryParams.forEach((value, key) => {
-          params.append(key, value);
-        });
-      }
-      url = `${base}?${params.toString()}`;
-    } else {
-      url = `${baseUrl}${cleanEndpoint}`;
-      if (endpointQuery || queryParams) {
-        const params = new URLSearchParams();
-        if (endpointQuery) {
-          const endpointParams = new URLSearchParams(endpointQuery);
-          endpointParams.forEach((value, key) => {
-            params.append(key, value);
-          });
-        }
-        if (queryParams) {
-          queryParams.forEach((value, key) => {
-            params.append(key, value);
-          });
-        }
-        url += `?${params.toString()}`;
-      }
-    }
+    const url = this.buildUrl(endpoint, queryParams);
 
     const isFormDataBody =
       typeof FormData !== "undefined" && options.body instanceof FormData;
